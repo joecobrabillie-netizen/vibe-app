@@ -1,0 +1,304 @@
+import { useCallback, useEffect, useMemo, useReducer } from 'react';
+import { DEMO_SEED_STATE } from '../data/demoSeed';
+import {
+  migrateOrValidateDemoState,
+  VIBE_LEGACY_STORAGE_KEYS,
+  VIBE_STORAGE_KEY,
+} from '../logic/storeState';
+import { canCreatePostWithinRateLimit, sanitizeUserText } from '../logic/vibeRules';
+import {
+  Profile,
+  QuestDifficulty,
+  QuestScope,
+  ReactionKind,
+  ReportReason,
+  ReportTargetType,
+  SensitivityLevel,
+  VibeDemoState,
+} from '../types/vibe';
+import { vibeReducer } from './vibeReducer';
+
+function loadInitialState(): VibeDemoState {
+  if (typeof window !== 'undefined') {
+    try {
+      for (const legacyKey of VIBE_LEGACY_STORAGE_KEYS) {
+        window.localStorage.removeItem(legacyKey);
+      }
+      const raw = window.localStorage.getItem(VIBE_STORAGE_KEY);
+      return migrateOrValidateDemoState(raw, DEMO_SEED_STATE);
+    } catch {
+      // Fallback to clean seed on corrupted storage
+    }
+  }
+  return DEMO_SEED_STATE;
+}
+
+export function useVibeStore() {
+  const [state, dispatch] = useReducer(vibeReducer, undefined, loadInitialState);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(VIBE_STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [state]);
+
+  const currentUser: Profile = useMemo(() => {
+    return (
+      state.profiles.find((p) => p.id === state.currentUserId) || state.profiles[0]
+    );
+  }, [state.profiles, state.currentUserId]);
+
+  const switchDemoProfile = useCallback((profileId: string) => {
+    dispatch({ type: 'SWITCH_PROFILE', profileId });
+  }, []);
+
+  const upsertCloudProfile = useCallback((profile: Profile) => {
+    dispatch({ type: 'UPSERT_CLOUD_PROFILE', profile });
+  }, []);
+
+  const mergeCloudSnapshot = useCallback(
+    (uid: string, snapshot: import('./vibeFirestore').CloudSyncSnapshot) => {
+      dispatch({ type: 'MERGE_CLOUD_SNAPSHOT', uid, snapshot });
+    },
+    []
+  );
+
+  const registerProfile = useCallback(
+    (input: {
+      id?: string;
+      displayName: string;
+      username: string;
+      birthDate: string;
+      city: string;
+      interests: string[];
+      avatarUrl?: string;
+      role?: Profile['role'];
+    }): { ok: boolean; errorKey?: 'unsafeContactInfo' } => {
+      if (
+        !sanitizeUserText(input.displayName).safe ||
+        !sanitizeUserText(input.city).safe
+      ) {
+        return { ok: false, errorKey: 'unsafeContactInfo' };
+      }
+      dispatch({ type: 'REGISTER_PROFILE', input });
+      return { ok: true };
+    },
+    []
+  );
+
+  const resetDemoData = useCallback(() => {
+    dispatch({ type: 'RESET_DEMO' });
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(VIBE_STORAGE_KEY);
+      for (const legacyKey of VIBE_LEGACY_STORAGE_KEYS) {
+        window.localStorage.removeItem(legacyKey);
+      }
+    }
+  }, []);
+
+  // --- SIDEQUEST ACTIONS ---
+  const joinQuest = useCallback((questId: string) => {
+    dispatch({ type: 'JOIN_QUEST', questId });
+  }, []);
+
+  const completeQuest = useCallback((questId: string) => {
+    dispatch({ type: 'COMPLETE_QUEST', questId });
+  }, []);
+
+  const createQuest = useCallback(
+    (input: {
+      id?: string;
+      title: string;
+      description: string;
+      scope: QuestScope;
+      difficulty: QuestDifficulty;
+      category: string;
+    }) => {
+      dispatch({ type: 'CREATE_QUEST', input });
+    },
+    []
+  );
+
+  // --- VIBE FEED & COMMUNITY ACTIONS ---
+  const toggleCommunityMembership = useCallback((communityId: string) => {
+    dispatch({ type: 'TOGGLE_COMMUNITY', communityId });
+  }, []);
+
+  const createPost = useCallback(
+    (
+      body: string,
+      communityId: string,
+      sensitivity: SensitivityLevel = 'standard',
+      id?: string
+    ): { ok: boolean; errorKey?: 'unsafeContactInfo' | 'rateLimitReached' } => {
+      if (!sanitizeUserText(body).safe) {
+        return { ok: false, errorKey: 'unsafeContactInfo' };
+      }
+      const now = Date.now();
+      const recent = state.postTimestamps[state.currentUserId] ?? [];
+      if (!canCreatePostWithinRateLimit(recent, now)) {
+        return { ok: false, errorKey: 'rateLimitReached' };
+      }
+      dispatch({ type: 'CREATE_POST', id, body, communityId, sensitivity, timestamp: now });
+      return { ok: true };
+    },
+    [state.postTimestamps, state.currentUserId]
+  );
+
+  const reactToTarget = useCallback(
+    (targetType: 'post' | 'discussion', targetId: string, kind: ReactionKind) => {
+      dispatch({ type: 'REACT_TO_TARGET', targetType, targetId, kind });
+    },
+    []
+  );
+
+  const reactToPost = useCallback(
+    (postId: string, kind: ReactionKind) => {
+      reactToTarget('post', postId, kind);
+    },
+    [reactToTarget]
+  );
+
+  const reactToDiscussion = useCallback(
+    (discussionId: string, kind: ReactionKind) => {
+      reactToTarget('discussion', discussionId, kind);
+    },
+    [reactToTarget]
+  );
+
+  const addComment = useCallback(
+    (
+      targetId: string,
+      targetType: 'post' | 'discussion',
+      body: string,
+      id?: string
+    ): { ok: boolean; errorKey?: 'unsafeContactInfo' } => {
+      const trimmed = body.trim();
+      if (!trimmed) return { ok: false };
+      if (!sanitizeUserText(trimmed).safe) {
+        return { ok: false, errorKey: 'unsafeContactInfo' };
+      }
+      dispatch({ type: 'ADD_COMMENT', id, targetId, targetType, body: trimmed });
+      return { ok: true };
+    },
+    []
+  );
+
+  // --- UNFILTERED POLLS & DISCUSSIONS ---
+  const votePoll = useCallback((pollId: string, optionId: string) => {
+    dispatch({ type: 'VOTE_POLL', pollId, optionId });
+  }, []);
+
+  const createDiscussion = useCallback(
+    (
+      title: string,
+      prompt: string,
+      sensitivity: SensitivityLevel,
+      id?: string
+    ): { ok: boolean; errorKey?: 'unsafeContactInfo' } => {
+      if (!sanitizeUserText(title).safe || !sanitizeUserText(prompt).safe) {
+        return { ok: false, errorKey: 'unsafeContactInfo' };
+      }
+      dispatch({ type: 'CREATE_DISCUSSION', id, title, prompt, sensitivity });
+      return { ok: true };
+    },
+    []
+  );
+
+  // --- PROFILE & SAFETY ---
+  const toggleInterest = useCallback((interestId: string) => {
+    dispatch({ type: 'TOGGLE_INTEREST', interestId });
+  }, []);
+
+  const updateDmPolicy = useCallback(
+    (policy: 'mutuals_only' | 'community_members') => {
+      dispatch({ type: 'UPDATE_DM_POLICY', policy });
+    },
+    []
+  );
+
+  const blockUser = useCallback((targetUserId: string) => {
+    dispatch({ type: 'BLOCK_USER', targetUserId });
+  }, []);
+
+  const unblockUser = useCallback((targetUserId: string) => {
+    dispatch({ type: 'UNBLOCK_USER', targetUserId });
+  }, []);
+
+  const submitReport = useCallback(
+    (input: {
+      id?: string;
+      targetId: string;
+      targetType: ReportTargetType;
+      targetAuthorId: string;
+      targetExcerpt: string;
+      reason: ReportReason;
+      details: string;
+    }) => {
+      dispatch({ type: 'SUBMIT_REPORT', id: input.id, input });
+    },
+    []
+  );
+
+  // --- ADMIN & MODERATION ---
+  const resolveReportHide = useCallback((reportId: string) => {
+    dispatch({ type: 'RESOLVE_REPORT_HIDE', reportId });
+  }, []);
+
+  const dismissReport = useCallback((reportId: string) => {
+    dispatch({ type: 'DISMISS_REPORT', reportId });
+  }, []);
+
+  const toggleUserSuspension = useCallback((userId: string) => {
+    dispatch({ type: 'TOGGLE_USER_SUSPENSION', userId });
+  }, []);
+
+  const restoreContent = useCallback(
+    (targetType: 'post' | 'discussion' | 'comment' | 'poll', targetId: string) => {
+      dispatch({ type: 'RESTORE_CONTENT', targetType, targetId });
+    },
+    []
+  );
+
+  const toggleArchiveQuest = useCallback((questId: string) => {
+    dispatch({ type: 'TOGGLE_ARCHIVE_QUEST', questId });
+  }, []);
+
+  const markNotificationsRead = useCallback(() => {
+    dispatch({ type: 'MARK_NOTIFICATIONS_READ' });
+  }, []);
+
+  return {
+    state,
+    currentUser,
+    switchDemoProfile,
+    upsertCloudProfile,
+    mergeCloudSnapshot,
+    registerProfile,
+    resetDemoData,
+    joinQuest,
+    completeQuest,
+    createQuest,
+    toggleCommunityMembership,
+    createPost,
+    reactToTarget,
+    reactToPost,
+    addComment,
+    votePoll,
+    reactToDiscussion,
+    createDiscussion,
+    toggleInterest,
+    updateDmPolicy,
+    blockUser,
+    unblockUser,
+    submitReport,
+    resolveReportHide,
+    dismissReport,
+    toggleUserSuspension,
+    restoreContent,
+    toggleArchiveQuest,
+    markNotificationsRead,
+  };
+}

@@ -1,0 +1,1060 @@
+import { Locale } from '../types/vibe';
+
+export interface TranslationDictionary {
+  common: {
+    yearsOld: string;
+    memberFallback: string;
+  };
+  brand: {
+    name: string;
+    slogan: string;
+    demoBanner: string;
+  };
+  nav: {
+    primaryNavLabel: string;
+    mobileNavLabel: string;
+    home: string;
+    sidequest: string;
+    vibe: string;
+    discover: string;
+    unfiltered: string;
+    profile: string;
+    admin: string;
+    create: string;
+  };
+  controls: {
+    darkMode: string;
+    lightMode: string;
+    language: string;
+    demoAccount: string;
+    cloudAccount: string;
+    resetDemo: string;
+    resetDemoTitle: string;
+    notifications: string;
+    markAllRead: string;
+    noNotifications: string;
+    minorProtectedTag: string;
+    adultTag: string;
+    adminTag: string;
+    roles: {
+      member: string;
+      moderator: string;
+      admin: string;
+    };
+  };
+  sidequest: {
+    title: string;
+    subtitle: string;
+    newQuest: string;
+    scopesAriaLabel: string;
+    filters: {
+      all: string;
+      daily: string;
+      weekly: string;
+      global: string;
+      friend: string;
+    };
+    difficulty: {
+      easy: string;
+      medium: string;
+      hard: string;
+    };
+    joinQuest: string;
+    completeQuest: string;
+    completed: string;
+    participants: string;
+    xpProgress: string;
+    level: string;
+    nextLevelIn: string;
+    streak: string;
+    days: string;
+    badgesTitle: string;
+    unlocked: string;
+    locked: string;
+    emptyTitle: string;
+    emptyDesc: string;
+  };
+  vibe: {
+    title: string;
+    subtitle: string;
+    newPost: string;
+    allCommunities: string;
+    yourInterests: string;
+    communitiesTitle: string;
+    join: string;
+    joined: string;
+    members: string;
+    commentSingular: string;
+    comments: string;
+    addComment: string;
+    postComment: string;
+    commentPlaceholder: string;
+    report: string;
+    blockUser: string;
+    blockedBanner: string;
+    unblock: string;
+    emptyFeedTitle: string;
+    emptyFeedDesc: string;
+    resetFilters: string;
+    composerPlaceholder: string;
+    selectCommunity: string;
+    publish: string;
+    reactions: {
+      spark: string;
+      clap: string;
+      fire: string;
+    };
+  };
+  unfiltered: {
+    title: string;
+    subtitle: string;
+    qotdLabel: string;
+    pollsTitle: string;
+    discussionsTitle: string;
+    totalVotes: string;
+    voted: string;
+    votePrompt: string;
+    moderatedLabel: string;
+    matureBadge: string;
+    minorGatedTitle: string;
+    minorGatedDesc: string;
+    shareOpinion: string;
+    opinionPlaceholder: string;
+    newDiscussion: string;
+    report: string;
+    emptyDiscussions: string;
+  };
+  discover: {
+    title: string;
+    subtitle: string;
+    searchPlaceholder: string;
+    allCategories: string;
+    categories: {
+      creative: string;
+      music: string;
+      tech: string;
+      sport: string;
+      culture: string;
+    };
+    featuredQuestsTitle: string;
+    creatorsTitle: string;
+    openFeed: string;
+    openQuests: string;
+    noResults: string;
+  };
+  profile: {
+    title: string;
+    subtitle: string;
+    ageSafetyTitle: string;
+    minorSafetyActive: string;
+    minorSafetyDesc: string;
+    standardSafetyDesc: string;
+    dmPolicyLabel: string;
+    dmRestricted: string;
+    dmMutuals: string;
+    dmCommunity: string;
+    interestsTitle: string;
+    interestsHint: string;
+    achievementsTitle: string;
+    blockedUsersTitle: string;
+    noBlockedUsers: string;
+    unblockUser: string;
+    statsXp: string;
+    statsQuests: string;
+    statsCommunities: string;
+    openAdminPanel: string;
+  };
+  admin: {
+    title: string;
+    subtitle: string;
+    demoWarning: string;
+    accessDeniedTitle: string;
+    accessDeniedDesc: string;
+    switchToAdmin: string;
+    sectionsAriaLabel: string;
+    tabs: {
+      overview: string;
+      reports: string;
+      users: string;
+      content: string;
+      logs: string;
+    };
+    kpiUsers: string;
+    kpiPendingReports: string;
+    kpiQuestsActive: string;
+    kpiPollsVotes: string;
+    pendingReportsTitle: string;
+    noPendingReports: string;
+    hideContent: string;
+    dismissReport: string;
+    suspendUser: string;
+    unsuspendUser: string;
+    suspendedBadge: string;
+    restoreContent: string;
+    archiveQuest: string;
+    statusArchived: string;
+    statusActive: string;
+    deletedContentTitle: string;
+    noDeletedContent: string;
+    auditLogTitle: string;
+    communitiesManage: string;
+    questsManage: string;
+    communitySafety: {
+      minorSafe: string;
+      adultOnly: string;
+    };
+    targetTypes: {
+      post: string;
+      discussion: string;
+      comment: string;
+      poll: string;
+      user: string;
+    };
+    logReasons: {
+      dismissed: string;
+      suspended: string;
+      unsuspended: string;
+      restored: string;
+      archived: string;
+      unarchived: string;
+      seedVerified: string;
+    };
+  };
+  modals: {
+    createTitle: string;
+    tabPost: string;
+    tabQuest: string;
+    tabDiscussion: string;
+    questTitleLabel: string;
+    questDescLabel: string;
+    questScopeLabel: string;
+    questDifficultyLabel: string;
+    defaultQuestCategory: string;
+    discussionTitleLabel: string;
+    discussionPromptLabel: string;
+    sensitivityLabel: string;
+    sensitivityStandard: string;
+    sensitivityMature: string;
+    cancel: string;
+    submit: string;
+    reportTitle: string;
+    reportReasonLabel: string;
+    reportReasons: {
+      harassment: string;
+      spam: string;
+      unsafe_minor: string;
+      misinformation: string;
+    };
+    reportDetailsLabel: string;
+    reportDetailsPlaceholder: string;
+    sendReport: string;
+  };
+  validation: {
+    requiredText: string;
+    minLength: string;
+    selectCommunity: string;
+    questTitleShort: string;
+    reportSuccess: string;
+    unsafeContactInfo: string;
+    rateLimitReached: string;
+  };
+  pwa: {
+    title: string;
+    subtitle: string;
+    installApp: string;
+    installIOS: string;
+    phoneGuideBtn: string;
+    appUrlLabel: string;
+    copyLink: string;
+    copied: string;
+    close: string;
+    iosStepsTitle: string;
+    iosStep1: string;
+    iosStep2: string;
+    androidHint: string;
+    offlineNotice: string;
+    installedLabel: string;
+    promptTitle: string;
+    promptDesc: string;
+    promptCta: string;
+    promptDismiss: string;
+  };
+  auth: {
+    backdropAlt: string;
+    createAccount: string;
+    signIn: string;
+    continueGuest: string;
+    backToWelcome: string;
+    signInTitle: string;
+    signInSubtitle: string;
+    quickAccountsLabel: string;
+    usernameLabel: string;
+    usernamePlaceholder: string;
+    passwordLabel: string;
+    passwordPlaceholder: string;
+    submitSignIn: string;
+    registerTitle: string;
+    registerSubtitle: string;
+    continueApple: string;
+    continueGoogle: string;
+    orDivider: string;
+    emailOrPhoneLabel: string;
+    emailOrPhonePlaceholder: string;
+    submitSignUp: string;
+    alreadyHaveAccount: string;
+    noAccountYet: string;
+    showPassword: string;
+    hidePassword: string;
+    completeProfileTitle: string;
+    completeProfileSubtitle: string;
+    methodPrefix: string;
+    methodApple: string;
+    methodGoogle: string;
+    methodEmail: string;
+    methodPhone: string;
+    firstNameLabel: string;
+    firstNamePlaceholder: string;
+    lastNameLabel: string;
+    lastNamePlaceholder: string;
+    phoneLabel: string;
+    phonePlaceholder: string;
+    submitCompleteProfile: string;
+    displayNameLabel: string;
+    displayNamePlaceholder: string;
+    cityLabel: string;
+    cityPlaceholder: string;
+    birthDateLabel: string;
+    minorShieldAutoNotice: string;
+    interestsLabel: string;
+    submitRegister: string;
+    errFirstNameShort: string;
+    errLastNameShort: string;
+    errPhoneInvalid: string;
+    errDisplayNameShort: string;
+    errUsernameShort: string;
+    errUsernameNotFound: string;
+    errContactInvalid: string;
+    errPasswordShort: string;
+    errAgeRange: string;
+    errPickTwoInterests: string;
+    welcomeToast: string;
+    guestToast: string;
+    signOutBtn: string;
+    guestModeTag: string;
+    signingInGoogle: string;
+    errGoogleAuth: string;
+    errGooglePopupClosed: string;
+    signingInApple: string;
+    errAppleAuth: string;
+    errApplePopupClosed: string;
+    errAppleNotEnabled: string;
+    cloudSyncedTag: string;
+  };
+}
+
+export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
+  fr: {
+    common: {
+      yearsOld: 'ans',
+      memberFallback: 'Membre',
+    },
+    brand: {
+      name: 'VIBE',
+      slogan: 'Trouve les tiens. Crée ton monde.',
+      demoBanner: 'Mode Démo · Données simulées',
+    },
+    nav: {
+      primaryNavLabel: 'Navigation principale',
+      mobileNavLabel: 'Navigation mobile',
+      home: 'Accueil',
+      sidequest: 'SIDEQUEST',
+      vibe: 'VIBE',
+      discover: 'Découvrir',
+      unfiltered: 'UNFILTERED',
+      profile: 'Profil',
+      admin: 'Admin',
+      create: 'Créer',
+    },
+    controls: {
+      darkMode: 'Mode sombre',
+      lightMode: 'Mode clair',
+      language: 'Langue',
+      demoAccount: 'Profil démo actif',
+      cloudAccount: 'Compte connecté',
+      resetDemo: 'Réinit.',
+      resetDemoTitle: 'Réinitialiser les données démo',
+      notifications: 'Notifications',
+      markAllRead: 'Tout lire',
+      noNotifications: 'Aucune nouvelle notification.',
+      minorProtectedTag: '15-17 ans · Protection mineur',
+      adultTag: '18-30 ans · Standard',
+      adminTag: 'Modération & Admin',
+      roles: {
+        member: 'Membre',
+        moderator: 'Modérateur',
+        admin: 'Admin',
+      },
+    },
+    sidequest: {
+      title: 'SIDEQUEST',
+      subtitle: 'Missions quotidiennes, défis collectifs et progression XP.',
+      newQuest: 'Nouvelle quête',
+      scopesAriaLabel: 'Portées des quêtes',
+      filters: {
+        all: 'Toutes',
+        daily: 'Quotidiennes',
+        weekly: 'Hebdo',
+        global: 'Globales',
+        friend: 'Entre amis',
+      },
+      difficulty: {
+        easy: 'Accessible',
+        medium: 'Intermédiaire',
+        hard: 'Intense',
+      },
+      joinQuest: 'Rejoindre',
+      completeQuest: 'Valider la quête',
+      completed: 'Accomplie',
+      participants: 'participants',
+      xpProgress: 'Progression XP',
+      level: 'Niveau',
+      nextLevelIn: 'Prochain niveau dans',
+      streak: 'Série',
+      days: 'jours',
+      badgesTitle: 'Badges de réussite',
+      unlocked: 'Débloqué',
+      locked: 'Verrouillé',
+      emptyTitle: 'Aucune quête dans cette catégorie',
+      emptyDesc: 'Crée la première mission pour lancer la communauté.',
+    },
+    vibe: {
+      title: 'VIBE',
+      subtitle: 'Découvre tes communautés et partage tes moments créatifs.',
+      newPost: 'Publier',
+      allCommunities: 'Toutes les communautés',
+      yourInterests: 'Mes centres d’intérêt',
+      communitiesTitle: 'Communautés à découvrir',
+      join: 'Rejoindre',
+      joined: 'Membre',
+      members: 'membres',
+      commentSingular: 'Commentaire',
+      comments: 'Commentaires',
+      addComment: 'Commenter',
+      postComment: 'Envoyer',
+      commentPlaceholder: 'Ajouter un commentaire bienveillant...',
+      report: 'Signaler',
+      blockUser: 'Bloquer',
+      blockedBanner: 'Tu as bloqué cet utilisateur.',
+      unblock: 'Débloquer',
+      emptyFeedTitle: 'Aucune publication affichée',
+      emptyFeedDesc: 'Change de filtre ou publie le premier post dans cette communauté.',
+      resetFilters: 'Réinitialiser les filtres',
+      composerPlaceholder: 'Partage une idée, un projet ou un moment avec ta communauté...',
+      selectCommunity: 'Choisir une communauté',
+      publish: 'Publier maintenant',
+      reactions: {
+        spark: 'Étincelle',
+        clap: 'Soutien',
+        fire: 'Énergie',
+      },
+    },
+    unfiltered: {
+      title: 'UNFILTERED',
+      subtitle: 'Questions du jour, sondages en direct et débats modérés.',
+      qotdLabel: 'Question du jour',
+      pollsTitle: 'Sondages actifs',
+      discussionsTitle: 'Discussions ouvertes',
+      totalVotes: 'votes',
+      voted: 'Vote enregistré',
+      votePrompt: 'Clique sur une option pour voter',
+      moderatedLabel: 'Espace modéré',
+      matureBadge: '18-30 ans',
+      minorGatedTitle: 'Contenu réservé aux 18-30 ans',
+      minorGatedDesc: 'Conformément à la protection des 15-17 ans, cette discussion sensible est masquée pour ton compte.',
+      shareOpinion: 'Partager mon avis',
+      opinionPlaceholder: 'Exprime ton point de vue de façon constructive...',
+      newDiscussion: 'Lancer un débat',
+      report: 'Signaler',
+      emptyDiscussions: 'Aucune discussion active pour ton profil.',
+    },
+    discover: {
+      title: 'Explorer',
+      subtitle: 'Trouve des communautés créatives, thèmes et défis adaptés à ton univers.',
+      searchPlaceholder: 'Rechercher une communauté, un thème ou une quête...',
+      allCategories: 'Tous les thèmes',
+      categories: {
+        creative: 'Création',
+        music: 'Musique',
+        tech: 'Tech',
+        sport: 'Sport',
+        culture: 'Culture',
+      },
+      featuredQuestsTitle: 'Défis en vedette',
+      creatorsTitle: 'Créateurs actifs',
+      openFeed: 'Voir le fil',
+      openQuests: 'Voir les quêtes',
+      noResults: 'Aucun résultat pour cette recherche.',
+    },
+    profile: {
+      title: 'Mon Profil',
+      subtitle: 'Identité, centres d’intérêt et garde-fous de sécurité.',
+      ageSafetyTitle: 'Sécurité & Protection par âge',
+      minorSafetyActive: 'Bouclier Mineur (15-17 ans) activé',
+      minorSafetyDesc: 'Messagerie ouverte entre inconnus désactivée. Discussions 18+ masquées automatiquement. Profil visible uniquement par les communautés rejointes.',
+      standardSafetyDesc: 'Compte 18-30 ans. Messagerie limitée aux relations mutuelles ou membres de communautés selon tes réglages.',
+      dmPolicyLabel: 'Politique de messages directs',
+      dmRestricted: 'Bloquée pour les inconnus (Protection 15-17)',
+      dmMutuals: 'Amis mutuels uniquement',
+      dmCommunity: 'Membres des mêmes communautés',
+      interestsTitle: 'Centres d’intérêt',
+      interestsHint: 'Sélectionne au moins 2 thèmes pour personnaliser ton fil VIBE.',
+      achievementsTitle: 'Succès & Progression',
+      blockedUsersTitle: 'Utilisateurs bloqués',
+      noBlockedUsers: 'Aucun compte bloqué actuellement.',
+      unblockUser: 'Débloquer',
+      statsXp: 'XP total',
+      statsQuests: 'Quêtes réussies',
+      statsCommunities: 'Communautés',
+      openAdminPanel: 'Ouvrir la console Admin',
+    },
+    admin: {
+      title: 'Espace Administration & Modération',
+      subtitle: 'Gouvernance communautaire, traitement des signalements et sécurité.',
+      demoWarning: 'Simulation locale : en production, cet espace exige un rôle vérifié côté serveur.',
+      accessDeniedTitle: 'Accès réservé aux modérateurs et administrateurs',
+      accessDeniedDesc: 'Ton profil démo actuel est un membre standard. Change de profil démo pour inspecter la console admin.',
+      switchToAdmin: 'Passer au profil Admin (Sora)',
+      sectionsAriaLabel: 'Sections administration',
+      tabs: {
+        overview: 'Vue d’ensemble',
+        reports: 'Signalements',
+        users: 'Utilisateurs',
+        content: 'Contenus & Quêtes',
+        logs: 'Historique',
+      },
+      kpiUsers: 'Comptes actifs',
+      kpiPendingReports: 'Signalements en attente',
+      kpiQuestsActive: 'Quêtes actives',
+      kpiPollsVotes: 'Votes enregistrés',
+      pendingReportsTitle: 'File de modération',
+      noPendingReports: 'Aucun signalement en attente de traitement.',
+      hideContent: 'Masquer le contenu',
+      dismissReport: 'Classer sans suite',
+      suspendUser: 'Suspendre',
+      unsuspendUser: 'Réactiver',
+      suspendedBadge: 'Suspendu',
+      restoreContent: 'Restaurer',
+      archiveQuest: 'Archiver',
+      statusArchived: 'Archivée',
+      statusActive: 'Active',
+      deletedContentTitle: 'Contenus masqués / supprimés',
+      noDeletedContent: 'Aucun contenu masqué pour le moment.',
+      auditLogTitle: 'Journal des actions de modération',
+      communitiesManage: 'Gestion des communautés',
+      questsManage: 'Gestion des missions',
+      communitySafety: {
+        minorSafe: 'Sécurisé 15-30',
+        adultOnly: '18+',
+      },
+      targetTypes: {
+        post: 'Publication',
+        discussion: 'Discussion',
+        comment: 'Commentaire',
+        poll: 'Sondage',
+        user: 'Utilisateur',
+      },
+      logReasons: {
+        dismissed: 'Aucune infraction avérée',
+        suspended: 'Suspension préventive (Démo)',
+        unsuspended: 'Réactivation du compte',
+        restored: 'Restauré par modérateur',
+        archived: 'Archivée par modération',
+        unarchived: 'Réactivée',
+        seedVerified: 'Vérifié conforme aux règles de courtoisie UNFILTERED.',
+      },
+    },
+    modals: {
+      createTitle: 'Créer sur VIBE',
+      tabPost: 'Publication VIBE',
+      tabQuest: 'Quête SIDEQUEST',
+      tabDiscussion: 'Débat UNFILTERED',
+      questTitleLabel: 'Titre de la quête',
+      questDescLabel: 'Objectif & instructions',
+      questScopeLabel: 'Portée',
+      questDifficultyLabel: 'Difficulté',
+      defaultQuestCategory: 'Communauté',
+      discussionTitleLabel: 'Sujet de discussion',
+      discussionPromptLabel: 'Question ouverte',
+      sensitivityLabel: 'Audience',
+      sensitivityStandard: 'Tout public (15-30 ans)',
+      sensitivityMature: 'Sujet mature (18-30 ans uniquement)',
+      cancel: 'Annuler',
+      submit: 'Publier',
+      reportTitle: 'Signaler un contenu',
+      reportReasonLabel: 'Motif du signalement',
+      reportReasons: {
+        harassment: 'Harcèlement ou propos irrespectueux',
+        spam: 'Spam ou publicité non sollicitée',
+        unsafe_minor: 'Risque pour un utilisateur mineur (15-17)',
+        misinformation: 'Désinformation manifeste',
+      },
+      reportDetailsLabel: 'Précisions (optionnel)',
+      reportDetailsPlaceholder: 'Explique brièvement pourquoi ce contenu pose problème...',
+      sendReport: 'Envoyer le signalement',
+    },
+    validation: {
+      requiredText: 'Ce champ ne peut pas être vide.',
+      minLength: 'Écris au moins 8 caractères pour publier.',
+      selectCommunity: 'Sélectionne une communauté.',
+      questTitleShort: 'Le titre de la quête doit contenir au moins 5 caractères.',
+      reportSuccess: 'Signalement transmis à l’équipe de modération.',
+      unsafeContactInfo:
+        'Pour protéger la communauté (15-17 ans inclus), les e-mails, numéros de téléphone et liens externes sont bloqués.',
+      rateLimitReached: 'Limite atteinte : maximum 5 publications par minute.',
+    },
+    pwa: {
+      title: 'Installer sur mobile (PWA)',
+      subtitle: 'Teste VIBE en mode application autonome sur Android ou iPhone.',
+      installApp: 'Installer l’application',
+      installIOS: 'Installer sur iPhone / iPad',
+      phoneGuideBtn: 'Exporter sur mon téléphone',
+      appUrlLabel: 'Lien de l’application',
+      copyLink: 'Copier le lien',
+      copied: 'Lien copié',
+      close: 'Fermer',
+      iosStepsTitle: 'Installer VIBE sur iPhone / Android',
+      iosStep1: 'Sur iPhone (Safari) : appuie sur Partager puis « Sur l’écran d’accueil ».',
+      iosStep2: 'Sur Android (Chrome) : ouvre le menu ⋮ puis « Installer l’application ».',
+      androidHint: 'Ouvre ce lien depuis ton téléphone pour l’ajouter à ton écran d’accueil.',
+      offlineNotice: 'Mode hors ligne — Données locales en cache actives.',
+      installedLabel: 'Application installée en mode autonome',
+      promptTitle: 'Ajouter VIBE à votre écran d’accueil',
+      promptDesc: 'Accès direct en plein écran et prise en charge hors ligne.',
+      promptCta: 'Installer',
+      promptDismiss: 'Masquer la bannière d’installation',
+    },
+    auth: {
+      backdropAlt: 'Jeunes créateurs collaborant ensemble autour d’une table d’atelier',
+      createAccount: 'Créer un compte',
+      signIn: 'Se connecter',
+      continueGuest: 'Continuer en tant qu’invité',
+      backToWelcome: 'Retour à l’accueil',
+      signInTitle: 'Bon retour sur VIBE',
+      signInSubtitle: 'Connecte-toi avec ton identifiant ou choisis un profil démo.',
+      quickAccountsLabel: 'Connexion rapide',
+      usernameLabel: 'Nom d’utilisateur',
+      usernamePlaceholder: 'ex. maya.studio',
+      passwordLabel: 'Mot de passe',
+      passwordPlaceholder: '••••••••',
+      submitSignIn: 'Se connecter',
+      registerTitle: 'Rejoins VIBE',
+      registerSubtitle: 'Créer ton compte en quelques secondes',
+      continueApple: 'Continuer avec Apple',
+      continueGoogle: 'Continuer avec Google',
+      orDivider: 'Ou',
+      emailOrPhoneLabel: 'Email ou numéro de téléphone',
+      emailOrPhonePlaceholder: 'Email ou numéro de téléphone',
+      submitSignUp: 'S’inscrire',
+      alreadyHaveAccount: 'Déjà un compte ?',
+      noAccountYet: 'Pas encore de compte ?',
+      showPassword: 'Afficher le mot de passe',
+      hidePassword: 'Masquer le mot de passe',
+      completeProfileTitle: 'Finalise ton profil',
+      completeProfileSubtitle: 'Renseigne tes informations pour rejoindre la communauté en toute sécurité.',
+      methodPrefix: 'Méthode choisie :',
+      methodApple: 'Compte Apple',
+      methodGoogle: 'Compte Google',
+      methodEmail: 'Email & mot de passe',
+      methodPhone: 'Téléphone & mot de passe',
+      firstNameLabel: 'Prénom',
+      firstNamePlaceholder: 'ex. Camille',
+      lastNameLabel: 'Nom',
+      lastNamePlaceholder: 'ex. Laurent',
+      phoneLabel: 'Numéro de téléphone',
+      phonePlaceholder: 'ex. 06 12 34 56 78',
+      submitCompleteProfile: 'Terminer l’inscription',
+      displayNameLabel: 'Prénom ou pseudo',
+      displayNamePlaceholder: 'ex. Camille',
+      cityLabel: 'Ville',
+      cityPlaceholder: 'ex. Lyon',
+      birthDateLabel: 'Date de naissance (15-30 ans)',
+      minorShieldAutoNotice: 'Bouclier Mineur (15-17 ans) activé automatiquement à l’inscription.',
+      interestsLabel: 'Choisis au moins 2 centres d’intérêt',
+      submitRegister: 'Créer mon compte',
+      errFirstNameShort: 'Indique ton prénom (au moins 2 caractères).',
+      errLastNameShort: 'Indique ton nom (au moins 2 caractères).',
+      errPhoneInvalid: 'Indique un numéro de téléphone valide (au moins 8 chiffres).',
+      errDisplayNameShort: 'Indique un prénom ou pseudo d’au moins 2 caractères.',
+      errUsernameShort: 'Le nom d’utilisateur doit contenir au moins 3 caractères.',
+      errUsernameNotFound: 'Aucun compte trouvé pour cet identifiant. Sélectionne un profil ci-dessous ou crée un compte.',
+      errContactInvalid: 'Saisis un e-mail ou un numéro de téléphone valide.',
+      errPasswordShort: 'Le mot de passe doit contenir au moins 6 caractères.',
+      errAgeRange: 'VIBE est réservé aux personnes âgées de 15 à 30 ans.',
+      errPickTwoInterests: 'Sélectionne au moins 2 centres d’intérêt.',
+      welcomeToast: 'Bienvenue sur VIBE !',
+      guestToast: 'Navigation en mode invité activée.',
+      signOutBtn: 'Se déconnecter',
+      guestModeTag: 'Mode invité',
+      signingInGoogle: 'Connexion Google...',
+      errGoogleAuth: 'La connexion avec Google a échoué. Réessaie.',
+      errGooglePopupClosed: 'Fenêtre de connexion Google fermée.',
+      signingInApple: 'Connexion Apple...',
+      errAppleAuth: 'La connexion avec Apple a échoué. Réessaie.',
+      errApplePopupClosed: 'Fenêtre de connexion Apple fermée.',
+      errAppleNotEnabled: 'La connexion Apple n’est pas encore activée dans la console Firebase.',
+      cloudSyncedTag: 'Synchronisé dans le cloud',
+    },
+  },
+  en: {
+    common: {
+      yearsOld: 'yrs',
+      memberFallback: 'Member',
+    },
+    brand: {
+      name: 'VIBE',
+      slogan: 'Find your people. Create your world.',
+      demoBanner: 'Demo Mode · Simulated data',
+    },
+    nav: {
+      primaryNavLabel: 'Primary Navigation',
+      mobileNavLabel: 'Mobile Bottom Navigation',
+      home: 'Home',
+      sidequest: 'SIDEQUEST',
+      vibe: 'VIBE',
+      discover: 'Discover',
+      unfiltered: 'UNFILTERED',
+      profile: 'Profile',
+      admin: 'Admin',
+      create: 'Create',
+    },
+    controls: {
+      darkMode: 'Dark mode',
+      lightMode: 'Light mode',
+      language: 'Language',
+      demoAccount: 'Active demo profile',
+      cloudAccount: 'Signed-in account',
+      resetDemo: 'Reset',
+      resetDemoTitle: 'Reset demo data',
+      notifications: 'Notifications',
+      markAllRead: 'Mark all read',
+      noNotifications: 'No new notifications.',
+      minorProtectedTag: 'Ages 15-17 · Minor Shield',
+      adultTag: 'Ages 18-30 · Standard',
+      adminTag: 'Moderation & Admin',
+      roles: {
+        member: 'Member',
+        moderator: 'Moderator',
+        admin: 'Admin',
+      },
+    },
+    sidequest: {
+      title: 'SIDEQUEST',
+      subtitle: 'Daily missions, collective challenges, and XP progression.',
+      newQuest: 'New quest',
+      scopesAriaLabel: 'Quest scopes',
+      filters: {
+        all: 'All',
+        daily: 'Daily',
+        weekly: 'Weekly',
+        global: 'Global',
+        friend: 'Friends',
+      },
+      difficulty: {
+        easy: 'Easy',
+        medium: 'Medium',
+        hard: 'Hard',
+      },
+      joinQuest: 'Join quest',
+      completeQuest: 'Complete quest',
+      completed: 'Completed',
+      participants: 'participants',
+      xpProgress: 'XP Progression',
+      level: 'Level',
+      nextLevelIn: 'Next level in',
+      streak: 'Streak',
+      days: 'days',
+      badgesTitle: 'Achievement Badges',
+      unlocked: 'Unlocked',
+      locked: 'Locked',
+      emptyTitle: 'No quests in this category',
+      emptyDesc: 'Create the first mission to rally the community.',
+    },
+    vibe: {
+      title: 'VIBE',
+      subtitle: 'Discover your communities and share creative moments.',
+      newPost: 'Publish',
+      allCommunities: 'All communities',
+      yourInterests: 'My interests',
+      communitiesTitle: 'Communities to explore',
+      join: 'Join',
+      joined: 'Joined',
+      members: 'members',
+      commentSingular: 'Comment',
+      comments: 'Comments',
+      addComment: 'Comment',
+      postComment: 'Send',
+      commentPlaceholder: 'Add a thoughtful comment...',
+      report: 'Report',
+      blockUser: 'Block',
+      blockedBanner: 'You blocked this user.',
+      unblock: 'Unblock',
+      emptyFeedTitle: 'No posts match your view',
+      emptyFeedDesc: 'Reset filters or share the first post in this community.',
+      resetFilters: 'Reset filters',
+      composerPlaceholder: 'Share an idea, a project, or a moment with your community...',
+      selectCommunity: 'Choose a community',
+      publish: 'Publish post',
+      reactions: {
+        spark: 'Spark',
+        clap: 'Support',
+        fire: 'Energy',
+      },
+    },
+    unfiltered: {
+      title: 'UNFILTERED',
+      subtitle: 'Questions of the day, live polls, and moderated discussions.',
+      qotdLabel: 'Question of the Day',
+      pollsTitle: 'Active Polls',
+      discussionsTitle: 'Open Discussions',
+      totalVotes: 'votes',
+      voted: 'Vote recorded',
+      votePrompt: 'Select an option to vote',
+      moderatedLabel: 'Moderated space',
+      matureBadge: '18-30',
+      minorGatedTitle: '18-30 Audience Only',
+      minorGatedDesc: 'Under 15-17 minor protection rules, this mature discussion is hidden for your account.',
+      shareOpinion: 'Share your take',
+      opinionPlaceholder: 'Share a constructive perspective...',
+      newDiscussion: 'Start discussion',
+      report: 'Report',
+      emptyDiscussions: 'No active discussions available for your profile.',
+    },
+    discover: {
+      title: 'Explore',
+      subtitle: 'Discover creative communities, interests, and active community quests.',
+      searchPlaceholder: 'Search communities, interests, or quests...',
+      allCategories: 'All topics',
+      categories: {
+        creative: 'Creative',
+        music: 'Music',
+        tech: 'Tech',
+        sport: 'Sport',
+        culture: 'Culture',
+      },
+      featuredQuestsTitle: 'Featured Challenges',
+      creatorsTitle: 'Active Creators',
+      openFeed: 'Open feed',
+      openQuests: 'Browse quests',
+      noResults: 'No matching communities or topics found.',
+    },
+    profile: {
+      title: 'My Profile',
+      subtitle: 'Identity, interests, and age-based safety protections.',
+      ageSafetyTitle: 'Safety & Age Protection',
+      minorSafetyActive: 'Minor Shield (15-17) active',
+      minorSafetyDesc: 'Open direct messaging from strangers is disabled. 18+ sensitive threads are filtered automatically. Profile visibility is restricted to joined communities.',
+      standardSafetyDesc: 'Standard 18-30 account. Direct messaging stays scoped to mutuals or shared communities.',
+      dmPolicyLabel: 'Direct Message Policy',
+      dmRestricted: 'Blocked from strangers (15-17 Protection)',
+      dmMutuals: 'Mutual friends only',
+      dmCommunity: 'Shared community members',
+      interestsTitle: 'Interests',
+      interestsHint: 'Pick at least 2 interests to tailor your VIBE feed.',
+      achievementsTitle: 'Achievements & Progress',
+      blockedUsersTitle: 'Blocked Users',
+      noBlockedUsers: 'No blocked accounts right now.',
+      unblockUser: 'Unblock',
+      statsXp: 'Total XP',
+      statsQuests: 'Quests done',
+      statsCommunities: 'Communities',
+      openAdminPanel: 'Open Admin Console',
+    },
+    admin: {
+      title: 'Admin & Moderation Console',
+      subtitle: 'Community governance, report triage, and safety audit trail.',
+      demoWarning: 'Local simulation: in production, access is verified server-side.',
+      accessDeniedTitle: 'Restricted to Moderators and Admins',
+      accessDeniedDesc: 'Your current demo profile is a standard member. Switch to the Admin demo profile to inspect this console.',
+      switchToAdmin: 'Switch to Admin (Sora)',
+      sectionsAriaLabel: 'Admin sections',
+      tabs: {
+        overview: 'Overview',
+        reports: 'Reports',
+        users: 'Users',
+        content: 'Content & Quests',
+        logs: 'Audit Log',
+      },
+      kpiUsers: 'Active accounts',
+      kpiPendingReports: 'Pending reports',
+      kpiQuestsActive: 'Active quests',
+      kpiPollsVotes: 'Recorded votes',
+      pendingReportsTitle: 'Moderation Queue',
+      noPendingReports: 'No pending reports in the queue.',
+      hideContent: 'Hide content',
+      dismissReport: 'Dismiss',
+      suspendUser: 'Suspend',
+      unsuspendUser: 'Restore access',
+      suspendedBadge: 'Suspended',
+      restoreContent: 'Restore',
+      archiveQuest: 'Archive',
+      statusArchived: 'Archived',
+      statusActive: 'Active',
+      deletedContentTitle: 'Hidden / Deleted Content',
+      noDeletedContent: 'No hidden content right now.',
+      auditLogTitle: 'Moderation Action History',
+      communitiesManage: 'Community Management',
+      questsManage: 'Quest Management',
+      communitySafety: {
+        minorSafe: '15-30 Safe',
+        adultOnly: '18+',
+      },
+      targetTypes: {
+        post: 'Post',
+        discussion: 'Discussion',
+        comment: 'Comment',
+        poll: 'Poll',
+        user: 'User',
+      },
+      logReasons: {
+        dismissed: 'No violation found',
+        suspended: 'Preventive suspension (Demo)',
+        unsuspended: 'Account reactivated',
+        restored: 'Restored by moderator',
+        archived: 'Archived by moderation',
+        unarchived: 'Reactivated',
+        seedVerified: 'Verified compliant with UNFILTERED courtesy guidelines.',
+      },
+    },
+    modals: {
+      createTitle: 'Create on VIBE',
+      tabPost: 'VIBE Post',
+      tabQuest: 'SIDEQUEST Mission',
+      tabDiscussion: 'UNFILTERED Topic',
+      questTitleLabel: 'Quest title',
+      questDescLabel: 'Goal & instructions',
+      questScopeLabel: 'Scope',
+      questDifficultyLabel: 'Difficulty',
+      defaultQuestCategory: 'Community',
+      discussionTitleLabel: 'Discussion topic',
+      discussionPromptLabel: 'Opening prompt',
+      sensitivityLabel: 'Audience',
+      sensitivityStandard: 'All ages (15-30)',
+      sensitivityMature: 'Mature topic (18-30 only)',
+      cancel: 'Cancel',
+      submit: 'Publish',
+      reportTitle: 'Report Content',
+      reportReasonLabel: 'Reason',
+      reportReasons: {
+        harassment: 'Harassment or disrespectful behavior',
+        spam: 'Spam or unsolicited promotion',
+        unsafe_minor: 'Safety risk for minor user (15-17)',
+        misinformation: 'Clear misinformation',
+      },
+      reportDetailsLabel: 'Details (optional)',
+      reportDetailsPlaceholder: 'Briefly explain the issue...',
+      sendReport: 'Submit report',
+    },
+    validation: {
+      requiredText: 'This field cannot be empty.',
+      minLength: 'Please write at least 8 characters.',
+      selectCommunity: 'Please select a community.',
+      questTitleShort: 'Quest title must be at least 5 characters.',
+      reportSuccess: 'Report submitted to the moderation queue.',
+      unsafeContactInfo:
+        'To protect all members (including ages 15-17), emails, phone numbers, and external links are blocked.',
+      rateLimitReached: 'Rate limit reached: maximum 5 posts per minute.',
+    },
+    pwa: {
+      title: 'Install on Mobile (PWA)',
+      subtitle: 'Run VIBE as a standalone app on Android or iPhone.',
+      installApp: 'Install VIBE App',
+      installIOS: 'Install on iPhone / iPad',
+      phoneGuideBtn: 'Export to Phone',
+      appUrlLabel: 'App URL',
+      copyLink: 'Copy link',
+      copied: 'Link copied',
+      close: 'Close',
+      iosStepsTitle: 'Install VIBE on iPhone / Android',
+      iosStep1: 'On iPhone (Safari): tap Share, then "Add to Home Screen".',
+      iosStep2: 'On Android (Chrome): open menu ⋮, then tap "Install app".',
+      androidHint: 'Open this URL on your phone to install it to your home screen.',
+      offlineNotice: 'Offline mode — Cached local data active.',
+      installedLabel: 'Running in standalone installed mode',
+      promptTitle: 'Add VIBE to your home screen',
+      promptDesc: 'Launch full-screen with offline caching.',
+      promptCta: 'Add to Home Screen',
+      promptDismiss: 'Dismiss install banner',
+    },
+    auth: {
+      backdropAlt: 'Young creators collaborating together around a bright studio table',
+      createAccount: 'Create account',
+      signIn: 'Sign in',
+      continueGuest: 'Continue as guest',
+      backToWelcome: 'Back to welcome',
+      signInTitle: 'Welcome back to VIBE',
+      signInSubtitle: 'Sign in with your handle or pick a demo account.',
+      quickAccountsLabel: 'Quick sign in',
+      usernameLabel: 'Username',
+      usernamePlaceholder: 'e.g. maya.studio',
+      passwordLabel: 'Password',
+      passwordPlaceholder: '••••••••',
+      submitSignIn: 'Sign in',
+      registerTitle: 'Join VIBE',
+      registerSubtitle: 'Create your account in seconds',
+      continueApple: 'Continue with Apple',
+      continueGoogle: 'Continue with Google',
+      orDivider: 'Or',
+      emailOrPhoneLabel: 'Email or phone number',
+      emailOrPhonePlaceholder: 'Email or phone number',
+      submitSignUp: 'Sign up',
+      alreadyHaveAccount: 'Already have an account?',
+      noAccountYet: 'No account yet?',
+      showPassword: 'Show password',
+      hidePassword: 'Hide password',
+      completeProfileTitle: 'Complete your profile',
+      completeProfileSubtitle: 'Add your details to join the community safely.',
+      methodPrefix: 'Selected method:',
+      methodApple: 'Apple Account',
+      methodGoogle: 'Google Account',
+      methodEmail: 'Email & password',
+      methodPhone: 'Phone & password',
+      firstNameLabel: 'First name',
+      firstNamePlaceholder: 'e.g. Camille',
+      lastNameLabel: 'Last name',
+      lastNamePlaceholder: 'e.g. Laurent',
+      phoneLabel: 'Phone number',
+      phonePlaceholder: 'e.g. +33 6 12 34 56 78',
+      submitCompleteProfile: 'Complete registration',
+      displayNameLabel: 'Display name',
+      displayNamePlaceholder: 'e.g. Camille',
+      cityLabel: 'City',
+      cityPlaceholder: 'e.g. Lyon',
+      birthDateLabel: 'Date of birth (ages 15-30)',
+      minorShieldAutoNotice: 'Minor Shield (ages 15-17) will be enabled automatically.',
+      interestsLabel: 'Pick at least 2 interests',
+      submitRegister: 'Create my account',
+      errFirstNameShort: 'Enter your first name (at least 2 characters).',
+      errLastNameShort: 'Enter your last name (at least 2 characters).',
+      errPhoneInvalid: 'Please enter a valid phone number (at least 8 digits).',
+      errDisplayNameShort: 'Enter a display name of at least 2 characters.',
+      errUsernameShort: 'Username must be at least 3 characters.',
+      errUsernameNotFound: 'No account found for that handle. Pick a profile below or create one.',
+      errContactInvalid: 'Please enter a valid email address or phone number.',
+      errPasswordShort: 'Password must be at least 6 characters.',
+      errAgeRange: 'VIBE is designed for ages 15 to 30.',
+      errPickTwoInterests: 'Please select at least 2 interests.',
+      welcomeToast: 'Welcome to VIBE!',
+      guestToast: 'Browsing in guest mode.',
+      signOutBtn: 'Sign out',
+      guestModeTag: 'Guest mode',
+      signingInGoogle: 'Signing in with Google...',
+      errGoogleAuth: 'Google sign-in failed. Please try again.',
+      errGooglePopupClosed: 'Google sign-in popup was closed.',
+      signingInApple: 'Signing in with Apple...',
+      errAppleAuth: 'Apple sign-in failed. Please try again.',
+      errApplePopupClosed: 'Apple sign-in popup was closed.',
+      errAppleNotEnabled: 'Apple sign-in is not yet enabled in the Firebase console.',
+      cloudSyncedTag: 'Cloud synced',
+    },
+  },
+};
