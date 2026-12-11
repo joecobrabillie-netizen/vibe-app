@@ -4,6 +4,7 @@ import { ArrowRight, Compass, Flame, Search, Sparkles, Users } from 'lucide-reac
 import { useVibe } from '../../context/VibeContext';
 import { SPRING_SNAPPY, STAGGER_CONTAINER, STAGGER_ITEM } from '../ui/MotionPrimitives';
 import { SafeImage } from '../ui/SafeImage';
+import { VibeurBadge } from '../ui/VibeurBadge';
 
 type InterestCategoryFilter = 'all' | 'creative' | 'music' | 'tech' | 'sport' | 'culture';
 
@@ -270,7 +271,10 @@ export function DiscoverView() {
                 className="w-10 h-10 rounded-full object-cover shrink-0"
               />
               <div className="min-w-0">
-                <p className="font-display text-sm font-semibold truncate">{p.displayName}</p>
+                <p className="font-display text-sm font-semibold flex items-center gap-1.5">
+                  <span className="truncate">{p.displayName}</span>
+                  <VibeurBadge xp={p.xp} size="sm" ariaLabel={t.sidequest.vibeurBadgeAria} />
+                </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {p.city} · {p.xp} XP
                 </p>

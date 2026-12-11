@@ -24,6 +24,7 @@ import {
   DiscussionTopic,
   ModerationLog,
   Post,
+  PostAttachments,
   Profile,
   Quest,
   QuestDifficulty,
@@ -393,12 +394,35 @@ export function subscribeCloudVibeData(
           .map((d) => {
             const data = d.data();
             ids.add(d.id);
+            const hasPoll =
+              typeof data.pollOptionA === 'string' &&
+              typeof data.pollOptionB === 'string' &&
+              data.pollOptionA.trim().length > 0 &&
+              data.pollOptionB.trim().length > 0;
             return {
               id: d.id,
               authorId: String(data.authorId || ''),
               communityId: String(data.communityId || 'comm_synth'),
               content: String(data.content || ''),
               imageUrl: data.imageUrl ? String(data.imageUrl) : undefined,
+              audioBpm: typeof data.audioBpm === 'number' ? data.audioBpm : undefined,
+              audioLabel: data.audioLabel ? String(data.audioLabel) : undefined,
+              linkedQuestId: data.linkedQuestId ? String(data.linkedQuestId) : undefined,
+              linkedQuestXp: typeof data.linkedQuestXp === 'number' ? data.linkedQuestXp : undefined,
+              pollOptions: hasPoll
+                ? [
+                    {
+                      id: 'opt_a',
+                      label: String(data.pollOptionA),
+                      votes: Number(data.pollVotesA ?? 0),
+                    },
+                    {
+                      id: 'opt_b',
+                      label: String(data.pollOptionB),
+                      votes: Number(data.pollVotesB ?? 0),
+                    },
+                  ]
+                : undefined,
               createdAt: toIsoString(data.createdAt),
               reactions: {
                 spark: Number(data.reactionsSpark ?? 0),
@@ -682,11 +706,12 @@ export async function cloudCreatePost(
   postId: string,
   communityId: string,
   content: string,
-  sensitivity: SensitivityLevel
+  sensitivity: SensitivityLevel,
+  attachments?: PostAttachments
 ): Promise<void> {
   const path = `posts/${postId}`;
   try {
-    await setDoc(doc(db, 'posts', postId), {
+    const payload: Record<string, unknown> = {
       authorId: uid,
       communityId: communityId.slice(0, 64),
       content: content.trim().slice(0, 600),
@@ -697,9 +722,52 @@ export async function cloudCreatePost(
       status: 'active',
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-    });
+    };
+    if (attachments?.imageUrl) {
+      payload.imageUrl = attachments.imageUrl.slice(0, 300);
+    }
+    if (typeof attachments?.audioBpm === 'number' && attachments.audioBpm > 0) {
+      payload.audioBpm = Math.max(60, Math.min(200, Math.round(attachments.audioBpm)));
+      const labelStr =
+        typeof attachments.audioLabel === 'string'
+          ? attachments.audioLabel.trim().slice(0, 80)
+          : '';
+      payload.audioLabel = labelStr || 'Session Audio';
+    }
+    if (attachments?.linkedQuestId) {
+      payload.linkedQuestId = attachments.linkedQuestId.slice(0, 128);
+      if (typeof attachments.linkedQuestXp === 'number') {
+        payload.linkedQuestXp = Math.max(0, Math.min(500, Math.round(attachments.linkedQuestXp)));
+      }
+    }
+    if (attachments?.pollOptions && attachments.pollOptions.length === 2) {
+      payload.pollOptionA = attachments.pollOptions[0].label.trim().slice(0, 80);
+      payload.pollOptionB = attachments.pollOptions[1].label.trim().slice(0, 80);
+      payload.pollVotesA = 0;
+      payload.pollVotesB = 0;
+    }
+
+    await setDoc(doc(db, 'posts', postId), payload);
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function cloudVotePostPoll(
+  postId: string,
+  votesA: number,
+  votesB: number,
+  postExistsInCloud: boolean
+): Promise<void> {
+  if (!postExistsInCloud) return;
+  try {
+    await updateDoc(doc(db, 'posts', postId), {
+      pollVotesA: Math.max(0, votesA),
+      pollVotesB: Math.max(0, votesB),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `posts/${postId}`);
   }
 }
 

@@ -50,12 +50,32 @@ export interface Community {
 
 export type ReactionKind = 'spark' | 'clap' | 'fire';
 
+export interface PostPollOption {
+  id: string;
+  label: string;
+  votes: number;
+}
+
+export interface PostAttachments {
+  imageUrl?: string;
+  audioBpm?: number;
+  audioLabel?: LocalizedText | string;
+  linkedQuestId?: string;
+  linkedQuestXp?: number;
+  pollOptions?: PostPollOption[];
+}
+
 export interface Post {
   id: string;
   authorId: string;
   communityId: string;
   content: LocalizedText | string;
   imageUrl?: string;
+  audioBpm?: number;
+  audioLabel?: LocalizedText | string;
+  linkedQuestId?: string;
+  linkedQuestXp?: number;
+  pollOptions?: PostPollOption[];
   createdAt: string;
   reactions: Record<ReactionKind, number>;
   sensitivity: SensitivityLevel;

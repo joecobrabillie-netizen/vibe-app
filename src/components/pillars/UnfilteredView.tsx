@@ -9,6 +9,7 @@ import {
   sanitizeUserText,
 } from '../../logic/vibeRules';
 import { Profile } from '../../types/vibe';
+import { VibeurBadge } from '../ui/VibeurBadge';
 import {
   SPRING_ORGANIC,
   SPRING_SNAPPY,
@@ -246,7 +247,14 @@ export function UnfilteredView() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                        <span>{author?.displayName || t.common.memberFallback}</span>
+                        <span className="inline-flex items-center gap-1 font-medium">
+                          <span>{author?.displayName || t.common.memberFallback}</span>
+                          <VibeurBadge
+                            xp={author?.xp}
+                            size="sm"
+                            ariaLabel={t.sidequest.vibeurBadgeAria}
+                          />
+                        </span>
                         <span aria-hidden="true">·</span>
                         <span>{formatRelativeTime(disc.createdAt, locale)}</span>
                         {disc.sensitivity === 'mature_18_plus' && (
@@ -327,8 +335,13 @@ export function UnfilteredView() {
                           className="rounded-xl bg-[#F6F6FB] dark:bg-[#17152B] px-3.5 py-2.5 text-xs space-y-1"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-semibold">
-                              {opAuthor?.displayName || t.common.memberFallback}
+                            <span className="font-semibold inline-flex items-center gap-1">
+                              <span>{opAuthor?.displayName || t.common.memberFallback}</span>
+                              <VibeurBadge
+                                xp={opAuthor?.xp}
+                                size="sm"
+                                ariaLabel={t.sidequest.vibeurBadgeAria}
+                              />
                             </span>
                             <span className="text-[11px] text-slate-500 dark:text-slate-400">
                               {formatRelativeTime(op.createdAt, locale)}

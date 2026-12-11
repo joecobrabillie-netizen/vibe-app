@@ -318,9 +318,9 @@ export function CreateModal() {
                         onChange={(e) => setQuestDifficulty(e.target.value as QuestDifficulty)}
                         className="w-full min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-sm"
                       >
-                        <option value="easy">{t.sidequest.difficulty.easy} (+60 XP)</option>
-                        <option value="medium">{t.sidequest.difficulty.medium} (+120 XP)</option>
-                        <option value="hard">{t.sidequest.difficulty.hard} (+220 XP)</option>
+                        <option value="easy">{t.sidequest.smallChallengeLabel} (+5 XP)</option>
+                        <option value="medium">{t.sidequest.grandChallengeLabel} (+25 XP)</option>
+                        <option value="hard">{t.sidequest.difficulty.hard} (+25 XP)</option>
                       </select>
                     </div>
                   </div>

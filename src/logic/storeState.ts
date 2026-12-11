@@ -3,6 +3,7 @@ import { TRANSLATIONS } from '../i18n/translations';
 import {
   DiscussionTopic,
   Post,
+  PostAttachments,
   Quest,
   QuestDifficulty,
   QuestScope,
@@ -17,7 +18,7 @@ import {
   canReceiveDirectMessage,
   getAgeGroup,
   getDayKey,
-  getQuestXpByDifficulty,
+  getQuestXpReward,
   hasSharedCommunity,
   makeDmThreadId,
   makeId,
@@ -26,14 +27,15 @@ import {
   sanitizeUserText,
 } from './vibeRules';
 
-export const VIBE_STORAGE_KEY = 'vibe_demo_state_v5';
+export const VIBE_STORAGE_KEY = 'vibe_demo_state_v6';
 export const VIBE_LEGACY_STORAGE_KEYS = [
   'vibe_demo_state_v1',
   'vibe_demo_state_v2',
   'vibe_demo_state_v3',
   'vibe_demo_state_v4',
+  'vibe_demo_state_v5',
 ];
-export const VIBE_SCHEMA_VERSION = 5;
+export const VIBE_SCHEMA_VERSION = 6;
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -180,7 +182,7 @@ export function createQuestState(
     category: string;
   }
 ): VibeDemoState {
-  const xpReward = getQuestXpByDifficulty(input.difficulty);
+  const xpReward = getQuestXpReward(input.scope, input.difficulty);
   const newQuest: Quest = {
     id: input.id || makeId('quest'),
     title: input.title.trim(),
@@ -208,13 +210,29 @@ export function createQuestState(
   };
 }
 
+export function grantDemoXpState(
+  prev: VibeDemoState,
+  amount: number
+): VibeDemoState {
+  const safeAmount = Number.isFinite(amount) ? Math.max(0, Math.floor(amount)) : 0;
+  if (safeAmount <= 0) return prev;
+
+  return {
+    ...prev,
+    profiles: prev.profiles.map((p) =>
+      p.id === prev.currentUserId ? { ...p, xp: p.xp + safeAmount } : p
+    ),
+  };
+}
+
 export function createPostState(
   prev: VibeDemoState,
   body: string,
   communityId: string,
   sensitivity: SensitivityLevel = 'standard',
   timestamp: number = Date.now(),
-  id?: string
+  id?: string,
+  attachments?: PostAttachments
 ): VibeDemoState {
   const trimmed = body.trim();
   if (!trimmed || !sanitizeUserText(trimmed).safe) return prev;
@@ -231,11 +249,52 @@ export function createPostState(
   const effectiveSensitivity: SensitivityLevel =
     authorAgeGroup === '15-17' ? 'standard' : sensitivity;
 
+  const cleanAudioLabel =
+    typeof attachments?.audioLabel === 'string'
+      ? attachments.audioLabel.trim().slice(0, 80)
+      : attachments?.audioLabel;
+  if (typeof cleanAudioLabel === 'string' && cleanAudioLabel && !sanitizeUserText(cleanAudioLabel).safe) {
+    return prev;
+  }
+
+  const cleanPollOptions =
+    attachments?.pollOptions && attachments.pollOptions.length === 2
+      ? attachments.pollOptions.map((opt, idx) => ({
+          id: opt.id || (idx === 0 ? 'opt_a' : 'opt_b'),
+          label: opt.label.trim().slice(0, 80),
+          votes: Math.max(0, opt.votes || 0),
+        }))
+      : undefined;
+  if (
+    cleanPollOptions &&
+    cleanPollOptions.some((opt) => !opt.label || !sanitizeUserText(opt.label).safe)
+  ) {
+    return prev;
+  }
+
+  const linkedQuest = attachments?.linkedQuestId
+    ? prev.quests.find((q) => q.id === attachments.linkedQuestId && !q.isArchived)
+    : undefined;
+
   const newPost: Post = {
     id: id || makeId('post'),
     authorId: prev.currentUserId,
     communityId,
     content: trimmed,
+    ...(attachments?.imageUrl ? { imageUrl: attachments.imageUrl } : {}),
+    ...(typeof attachments?.audioBpm === 'number' && attachments.audioBpm > 0
+      ? {
+          audioBpm: Math.max(60, Math.min(200, Math.round(attachments.audioBpm))),
+          audioLabel: cleanAudioLabel || 'Session Audio',
+        }
+      : {}),
+    ...(linkedQuest
+      ? {
+          linkedQuestId: linkedQuest.id,
+          linkedQuestXp: attachments?.linkedQuestXp ?? linkedQuest.xpReward,
+        }
+      : {}),
+    ...(cleanPollOptions ? { pollOptions: cleanPollOptions } : {}),
     createdAt: new Date(timestamp).toISOString(),
     reactions: { spark: 0, clap: 0, fire: 0 },
     sensitivity: effectiveSensitivity,
@@ -264,6 +323,45 @@ export function createPostState(
     dailyPostXp: {
       ...prev.dailyPostXp,
       [prev.currentUserId]: nextCounter,
+    },
+  };
+}
+
+export function votePostPollState(
+  prev: VibeDemoState,
+  postId: string,
+  optionId: string
+): VibeDemoState {
+  const post = prev.posts.find((p) => p.id === postId);
+  if (!post || !post.pollOptions || !post.pollOptions.some((o) => o.id === optionId)) {
+    return prev;
+  }
+
+  const userVotes = prev.pollVotes[prev.currentUserId] ?? {};
+  const previousVote = userVotes[postId] ?? null;
+  if (previousVote === optionId) return prev;
+
+  return {
+    ...prev,
+    posts: prev.posts.map((p) => {
+      if (p.id !== postId || !p.pollOptions) return p;
+      return {
+        ...p,
+        pollOptions: p.pollOptions.map((opt) => {
+          if (opt.id === optionId) return { ...opt, votes: opt.votes + 1 };
+          if (previousVote && opt.id === previousVote) {
+            return { ...opt, votes: Math.max(0, opt.votes - 1) };
+          }
+          return opt;
+        }),
+      };
+    }),
+    pollVotes: {
+      ...prev.pollVotes,
+      [prev.currentUserId]: {
+        ...userVotes,
+        [postId]: optionId,
+      },
     },
   };
 }

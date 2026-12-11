@@ -10,7 +10,7 @@ const isoHoursAgo = (hours: number): string =>
   new Date(SEED_LOAD_MS - hours * 3_600_000).toISOString();
 
 export const DEMO_SEED_STATE: VibeDemoState = {
-  schemaVersion: 5,
+  schemaVersion: 6,
   currentUserId: 'user_maya',
   profiles: [
     {
@@ -134,6 +134,13 @@ export const DEMO_SEED_STATE: VibeDemoState = {
         en: 'Late session building a 92 BPM ambient synth patch. Anyone up for adding bass or vocals this weekend?',
       },
       imageUrl: '/src/assets/images/vibe_post_studio_music_1796588027795.jpg',
+      audioBpm: 92,
+      audioLabel: {
+        fr: 'Ambient Modular Patch · 0:45',
+        en: 'Ambient Modular Patch · 0:45',
+      },
+      linkedQuestId: 'quest_weekly_1',
+      linkedQuestXp: 25,
       createdAt: isoHoursAgo(2),
       reactions: { spark: 34, clap: 18, fire: 12 },
       sensitivity: 'standard',
@@ -148,6 +155,8 @@ export const DEMO_SEED_STATE: VibeDemoState = {
         en: 'Curating a collaborative zine on youth-run creative third places across Europe. Send your spreads before Friday.',
       },
       imageUrl: '/src/assets/images/vibe_community_art_lab_1796588027921.jpg',
+      linkedQuestId: 'quest_daily_1',
+      linkedQuestXp: 5,
       createdAt: isoHoursAgo(5),
       reactions: { spark: 51, clap: 29, fire: 9 },
       sensitivity: 'standard',
@@ -160,6 +169,11 @@ export const DEMO_SEED_STATE: VibeDemoState = {
       content: {
         fr: 'Premier prototype de lecteur audio minimaliste codé après les cours. Vos retours sur le contraste en mode clair m’aident beaucoup.',
         en: 'First prototype of a minimalist audio player built after school. Feedback on light-mode contrast is super welcome.',
+      },
+      audioBpm: 118,
+      audioLabel: {
+        fr: 'Prototype Audio Loop · 118 BPM',
+        en: 'Audio Player Loop · 118 BPM',
       },
       createdAt: isoHoursAgo(24),
       reactions: { spark: 22, clap: 16, fire: 7 },
@@ -200,7 +214,7 @@ export const DEMO_SEED_STATE: VibeDemoState = {
       },
       scope: 'daily',
       difficulty: 'easy',
-      xpReward: 60,
+      xpReward: 5,
       creatorId: 'user_sora',
       participantsCount: 312,
       category: 'Photo & Cinéma',
@@ -218,7 +232,7 @@ export const DEMO_SEED_STATE: VibeDemoState = {
       },
       scope: 'weekly',
       difficulty: 'medium',
-      xpReward: 120,
+      xpReward: 25,
       creatorId: 'user_maya',
       participantsCount: 148,
       category: 'Musique & Prod',
@@ -236,7 +250,7 @@ export const DEMO_SEED_STATE: VibeDemoState = {
       },
       scope: 'global',
       difficulty: 'hard',
-      xpReward: 220,
+      xpReward: 25,
       creatorId: 'user_sora',
       participantsCount: 1840,
       category: 'Bien-être & Culture',
@@ -254,7 +268,7 @@ export const DEMO_SEED_STATE: VibeDemoState = {
       },
       scope: 'friend',
       difficulty: 'easy',
-      xpReward: 60,
+      xpReward: 5,
       creatorId: 'user_leo',
       participantsCount: 64,
       category: 'Culture',

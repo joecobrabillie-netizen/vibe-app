@@ -118,14 +118,24 @@ service cloud.firestore {
           'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'authorId', 'communityId', 'content', 'imageUrl', 'reactionsSpark',
-          'reactionsClap', 'reactionsFire', 'sensitivity', 'status',
-          'createdAt', 'updatedAt'
+          'authorId', 'communityId', 'content', 'imageUrl',
+          'audioBpm', 'audioLabel', 'linkedQuestId', 'linkedQuestXp',
+          'pollOptionA', 'pollOptionB', 'pollVotesA', 'pollVotesB',
+          'reactionsSpark', 'reactionsClap', 'reactionsFire',
+          'sensitivity', 'status', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.authorId)
         && isValidId(data.communityId)
         && data.content is string && data.content.size() >= 1 && data.content.size() <= 600
         && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 300))
+        && (!('audioBpm' in data) || (data.audioBpm is number && data.audioBpm >= 60 && data.audioBpm <= 200))
+        && (!('audioLabel' in data) || (data.audioLabel is string && data.audioLabel.size() >= 1 && data.audioLabel.size() <= 80))
+        && (!('linkedQuestId' in data) || isValidId(data.linkedQuestId))
+        && (!('linkedQuestXp' in data) || (data.linkedQuestXp is number && data.linkedQuestXp >= 0 && data.linkedQuestXp <= 500))
+        && (!('pollOptionA' in data) || (data.pollOptionA is string && data.pollOptionA.size() >= 1 && data.pollOptionA.size() <= 80))
+        && (!('pollOptionB' in data) || (data.pollOptionB is string && data.pollOptionB.size() >= 1 && data.pollOptionB.size() <= 80))
+        && (!('pollVotesA' in data) || (data.pollVotesA is number && data.pollVotesA >= 0 && data.pollVotesA <= 1000000))
+        && (!('pollVotesB' in data) || (data.pollVotesB is number && data.pollVotesB >= 0 && data.pollVotesB <= 1000000))
         && data.reactionsSpark is number && data.reactionsSpark >= 0 && data.reactionsSpark <= 1000000
         && data.reactionsClap is number && data.reactionsClap >= 0 && data.reactionsClap <= 1000000
         && data.reactionsFire is number && data.reactionsFire >= 0 && data.reactionsFire <= 1000000
@@ -426,6 +436,12 @@ service cloud.firestore {
             && isBoundedReactionStep(incoming().reactionsClap, existing().reactionsClap)
             && isBoundedReactionStep(incoming().reactionsFire, existing().reactionsFire)
             && incoming().diff(existing()).affectedKeys().hasOnly(['reactionsSpark', 'reactionsClap', 'reactionsFire', 'updatedAt']))
+          || (existing().status == 'active'
+            && 'pollOptionA' in existing()
+            && 'pollOptionB' in existing()
+            && isBoundedReactionStep(incoming().pollVotesA, existing().pollVotesA)
+            && isBoundedReactionStep(incoming().pollVotesB, existing().pollVotesB)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['pollVotesA', 'pollVotesB', 'updatedAt']))
           || (isAdmin()
             && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
         );

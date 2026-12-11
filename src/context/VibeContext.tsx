@@ -16,8 +16,9 @@ import {
   calculateCappedPostXp,
   getAgeGroup,
   getDayKey,
-  getQuestXpByDifficulty,
+  getQuestXpReward,
   makeId,
+  VIBEUR_CERTIFICATION_XP,
 } from '../logic/vibeRules';
 import { useVibeStore } from '../services/useVibeStore';
 import {
@@ -41,6 +42,7 @@ import {
   cloudUpdateQuestProgress,
   cloudUpdateUserProfileFields,
   cloudVotePoll,
+  cloudVotePostPoll,
   createCloudUserAccount,
   fetchUserProfileIfExists,
   isFirebaseBootstrappedAdmin,
@@ -52,6 +54,7 @@ import {
   Locale,
   LocalizedText,
   PillarId,
+  PostAttachments,
   Profile,
   QuestDifficulty,
   QuestScope,
@@ -85,7 +88,7 @@ function getInitialTheme(): ThemeMode {
       return saved;
     }
   }
-  return 'dark';
+  return 'light';
 }
 
 function getInitialAuthStatus(): AuthStatus {
@@ -152,6 +155,9 @@ export interface VibeContextValue {
 
   switchDemoProfile: (profileId: string) => void;
   resetDemoData: () => void;
+  grantDemoXp: (amount: number) => void;
+  vibeurCelebrationOpen: boolean;
+  dismissVibeurCelebration: () => void;
   joinQuest: (questId: string) => void;
   completeQuest: (questId: string) => void;
   createQuest: (input: {
@@ -165,8 +171,10 @@ export interface VibeContextValue {
   createPost: (
     body: string,
     communityId: string,
-    sensitivity?: SensitivityLevel
+    sensitivity?: SensitivityLevel,
+    attachments?: PostAttachments
   ) => { ok: boolean; errorKey?: 'unsafeContactInfo' | 'rateLimitReached' };
+  votePostPoll: (postId: string, optionId: string) => void;
   reactToTarget: (
     targetType: 'post' | 'discussion',
     targetId: string,
@@ -230,6 +238,7 @@ export function VibeProvider({ children }: { children: ReactNode }) {
   const [createInitialTab, setCreateInitialTab] = useState<CreateModalTab>('post');
   const [reportTarget, setReportTarget] = useState<ReportTargetPayload | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [vibeurCelebrationOpen, setVibeurCelebrationOpen] = useState(false);
 
   const cloudSnapshotRef = useRef<CloudSyncSnapshot | null>(null);
 
@@ -334,6 +343,37 @@ export function VibeProvider({ children }: { children: ReactNode }) {
     setToastMessage(message);
   }, []);
 
+  const prevUserXpRef = useRef<{ id: string; xp: number }>({
+    id: store.currentUser.id,
+    xp: store.currentUser.xp,
+  });
+
+  useEffect(() => {
+    const prev = prevUserXpRef.current;
+    if (
+      prev.id === store.currentUser.id &&
+      prev.xp < VIBEUR_CERTIFICATION_XP &&
+      store.currentUser.xp >= VIBEUR_CERTIFICATION_XP
+    ) {
+      setVibeurCelebrationOpen(true);
+    }
+    prevUserXpRef.current = { id: store.currentUser.id, xp: store.currentUser.xp };
+  }, [store.currentUser.id, store.currentUser.xp]);
+
+  const dismissVibeurCelebration = useCallback(() => {
+    setVibeurCelebrationOpen(false);
+  }, []);
+
+  const grantDemoXp = useCallback(
+    (amount: number) => {
+      store.grantDemoXp(amount);
+      if (firebaseUser && !needsCloudOnboarding) {
+        void cloudAwardUserXp(firebaseUser.uid, store.currentUser.xp + amount);
+      }
+    },
+    [store, firebaseUser, needsCloudOnboarding]
+  );
+
   const signInWithGoogle = useCallback(async () => {
     try {
       const user = await signInWithGooglePopup();
@@ -432,10 +472,11 @@ export function VibeProvider({ children }: { children: ReactNode }) {
     (
       body: string,
       communityId: string,
-      sensitivity: SensitivityLevel = 'standard'
+      sensitivity: SensitivityLevel = 'standard',
+      attachments?: PostAttachments
     ): { ok: boolean; errorKey?: 'unsafeContactInfo' | 'rateLimitReached' } => {
       const postId = makeId('post');
-      const res = store.createPost(body, communityId, sensitivity, postId);
+      const res = store.createPost(body, communityId, sensitivity, postId, attachments);
       if (res.ok && firebaseUser && !needsCloudOnboarding) {
         const isMinor = getAgeGroup(store.currentUser.birthDate).ageGroup === '15-17';
         const effectiveSens: SensitivityLevel = isMinor ? 'standard' : sensitivity;
@@ -444,12 +485,36 @@ export function VibeProvider({ children }: { children: ReactNode }) {
           store.state.dailyPostXp[store.currentUser.id],
           dayKey
         );
-        void cloudCreatePost(firebaseUser.uid, postId, communityId, body, effectiveSens);
+        void cloudCreatePost(firebaseUser.uid, postId, communityId, body, effectiveSens, attachments);
         if (awardedXp > 0) {
           void cloudAwardUserXp(firebaseUser.uid, store.currentUser.xp + awardedXp);
         }
       }
       return res;
+    },
+    [store, firebaseUser, needsCloudOnboarding]
+  );
+
+  const votePostPoll = useCallback(
+    (postId: string, optionId: string) => {
+      const post = store.state.posts.find((p) => p.id === postId);
+      const prevVote = store.state.pollVotes[store.currentUser.id]?.[postId] ?? null;
+      store.votePostPoll(postId, optionId);
+      if (
+        post?.pollOptions &&
+        post.pollOptions.length === 2 &&
+        prevVote !== optionId &&
+        firebaseUser &&
+        !needsCloudOnboarding
+      ) {
+        const nextVotes = post.pollOptions.map((opt) => {
+          if (opt.id === optionId) return opt.votes + 1;
+          if (prevVote && opt.id === prevVote) return Math.max(0, opt.votes - 1);
+          return opt.votes;
+        });
+        const inCloud = Boolean(cloudSnapshotRef.current?.cloudPostIds.has(postId));
+        void cloudVotePostPoll(postId, nextVotes[0], nextVotes[1], inCloud);
+      }
     },
     [store, firebaseUser, needsCloudOnboarding]
   );
@@ -534,7 +599,7 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       const questId = makeId('quest');
       store.createQuest({ ...input, id: questId });
       if (firebaseUser && !needsCloudOnboarding) {
-        const xpReward = getQuestXpByDifficulty(input.difficulty);
+        const xpReward = getQuestXpReward(input.scope, input.difficulty);
         void cloudCreateQuest(firebaseUser.uid, questId, { ...input, xpReward });
         void cloudUpdateQuestProgress(firebaseUser.uid, questId, 'joined', false);
       }
@@ -960,11 +1025,15 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       signOutToWelcome,
       switchDemoProfile: store.switchDemoProfile,
       resetDemoData: store.resetDemoData,
+      grantDemoXp,
+      vibeurCelebrationOpen,
+      dismissVibeurCelebration,
       joinQuest,
       completeQuest,
       createQuest,
       toggleCommunityMembership,
       createPost,
+      votePostPoll,
       reactToTarget,
       reactToPost,
       addComment,
@@ -1021,11 +1090,15 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       registerAccount,
       continueAsGuest,
       signOutToWelcome,
+      grantDemoXp,
+      vibeurCelebrationOpen,
+      dismissVibeurCelebration,
       joinQuest,
       completeQuest,
       createQuest,
       toggleCommunityMembership,
       createPost,
+      votePostPoll,
       reactToTarget,
       reactToPost,
       addComment,

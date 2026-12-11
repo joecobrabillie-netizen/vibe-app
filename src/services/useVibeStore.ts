@@ -13,6 +13,7 @@ import {
   sanitizeUserText,
 } from '../logic/vibeRules';
 import {
+  PostAttachments,
   Profile,
   QuestDifficulty,
   QuestScope,
@@ -104,6 +105,10 @@ export function useVibeStore() {
     }
   }, []);
 
+  const grantDemoXp = useCallback((amount: number) => {
+    dispatch({ type: 'GRANT_DEMO_XP', amount });
+  }, []);
+
   // --- SIDEQUEST ACTIONS ---
   const joinQuest = useCallback((questId: string) => {
     dispatch({ type: 'JOIN_QUEST', questId });
@@ -137,9 +142,22 @@ export function useVibeStore() {
       body: string,
       communityId: string,
       sensitivity: SensitivityLevel = 'standard',
-      id?: string
+      id?: string,
+      attachments?: PostAttachments
     ): { ok: boolean; errorKey?: 'unsafeContactInfo' | 'rateLimitReached' } => {
       if (!sanitizeUserText(body).safe) {
+        return { ok: false, errorKey: 'unsafeContactInfo' };
+      }
+      if (
+        typeof attachments?.audioLabel === 'string' &&
+        attachments.audioLabel.trim() &&
+        !sanitizeUserText(attachments.audioLabel).safe
+      ) {
+        return { ok: false, errorKey: 'unsafeContactInfo' };
+      }
+      if (
+        attachments?.pollOptions?.some((opt) => opt.label.trim() && !sanitizeUserText(opt.label).safe)
+      ) {
         return { ok: false, errorKey: 'unsafeContactInfo' };
       }
       const now = Date.now();
@@ -147,11 +165,23 @@ export function useVibeStore() {
       if (!canCreatePostWithinRateLimit(recent, now)) {
         return { ok: false, errorKey: 'rateLimitReached' };
       }
-      dispatch({ type: 'CREATE_POST', id, body, communityId, sensitivity, timestamp: now });
+      dispatch({
+        type: 'CREATE_POST',
+        id,
+        body,
+        communityId,
+        sensitivity,
+        timestamp: now,
+        attachments,
+      });
       return { ok: true };
     },
     [state.postTimestamps, state.currentUserId]
   );
+
+  const votePostPoll = useCallback((postId: string, optionId: string) => {
+    dispatch({ type: 'VOTE_POST_POLL', postId, optionId });
+  }, []);
 
   const reactToTarget = useCallback(
     (targetType: 'post' | 'discussion', targetId: string, kind: ReactionKind) => {
@@ -324,11 +354,13 @@ export function useVibeStore() {
     mergeCloudSnapshot,
     registerProfile,
     resetDemoData,
+    grantDemoXp,
     joinQuest,
     completeQuest,
     createQuest,
     toggleCommunityMembership,
     createPost,
+    votePostPoll,
     reactToTarget,
     reactToPost,
     addComment,

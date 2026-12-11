@@ -239,6 +239,36 @@
           "type": "string",
           "maxLength": 300
         },
+        "audioBpm": {
+          "type": "number"
+        },
+        "audioLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "linkedQuestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "linkedQuestXp": {
+          "type": "number"
+        },
+        "pollOptionA": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "pollOptionB": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "pollVotesA": {
+          "type": "number"
+        },
+        "pollVotesB": {
+          "type": "number"
+        },
         "reactionsSpark": {
           "type": "number"
         },

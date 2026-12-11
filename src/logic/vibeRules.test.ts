@@ -13,6 +13,8 @@ import {
   getDayKey,
   getLevelProgress,
   getQuestXpByDifficulty,
+  getQuestXpReward,
+  getRankFromXP,
   hasSharedCommunity,
   isContentVisibleToUser,
   makeDmThreadId,
@@ -77,10 +79,66 @@ test('XP level curve calculates levels and progress accurately', () => {
   expect(progress.percent).toBe(50);
 });
 
-test('quest XP scaling matches difficulty tiers', () => {
-  expect(getQuestXpByDifficulty('easy')).toBe(60);
-  expect(getQuestXpByDifficulty('medium')).toBe(120);
-  expect(getQuestXpByDifficulty('hard')).toBe(220);
+test('quest XP scaling matches official +5 XP small and +25 XP grand challenges', () => {
+  expect(getQuestXpByDifficulty('easy')).toBe(5);
+  expect(getQuestXpByDifficulty('medium')).toBe(25);
+  expect(getQuestXpByDifficulty('hard')).toBe(25);
+
+  expect(getQuestXpReward('daily', 'easy')).toBe(5);
+  expect(getQuestXpReward('friend', 'easy')).toBe(5);
+  expect(getQuestXpReward('weekly', 'medium')).toBe(25);
+  expect(getQuestXpReward('global', 'hard')).toBe(25);
+});
+
+test('getRankFromXP resolves all 13 official ranks from Bronze 1 to VIBEUR accurately', () => {
+  const cases: Array<[number, string, string | null, boolean]> = [
+    [0, 'Bronze 1', 'Bronze 2', false],
+    [299, 'Bronze 1', 'Bronze 2', false],
+    [300, 'Bronze 2', 'Bronze 3', false],
+    [699, 'Bronze 2', 'Bronze 3', false],
+    [700, 'Bronze 3', 'Argent 1', false],
+    [1199, 'Bronze 3', 'Argent 1', false],
+    [1200, 'Argent 1', 'Argent 2', false],
+    [1799, 'Argent 1', 'Argent 2', false],
+    [1800, 'Argent 2', 'Argent 3', false],
+    [2499, 'Argent 2', 'Argent 3', false],
+    [2500, 'Argent 3', 'Or 1', false],
+    [3299, 'Argent 3', 'Or 1', false],
+    [3300, 'Or 1', 'Or 2', false],
+    [4199, 'Or 1', 'Or 2', false],
+    [4200, 'Or 2', 'Or 3', false],
+    [5199, 'Or 2', 'Or 3', false],
+    [5200, 'Or 3', 'Platine 1', false],
+    [6299, 'Or 3', 'Platine 1', false],
+    [6300, 'Platine 1', 'Platine 2', false],
+    [7499, 'Platine 1', 'Platine 2', false],
+    [7500, 'Platine 2', 'Diamant', false],
+    [8699, 'Platine 2', 'Diamant', false],
+    [8700, 'Diamant', 'VIBEUR', false],
+    [9999, 'Diamant', 'VIBEUR', false],
+    [10000, 'VIBEUR', null, true],
+    [14500, 'VIBEUR', null, true],
+  ];
+
+  for (const [xp, expectedRank, expectedNext, expectedCertified] of cases) {
+    const status = getRankFromXP(xp);
+    expect(status.currentRank.name).toBe(expectedRank);
+    expect(status.nextRank?.name ?? null).toBe(expectedNext);
+    expect(status.isCertified).toBe(expectedCertified);
+  }
+
+  const bronze2 = getRankFromXP(480);
+  expect(bronze2.xpIntoRank).toBe(180);
+  expect(bronze2.xpSpan).toBe(400);
+  expect(bronze2.xpMissingForNext).toBe(220);
+  expect(bronze2.percentToNext).toBe(45);
+  expect(bronze2.xpMissingForVibeur).toBe(9520);
+
+  const vibeur = getRankFromXP(10000);
+  expect(vibeur.xpMissingForNext).toBe(0);
+  expect(vibeur.xpMissingForVibeur).toBe(0);
+  expect(vibeur.percentToNext).toBe(100);
+  expect(vibeur.percentToVibeur).toBe(100);
 });
 
 test('15-17 minor safety blocks mature 18+ discussions and stranger DMs', () => {

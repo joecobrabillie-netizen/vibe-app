@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,31 +10,93 @@ import {
   Lock,
   Mail,
   MapPin,
+  Moon,
   Phone,
   Shield,
+  Sun,
   User,
+  Users,
 } from 'lucide-react';
 import { useVibe } from '../../context/VibeContext';
 import { getAgeGroup, sanitizeUserText } from '../../logic/vibeRules';
 import { SafeImage } from '../ui/SafeImage';
+import { VibeLogoMark } from '../ui/VibeLogoMark';
 import { SPRING_ORGANIC, SPRING_SNAPPY } from '../ui/MotionPrimitives';
 
 type AuthPanelMode = 'welcome' | 'register' | 'complete-profile' | 'login';
 type SignupMethod = 'apple' | 'google' | 'email' | 'phone';
 
-const WELCOME_PHOTO_URL =
-  '/assets/aistudio/Concept_de_convivialit__amis_amiti__poing___Photo_Premium_bac3cb3b.jpg';
-
-function VibeVennLogo() {
+function SynthSticker() {
   return (
-    <div
+    <svg
+      viewBox="0 0 120 82"
+      className="w-24 sm:w-28 h-auto drop-shadow-[3px_3px_0_#14141F]"
       aria-hidden="true"
-      className="relative w-28 h-24 mx-auto select-none pointer-events-none"
     >
-      <div className="absolute left-3 top-0 w-16 h-16 rounded-full bg-[#8B6BFF] mix-blend-screen opacity-95 shadow-[0_0_28px_rgba(139,107,255,0.45)]" />
-      <div className="absolute right-3 top-0 w-16 h-16 rounded-full bg-[#5CF5DE] mix-blend-screen opacity-95 shadow-[0_0_28px_rgba(92,245,222,0.4)]" />
-      <div className="absolute left-1/2 -translate-x-1/2 bottom-0 w-16 h-16 rounded-full bg-[#FF6688] mix-blend-screen opacity-95 shadow-[0_0_28px_rgba(255,102,136,0.45)]" />
-    </div>
+      <rect x="4" y="4" width="112" height="74" rx="12" fill="#FFFDF7" stroke="#14141F" strokeWidth="3" />
+      <rect x="11" y="11" width="98" height="60" rx="8" fill="#FF9642" stroke="#14141F" strokeWidth="2.5" />
+      {/* Top Control Strip */}
+      <rect x="16" y="16" width="38" height="14" rx="4" fill="#7D5CFF" stroke="#14141F" strokeWidth="2" />
+      <circle cx="66" cy="23" r="4.5" fill="#57E6B1" stroke="#14141F" strokeWidth="2" />
+      <circle cx="79" cy="23" r="4.5" fill="#FFD86B" stroke="#14141F" strokeWidth="2" />
+      <circle cx="92" cy="23" r="4.5" fill="#FF5D8F" stroke="#14141F" strokeWidth="2" />
+      {/* Keys */}
+      <rect x="16" y="36" width="88" height="29" rx="4" fill="#FFFFFF" stroke="#14141F" strokeWidth="2" />
+      <line x1="27" y1="36" x2="27" y2="65" stroke="#14141F" strokeWidth="1.5" />
+      <line x1="38" y1="36" x2="38" y2="65" stroke="#14141F" strokeWidth="1.5" />
+      <line x1="49" y1="36" x2="49" y2="65" stroke="#14141F" strokeWidth="1.5" />
+      <line x1="60" y1="36" x2="60" y2="65" stroke="#14141F" strokeWidth="1.5" />
+      <line x1="71" y1="36" x2="71" y2="65" stroke="#14141F" strokeWidth="1.5" />
+      <line x1="82" y1="36" x2="82" y2="65" stroke="#14141F" strokeWidth="1.5" />
+      <line x1="93" y1="36" x2="93" y2="65" stroke="#14141F" strokeWidth="1.5" />
+      {/* Black Keys */}
+      <rect x="23" y="36" width="7" height="17" rx="1.5" fill="#14141F" />
+      <rect x="34" y="36" width="7" height="17" rx="1.5" fill="#14141F" />
+      <rect x="56" y="36" width="7" height="17" rx="1.5" fill="#14141F" />
+      <rect x="67" y="36" width="7" height="17" rx="1.5" fill="#14141F" />
+      <rect x="78" y="36" width="7" height="17" rx="1.5" fill="#14141F" />
+    </svg>
+  );
+}
+
+function FlowerSticker() {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      className="w-10 h-10 drop-shadow-[2px_2px_0_#14141F]"
+      aria-hidden="true"
+    >
+      <circle cx="24" cy="24" r="21" fill="#FFFDF7" stroke="#14141F" strokeWidth="2.5" />
+      <g fill="#FF734D" stroke="#14141F" strokeWidth="2">
+        <circle cx="24" cy="11" r="5" />
+        <circle cx="24" cy="37" r="5" />
+        <circle cx="11" cy="24" r="5" />
+        <circle cx="37" cy="24" r="5" />
+        <circle cx="14.8" cy="14.8" r="5" />
+        <circle cx="33.2" cy="14.8" r="5" />
+        <circle cx="14.8" cy="33.2" r="5" />
+        <circle cx="33.2" cy="33.2" r="5" />
+      </g>
+      <circle cx="24" cy="24" r="6.5" fill="#FFD86B" stroke="#14141F" strokeWidth="2" />
+    </svg>
+  );
+}
+
+function StarSticker() {
+  return (
+    <svg
+      viewBox="0 0 44 44"
+      className="w-9 h-9 drop-shadow-[2px_2px_0_#14141F]"
+      aria-hidden="true"
+    >
+      <path
+        d="M22 4L27.2 15.8L40 17.5L30.6 26.4L33 39L22 32.8L11 39L13.4 26.4L4 17.5L16.8 15.8L22 4Z"
+        fill="#FFF6CC"
+        stroke="#14141F"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
@@ -111,6 +173,8 @@ export function WelcomeAuthScreen() {
     state: { profiles, interests },
     locale,
     toggleLocale,
+    theme,
+    toggleTheme,
     t,
     localize,
     firebaseUser,
@@ -152,6 +216,10 @@ export function WelcomeAuthScreen() {
   const [loginPassword, setLoginPassword] = useState('');
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
+  const [forgotHintOpen, setForgotHintOpen] = useState(false);
+  const [legalOpen, setLegalOpen] = useState(false);
+  const [slideDirection, setSlideDirection] = useState<1 | -1>(1);
+  const loginInputRef = useRef<HTMLInputElement | null>(null);
 
   const agePreview = useMemo(() => getAgeGroup(birthDate), [birthDate]);
   const isMinorPreview = agePreview.age >= 15 && agePreview.age < 18;
@@ -343,153 +411,557 @@ export function WelcomeAuthScreen() {
   const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = loginUsername.trim().toLowerCase().replace(/^@+/, '');
-    if (cleaned.length < 3) {
+    const lookup = cleaned.includes('@') ? cleaned.split('@')[0] : cleaned;
+    if (lookup.length < 3) {
       setLoginError(t.auth.errUsernameShort);
       return;
     }
     const found = profiles.find(
       (p) =>
-        p.username.toLowerCase() === cleaned ||
-        p.displayName.toLowerCase() === cleaned
+        p.username.toLowerCase() === lookup ||
+        p.username.toLowerCase().startsWith(`${lookup}.`) ||
+        p.displayName.toLowerCase() === lookup
     );
     if (!found) {
       setLoginError(t.auth.errUsernameNotFound);
       return;
     }
     setLoginError(null);
+    setForgotHintOpen(false);
     signInWithProfile(found.id);
   };
 
-  // --- SCREEN 1: Welcome Screen ---
-  if (mode === 'welcome') {
-    return (
-      <div className="relative isolate min-h-[100dvh] w-full overflow-x-clip bg-[#17152B] text-white flex flex-col">
-        <div aria-hidden="true" className="fixed inset-0 z-0">
-          <SafeImage
-            src={WELCOME_PHOTO_URL}
-            alt={t.auth.backdropAlt}
-            className="w-full h-full object-cover object-center scale-[1.03]"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(23,21,43,0.26) 0%, rgba(23,21,43,0.16) 36%, rgba(23,21,43,0.36) 72%, rgba(23,21,43,0.62) 100%)',
-            }}
-          />
-          <div className="absolute -top-28 -left-24 w-80 h-80 rounded-full bg-[#7657F6] blur-[90px] opacity-10" />
-          <div className="absolute top-[20%] -right-24 w-80 h-80 rounded-full bg-[#20C9B5] blur-[90px] opacity-10" />
-          <div className="absolute -bottom-24 left-[20%] w-96 h-96 rounded-full bg-[#FF3E8A] blur-[90px] opacity-10" />
-        </div>
-
-        <header className="relative z-10 w-full max-w-6xl mx-auto px-5 pt-5 flex items-center justify-end">
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.95 }}
-            transition={SPRING_SNAPPY}
-            onClick={toggleLocale}
-            aria-label={`${t.controls.language}: ${locale.toUpperCase()}`}
-            className="min-h-[40px] px-3.5 py-2 rounded-full border border-white/20 bg-[#17152B]/60 backdrop-blur-md text-xs font-medium text-white hover:bg-[#17152B]/80 inline-flex items-center gap-1.5 cursor-pointer"
-          >
-            <Globe className="w-4 h-4 text-[#5CF5DE]" aria-hidden="true" />
-            <span className="font-mono uppercase">{locale}</span>
-          </motion.button>
-        </header>
-
-        <main className="relative z-10 flex-1 flex flex-col items-center justify-between w-full max-w-md md:max-w-lg mx-auto px-6 pt-6 pb-10 md:justify-center md:gap-10">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={SPRING_ORGANIC}
-            className="text-center space-y-3 pt-4 md:pt-0"
-          >
-            <VibeVennLogo />
-
-            <h1 className="font-display text-6xl sm:text-7xl font-extrabold tracking-tight leading-none select-none drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)]">
-              <span
-                className="bg-clip-text text-transparent"
-                style={{
-                  backgroundImage: 'linear-gradient(90deg, #8B6BFF 0%, #63B9EE 52%, #5CF5DE 100%)',
-                }}
-              >
-                {t.brand.name}
-              </span>
-              <span className="text-[#FF6688]">.</span>
-            </h1>
-
-            <p className="text-base sm:text-lg font-semibold text-white max-w-sm mx-auto drop-shadow-[0_2px_14px_rgba(12,10,28,0.92)]">
-              {t.brand.slogan}
-            </p>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={SPRING_ORGANIC}
-            className="w-full space-y-3.5 mt-8 md:mt-0"
-          >
-            <motion.button
-              type="button"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.98 }}
-              transition={SPRING_SNAPPY}
-              onClick={() => {
-                setRegError(null);
-                setMode('register');
-              }}
-              className="w-full min-h-[54px] px-6 rounded-full text-white text-base font-semibold tracking-wide shadow-[0_12px_32px_-8px_rgba(255,62,138,0.65)] hover:brightness-105 cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              style={{
-                background: 'linear-gradient(90deg, #FF3E8A 0%, #FF8C42 100%)',
-              }}
-            >
-              {t.auth.createAccount}
-            </motion.button>
-
-            <motion.button
-              type="button"
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.98 }}
-              transition={SPRING_SNAPPY}
-              onClick={() => {
-                setLoginError(null);
-                setMode('login');
-              }}
-              className="w-full rounded-full p-[1.5px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
-              style={{
-                background: 'linear-gradient(90deg, #FF3E8A 0%, #FF8C42 100%)',
-              }}
-            >
-              <span className="w-full min-h-[51px] px-6 rounded-full bg-[#17152B]/78 hover:bg-[#17152B]/65 backdrop-blur-md text-white text-base font-semibold flex items-center justify-center transition-colors">
-                {t.auth.signIn}
-              </span>
-            </motion.button>
-
-            <div className="pt-1 flex justify-center">
-              <motion.button
-                type="button"
-                whileHover={{ x: 2 }}
-                whileTap={{ scale: 0.97 }}
-                transition={SPRING_SNAPPY}
-                onClick={continueAsGuest}
-                className="min-h-[44px] px-4 py-2 rounded-full text-sm sm:text-base font-medium text-white hover:text-white drop-shadow-[0_2px_10px_rgba(12,10,28,0.85)] inline-flex items-center gap-2 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                <span>{t.auth.continueGuest}</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </motion.button>
-            </div>
-          </motion.div>
-        </main>
-      </div>
-    );
-  }
-
   const handleBackNavigation = () => {
+    setSlideDirection(-1);
     if (mode === 'complete-profile') {
       setMode('register');
     } else {
       setMode('welcome');
     }
   };
+
+  // --- SCREENS 1 & 2: Two-Step Animated Curtain Flow ---
+  if (mode === 'welcome' || mode === 'login') {
+    const communityTags = [
+      t.auth.tagSynths,
+      t.auth.tagScreenprint,
+      t.auth.tagWebDesign,
+      t.auth.tagPhoto,
+    ];
+
+    const stepVariants = {
+      enter: (dir: number) => ({
+        x: dir > 0 ? '22%' : '-18%',
+        opacity: 0,
+        scale: 0.98,
+      }),
+      center: {
+        x: 0,
+        opacity: 1,
+        scale: 1,
+      },
+      exit: (dir: number) => ({
+        x: dir > 0 ? '-18%' : '22%',
+        opacity: 0,
+        scale: 0.97,
+      }),
+    };
+
+    return (
+      <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#FAF6F0] dark:bg-[#141326]">
+        <AnimatePresence mode="wait" custom={slideDirection} initial={false}>
+          {mode === 'welcome' ? (
+            <motion.div
+              key="step-1-discovery"
+              custom={slideDirection}
+              variants={stepVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              className="min-h-[100dvh] w-full flex flex-col justify-between bg-[#FFD86B] dark:bg-[#221D3A] text-[#14141F] dark:text-[#F4F4FA] px-5 sm:px-10 lg:px-14 py-6 sm:py-8"
+            >
+              {/* Top-left: VIBE + star/flower + subtitle (+ discreet FR switcher top-right) */}
+              <header className="w-full max-w-6xl mx-auto flex items-start justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14141F] dark:text-white">
+                    <span>{t.brand.name}</span>
+                    <svg
+                      viewBox="0 0 28 28"
+                      className="w-6 h-6 text-[#14141F] dark:text-[#FFD86B]"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M14 3L16.8 10.6L24.5 13.5L16.8 16.4L14 24L11.2 16.4L3.5 13.5L11.2 10.6L14 3Z"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </div>
+                  <p className="text-sm sm:text-base font-semibold text-[#14141F]/85 dark:text-slate-300">
+                    {t.auth.showcaseSubtitle}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={toggleLocale}
+                  aria-label={`${t.controls.language}: ${locale.toUpperCase()}`}
+                  className="vibe-btn-brutal min-h-[38px] px-3 py-1.5 rounded-xl bg-[#FFE99E] dark:bg-[#1A1730] text-xs font-extrabold text-[#14141F] dark:text-white inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  <span className="font-mono uppercase">{locale}</span>
+                  <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </header>
+
+              {/* Center: Floating Neobrutalist Community Cards + Retro Stickers */}
+              <main className="relative w-full max-w-4xl mx-auto my-auto py-8 sm:py-10">
+                {/* Retro Flower Sticker (top-center) */}
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.7, rotate: -14 }}
+                  animate={{ opacity: 1, scale: 1, rotate: -8 }}
+                  transition={{ ...SPRING_ORGANIC, delay: 0.12 }}
+                  className="hidden sm:block absolute left-[45%] -top-3 z-20 pointer-events-none"
+                >
+                  <FlowerSticker />
+                </motion.div>
+
+                {/* Retro Synthesizer Sticker (top-right) */}
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.75, rotate: 12 }}
+                  animate={{ opacity: 1, scale: 1, rotate: -5 }}
+                  transition={{ ...SPRING_ORGANIC, delay: 0.18 }}
+                  className="hidden md:block absolute right-10 -top-6 z-20 pointer-events-none"
+                >
+                  <SynthSticker />
+                </motion.div>
+
+                {/* Retro Star Sticker (bottom-left) */}
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.7, rotate: -18 }}
+                  animate={{ opacity: 1, scale: 1, rotate: 8 }}
+                  transition={{ ...SPRING_ORGANIC, delay: 0.22 }}
+                  className="hidden sm:block absolute left-2 bottom-10 z-20 pointer-events-none"
+                >
+                  <StarSticker />
+                </motion.div>
+
+                <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-4 items-center">
+                  {/* Card 1: Atelier Print & Visuels */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    whileHover={{ y: -6, scale: 1.015 }}
+                    transition={SPRING_SNAPPY}
+                    className="md:col-span-7 rounded-2xl border-2 border-[#14141F] bg-[#FFF099] dark:bg-[#352F1E] p-4 sm:p-5 shadow-[5px_5px_0_#14141F] text-[#14141F] dark:text-white flex items-center justify-between gap-4"
+                  >
+                    <div className="space-y-2.5 min-w-0">
+                      <h1 className="font-display text-lg sm:text-xl font-extrabold leading-tight">
+                        Atelier Print &amp; Visuels
+                      </h1>
+                      <p className="text-xs sm:text-sm text-[#14141F]/80 dark:text-slate-300 leading-snug">
+                        Sérigraphie, fanzines, photo argentique
+                      </p>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 dark:bg-[#1F1C33] border-2 border-[#14141F] text-xs font-bold tabular-nums">
+                        <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>2 180 {t.auth.membersLabel}</span>
+                      </span>
+                    </div>
+                    <SafeImage
+                      src="/src/assets/images/vibe_community_art_lab_1796588027921.jpg"
+                      alt="Atelier Print & Visuels"
+                      className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover border-2 border-[#14141F] shrink-0"
+                    />
+                  </motion.div>
+
+                  {/* Card 2: Midnight Synths */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 22 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    whileHover={{ y: -6, scale: 1.015 }}
+                    transition={SPRING_SNAPPY}
+                    className="md:col-span-7 md:col-start-6 md:-mt-6 rounded-2xl border-2 border-[#14141F] bg-[#D8C2FF] dark:bg-[#2F244D] p-4 sm:p-5 shadow-[5px_5px_0_#14141F] text-[#14141F] dark:text-white flex items-center justify-between gap-4"
+                  >
+                    <div className="space-y-2.5 min-w-0">
+                      <h2 className="font-display text-lg sm:text-xl font-extrabold leading-tight">
+                        Midnight Synths
+                      </h2>
+                      <p className="text-xs sm:text-sm text-[#14141F]/80 dark:text-slate-300 leading-snug">
+                        Échanges de boucles lo-fi, synthés analogiques
+                      </p>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 dark:bg-[#1F1C33] border-2 border-[#14141F] text-xs font-bold tabular-nums">
+                        <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>1 420 {t.auth.membersLabel}</span>
+                      </span>
+                    </div>
+                    <SafeImage
+                      src="/src/assets/images/vibe_post_studio_music_1796588027795.jpg"
+                      alt="Midnight Synths"
+                      className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl object-cover border-2 border-[#14141F] shrink-0"
+                    />
+                  </motion.div>
+
+                  {/* Card 3: Open Builders 15-30 + Tilted Mini Sticker */}
+                  <div className="relative md:col-span-7 md:col-start-3 md:-mt-4">
+                    <motion.div
+                      initial={{ opacity: 0, y: 24 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      whileHover={{ y: -6, scale: 1.015 }}
+                      transition={SPRING_SNAPPY}
+                      className="rounded-2xl border-2 border-[#14141F] bg-[#D8F3EF] dark:bg-[#1C3A38] p-4 sm:p-5 shadow-[5px_5px_0_#14141F] text-[#14141F] dark:text-white space-y-2.5"
+                    >
+                      <h2 className="font-display text-lg sm:text-xl font-extrabold leading-tight">
+                        Open Builders 15–30
+                      </h2>
+                      <p className="text-xs sm:text-sm text-[#14141F]/80 dark:text-slate-300 leading-snug">
+                        Projets web, hackathons et design systems
+                      </p>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 dark:bg-[#1F1C33] border-2 border-[#14141F] text-xs font-bold tabular-nums">
+                        <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>980 {t.auth.membersLabel}</span>
+                      </span>
+                    </motion.div>
+
+                    {/* Mini Sticker "Atelier Print & Visuels" */}
+                    <motion.div
+                      initial={{ opacity: 0, rotate: -10, scale: 0.85 }}
+                      animate={{ opacity: 1, rotate: -6, scale: 1 }}
+                      whileHover={{ rotate: 0, scale: 1.04 }}
+                      transition={SPRING_SNAPPY}
+                      className="hidden sm:flex items-center gap-2.5 rounded-2xl border-2 border-[#14141F] bg-white px-3 py-2 shadow-[3px_3px_0_#14141F] text-[#14141F] absolute -right-14 -bottom-5 z-20"
+                    >
+                      <SafeImage
+                        src="/src/assets/images/vibe_post_studio_music_1796588027795.jpg"
+                        alt="Sticker Atelier"
+                        className="w-9 h-9 rounded-lg object-cover border border-[#14141F]"
+                      />
+                      <div className="leading-tight">
+                        <p className="font-display text-xs font-extrabold">Atelier Print &amp; Visuels</p>
+                        <p className="text-[10px] font-medium text-slate-600">
+                          {t.auth.miniStickerSubtitle}
+                        </p>
+                      </div>
+                    </motion.div>
+                  </div>
+                </div>
+              </main>
+
+              {/* Bottom Footer: Headline + Topic Pills + Primary CTA "Se connecter ->" */}
+              <footer className="w-full max-w-6xl mx-auto space-y-4">
+                <p className="font-display text-base sm:text-lg font-extrabold text-[#14141F] dark:text-white max-w-md leading-snug">
+                  {t.auth.showcaseFooterText}
+                </p>
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {communityTags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-3.5 py-1.5 rounded-full border-2 border-[#14141F] dark:border-white/25 bg-[#FFE69A] dark:bg-[#1B1830] text-xs font-bold text-[#14141F] dark:text-slate-200"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-3 self-end sm:self-auto">
+                    <button
+                      type="button"
+                      onClick={continueAsGuest}
+                      className="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold text-[#14141F]/80 dark:text-slate-300 hover:text-[#14141F] dark:hover:text-white underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                    >
+                      {t.auth.continueGuest}
+                    </button>
+
+                    <motion.button
+                      type="button"
+                      whileHover={{ x: 2 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={SPRING_SNAPPY}
+                      onClick={() => {
+                        setLoginError(null);
+                        setSlideDirection(1);
+                        setMode('login');
+                      }}
+                      className="vibe-btn-brutal min-h-[46px] px-5 py-2.5 rounded-xl bg-[#FFE69A] hover:bg-white dark:bg-[#FF6B4A] text-sm font-extrabold text-[#14141F] inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      <span>{t.auth.signIn}</span>
+                      <ArrowRight className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
+                    </motion.button>
+                  </div>
+                </div>
+              </footer>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="step-2-login"
+              custom={slideDirection}
+              variants={stepVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              className="min-h-[100dvh] w-full flex flex-col justify-between bg-[#FAF6F0] dark:bg-[#141326] text-[#14141F] dark:text-[#F4F4FA] px-5 sm:px-10 py-6 sm:py-8"
+            >
+              {/* Top Bar: Discreet Back button (top-left) + Mode clair & FR (top-right) */}
+              <header className="w-full max-w-6xl mx-auto flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={handleBackNavigation}
+                  aria-label={t.auth.backToWelcome}
+                  className="vibe-btn-brutal min-h-[38px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#1E1C35] text-xs font-bold text-[#14141F] dark:text-white inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{t.auth.backLabel}</span>
+                </button>
+
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    aria-label={theme === 'dark' ? t.controls.lightMode : t.controls.darkMode}
+                    className="vibe-btn-brutal min-h-[38px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#1E1C35] text-xs font-bold text-[#14141F] dark:text-white inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  >
+                    <span>{theme === 'dark' ? t.controls.lightMode : t.controls.darkMode}</span>
+                    {theme === 'dark' ? (
+                      <Sun className="w-3.5 h-3.5 text-[#FFD86B]" aria-hidden="true" />
+                    ) : (
+                      <Moon className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={toggleLocale}
+                    aria-label={`${t.controls.language}: ${locale.toUpperCase()}`}
+                    className="vibe-btn-brutal min-h-[38px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#1E1C35] text-xs font-bold text-[#14141F] dark:text-white inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  >
+                    <span className="font-mono uppercase">{locale}</span>
+                    <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </header>
+
+              {/* Centered Login Column with Staggered Reveal */}
+              <motion.main
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full max-w-[400px] mx-auto my-auto py-8 space-y-5"
+              >
+                {/* Brand Mark + Heading */}
+                <div className="text-center space-y-2.5">
+                  <div className="inline-flex items-center justify-center gap-2.5">
+                    <VibeLogoMark className="w-11 h-11" />
+                    <span className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-[#14141F] dark:text-white">
+                      {t.brand.name}
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <h1 className="font-display text-2xl sm:text-[26px] font-extrabold tracking-tight">
+                      {t.auth.loginHeroTitle}
+                    </h1>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                      {t.auth.loginHeroSubtitle}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Google Sign-In Button */}
+                <motion.button
+                  type="button"
+                  disabled={isGoogleLoading}
+                  whileTap={{ scale: 0.98 }}
+                  transition={SPRING_SNAPPY}
+                  onClick={() => void handleSocialChoice('google')}
+                  className="vibe-btn-brutal w-full min-h-[48px] px-5 py-2.5 rounded-xl bg-white dark:bg-[#1E1C35] disabled:opacity-70 text-[#14141F] dark:text-white text-sm font-bold inline-flex items-center justify-center gap-2.5 cursor-pointer"
+                >
+                  <GoogleGlyph />
+                  <span>{isGoogleLoading ? t.auth.signingInGoogle : t.auth.continueGoogle}</span>
+                </motion.button>
+
+                {/* Divider */}
+                <div className="flex items-center gap-3">
+                  <div className="h-px flex-1 bg-black/15 dark:bg-white/15" />
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    {t.auth.orContinueEmail}
+                  </span>
+                  <div className="h-px flex-1 bg-black/15 dark:bg-white/15" />
+                </div>
+
+                {/* Email & Password Form */}
+                <form onSubmit={handleLoginSubmit} className="space-y-3.5">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="auth-login-username"
+                      className="block text-xs font-bold text-[#14141F] dark:text-slate-200"
+                    >
+                      {t.auth.emailAddressLabel}
+                    </label>
+                    <input
+                      ref={loginInputRef}
+                      id="auth-login-username"
+                      type="text"
+                      value={loginUsername}
+                      onChange={(e) => {
+                        setLoginUsername(e.target.value);
+                        if (loginError) setLoginError(null);
+                      }}
+                      placeholder={t.auth.emailAddressPlaceholder}
+                      className="w-full min-h-[46px] px-3.5 rounded-xl border-2 border-[#14141F] dark:border-white/25 bg-white dark:bg-[#1E1C35] text-sm text-[#14141F] dark:text-white placeholder:text-slate-400 focus:outline-2 focus:outline-[#FF6B4A]"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="auth-login-password"
+                      className="block text-xs font-bold text-[#14141F] dark:text-slate-200"
+                    >
+                      {t.auth.passwordLabel}
+                    </label>
+                    <div className="relative flex items-center rounded-xl border-2 border-[#14141F] dark:border-white/25 bg-white dark:bg-[#1E1C35] focus-within:outline-2 focus-within:outline-[#FF6B4A]">
+                      <input
+                        id="auth-login-password"
+                        type={showLoginPassword ? 'text' : 'password'}
+                        value={loginPassword}
+                        onChange={(e) => setLoginPassword(e.target.value)}
+                        placeholder={t.auth.passwordPlaceholder}
+                        className="w-full min-h-[46px] bg-transparent pl-3.5 pr-12 text-sm text-[#14141F] dark:text-white placeholder:text-slate-400 focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowLoginPassword((prev) => !prev)}
+                        aria-label={showLoginPassword ? t.auth.hidePassword : t.auth.showPassword}
+                        className="absolute right-1.5 min-w-[38px] min-h-[38px] rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#14141F] dark:hover:text-white cursor-pointer"
+                      >
+                        {showLoginPassword ? (
+                          <EyeOff className="w-4 h-4" aria-hidden="true" />
+                        ) : (
+                          <Eye className="w-4 h-4" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setForgotHintOpen((prev) => !prev)}
+                        className="text-xs font-semibold text-[#14141F] dark:text-slate-300 underline underline-offset-2 hover:text-[#D92662] cursor-pointer"
+                      >
+                        {t.auth.forgotPassword}
+                      </button>
+                    </div>
+                  </div>
+
+                  {forgotHintOpen && (
+                    <p className="rounded-xl border border-[#14141F]/25 dark:border-white/20 bg-[#FFF099]/60 dark:bg-white/10 px-3 py-2 text-xs text-[#14141F] dark:text-slate-200">
+                      {t.auth.forgotPasswordHint}
+                    </p>
+                  )}
+
+                  {loginError && (
+                    <p role="alert" className="text-xs font-semibold text-[#C81E4B] dark:text-[#FF7A96]">
+                      {loginError}
+                    </p>
+                  )}
+
+                  <motion.button
+                    type="submit"
+                    whileTap={{ scale: 0.98 }}
+                    transition={SPRING_SNAPPY}
+                    className="vibe-btn-brutal w-full min-h-[48px] px-5 py-2.5 rounded-xl bg-[#FF6B4A] hover:bg-[#FF5733] text-[#14141F] text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <span>{t.auth.continueCta}</span>
+                    <ArrowRight className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
+                  </motion.button>
+                </form>
+
+                {/* Sign-up Prompt */}
+                <p className="text-center text-xs text-slate-600 dark:text-slate-300">
+                  <span>{t.auth.noAccountYet} </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRegError(null);
+                      setMode('register');
+                    }}
+                    className="font-bold text-[#14141F] dark:text-white underline underline-offset-2 hover:text-[#D92662] cursor-pointer"
+                  >
+                    {t.auth.submitSignUp}
+                  </button>
+                </p>
+
+                {/* Quick Demo Profile Selector */}
+                <div className="pt-1 space-y-2">
+                  <div className="flex items-center gap-3">
+                    <div className="h-px flex-1 bg-black/12 dark:bg-white/12" />
+                    <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      {t.auth.quickAccountsLabel}
+                    </span>
+                    <div className="h-px flex-1 bg-black/12 dark:bg-white/12" />
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    {profiles.slice(0, 3).map((profile) => {
+                      const { ageGroup } = getAgeGroup(profile.birthDate);
+                      return (
+                        <button
+                          key={profile.id}
+                          type="button"
+                          onClick={() => signInWithProfile(profile.id)}
+                          className="min-h-[44px] px-2 py-1.5 rounded-xl border-2 border-[#14141F]/25 dark:border-white/20 bg-white dark:bg-[#1E1C35] hover:border-[#14141F] dark:hover:border-white/40 text-left flex items-center gap-2 transition-colors cursor-pointer"
+                        >
+                          <SafeImage
+                            src={profile.avatarUrl}
+                            alt={profile.displayName}
+                            className="w-7 h-7 rounded-full object-cover border border-[#14141F] shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold truncate">{profile.displayName}</p>
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                              {profile.role === 'admin' ? t.controls.roles.admin : ageGroup}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </motion.main>
+
+              {/* Bottom Legal Links */}
+              <footer className="w-full max-w-6xl mx-auto text-center space-y-2 pt-2">
+                {legalOpen && (
+                  <p className="max-w-md mx-auto rounded-xl border border-[#14141F]/20 dark:border-white/15 bg-white/85 dark:bg-[#1E1C35] px-3.5 py-2 text-[11px] text-slate-600 dark:text-slate-300">
+                    {t.auth.legalNotice}
+                  </p>
+                )}
+                <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                  <button
+                    type="button"
+                    onClick={() => setLegalOpen((prev) => !prev)}
+                    className="underline underline-offset-2 hover:text-[#14141F] dark:hover:text-white cursor-pointer"
+                  >
+                    {t.auth.termsLink}
+                  </button>
+                  <span aria-hidden="true">•</span>
+                  <button
+                    type="button"
+                    onClick={() => setLegalOpen((prev) => !prev)}
+                    className="underline underline-offset-2 hover:text-[#14141F] dark:hover:text-white cursor-pointer"
+                  >
+                    {t.auth.privacyLink}
+                  </button>
+                </div>
+              </footer>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    );
+  }
 
   // --- SCREENS 2, 3 & LOGIN: Dark Plum Auth Flow ---
   return (
@@ -876,170 +1348,6 @@ export function WelcomeAuthScreen() {
           </motion.section>
         )}
 
-        {mode === 'login' && (
-          <motion.section
-            key="login-screen"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={SPRING_ORGANIC}
-            className="w-full space-y-6"
-          >
-            <div className="space-y-1.5">
-              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-                {t.auth.signInTitle}
-              </h1>
-              <p className="text-sm sm:text-base text-white/65">
-                {t.auth.signInSubtitle}
-              </p>
-            </div>
-
-            <motion.button
-              type="button"
-              disabled={isGoogleLoading}
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.98 }}
-              transition={SPRING_SNAPPY}
-              onClick={() => void handleSocialChoice('google')}
-              className="w-full min-h-[52px] px-6 rounded-full bg-white hover:bg-white/95 disabled:opacity-70 text-[#111111] text-base font-semibold inline-flex items-center justify-center gap-3 shadow-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
-            >
-              <GoogleGlyph />
-              <span>{isGoogleLoading ? t.auth.signingInGoogle : t.auth.continueGoogle}</span>
-            </motion.button>
-
-            <div className="flex items-center gap-4">
-              <div className="h-px flex-1 bg-white/12" />
-              <span className="text-sm font-medium text-white/60">{t.auth.orDivider}</span>
-              <div className="h-px flex-1 bg-white/12" />
-            </div>
-
-            <form onSubmit={handleLoginSubmit} className="space-y-3.5">
-              <div>
-                <label htmlFor="auth-login-username" className="sr-only">
-                  {t.auth.usernameLabel}
-                </label>
-                <div className="relative flex items-center rounded-full bg-white/[0.08] border border-white/[0.08] focus-within:border-[#FF3E8A]/80 transition-colors">
-                  <Mail
-                    className="w-5 h-5 text-white/55 ml-5 shrink-0 pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="auth-login-username"
-                    type="text"
-                    value={loginUsername}
-                    onChange={(e) => {
-                      setLoginUsername(e.target.value);
-                      if (loginError) setLoginError(null);
-                    }}
-                    placeholder={t.auth.usernamePlaceholder}
-                    className="w-full min-h-[54px] bg-transparent pl-3.5 pr-5 text-sm sm:text-base text-white placeholder:text-white/50 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="auth-login-password" className="sr-only">
-                  {t.auth.passwordLabel}
-                </label>
-                <div className="relative flex items-center rounded-full bg-white/[0.08] border border-white/[0.08] focus-within:border-[#FF3E8A]/80 transition-colors">
-                  <Lock
-                    className="w-5 h-5 text-white/55 ml-5 shrink-0 pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="auth-login-password"
-                    type={showLoginPassword ? 'text' : 'password'}
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    placeholder={t.auth.passwordPlaceholder}
-                    className="w-full min-h-[54px] bg-transparent pl-3.5 pr-14 text-sm sm:text-base text-white placeholder:text-white/50 focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowLoginPassword((prev) => !prev)}
-                    aria-label={showLoginPassword ? t.auth.hidePassword : t.auth.showPassword}
-                    className="absolute right-2 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-white/60 hover:text-white cursor-pointer"
-                  >
-                    {showLoginPassword ? (
-                      <EyeOff className="w-5 h-5" aria-hidden="true" />
-                    ) : (
-                      <Eye className="w-5 h-5" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {loginError && (
-                <p role="alert" className="text-xs font-medium text-[#FF7A96] px-3">
-                  {loginError}
-                </p>
-              )}
-
-              <div className="pt-1">
-                <motion.button
-                  type="submit"
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={SPRING_SNAPPY}
-                  className="w-full min-h-[54px] px-6 rounded-full text-white text-base font-semibold shadow-[0_14px_34px_-8px_rgba(255,62,138,0.6)] hover:brightness-105 cursor-pointer"
-                  style={{
-                    background: 'linear-gradient(90deg, #FF3E8A 0%, #FF8C42 100%)',
-                  }}
-                >
-                  {t.auth.submitSignIn}
-                </motion.button>
-              </div>
-            </form>
-
-            <div className="pt-2 space-y-2.5">
-              <div className="flex items-center gap-4">
-                <div className="h-px flex-1 bg-white/12" />
-                <span className="text-xs font-medium text-white/60">{t.auth.quickAccountsLabel}</span>
-                <div className="h-px flex-1 bg-white/12" />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                {profiles.slice(0, 3).map((profile) => {
-                  const { age, ageGroup } = getAgeGroup(profile.birthDate);
-                  return (
-                    <button
-                      key={profile.id}
-                      type="button"
-                      onClick={() => signInWithProfile(profile.id)}
-                      className="min-h-[48px] px-3 py-2 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 text-left flex items-center gap-2.5 transition-colors cursor-pointer"
-                    >
-                      <SafeImage
-                        src={profile.avatarUrl}
-                        alt={profile.displayName}
-                        className="w-8 h-8 rounded-full object-cover shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold truncate">{profile.displayName}</p>
-                        <p className="text-[11px] text-white/60 truncate">
-                          {age} {t.common.yearsOld} ·{' '}
-                          {profile.role === 'admin' ? t.controls.roles.admin : ageGroup}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <p className="text-center text-sm text-white/65">
-              <span>{t.auth.noAccountYet} </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setRegError(null);
-                  setMode('register');
-                }}
-                className="min-h-[40px] px-1 font-semibold text-white hover:underline cursor-pointer"
-              >
-                {t.auth.submitSignUp}
-              </button>
-            </p>
-          </motion.section>
-        )}
       </main>
     </div>
   );

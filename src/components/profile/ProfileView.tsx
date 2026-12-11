@@ -1,10 +1,11 @@
 import { motion } from 'motion/react';
-import { Award, Check, Globe, LogOut, Moon, Shield, ShieldCheck, Sun, UserX } from 'lucide-react';
+import { Award, Check, Globe, LogOut, Moon, Shield, ShieldCheck, Sun, UserX, Zap } from 'lucide-react';
 import { useVibe } from '../../context/VibeContext';
-import { evaluateUnlockedAchievements, getAgeGroup, getLevelProgress } from '../../logic/vibeRules';
+import { evaluateUnlockedAchievements, getAgeGroup, getRankFromXP } from '../../logic/vibeRules';
 import { SafeImage } from '../ui/SafeImage';
 import { PWAInstallCard } from '../pwa/PWAInstallCard';
 import { SPRING_SNAPPY } from '../ui/MotionPrimitives';
+import { VibeurBadge } from '../ui/VibeurBadge';
 
 export function ProfileView() {
   const {
@@ -25,10 +26,11 @@ export function ProfileView() {
     setActivePillar,
     pendingReportsCount,
     signOutToWelcome,
+    grantDemoXp,
     isCloudConnected,
   } = useVibe();
 
-  const levelInfo = getLevelProgress(currentUser.xp);
+  const rankStatus = getRankFromXP(currentUser.xp);
   const unlockedIds = evaluateUnlockedAchievements(
     achievements,
     currentUser.xp,
@@ -132,6 +134,15 @@ export function ProfileView() {
             )}
           </motion.button>
         )}
+
+        <button
+          type="button"
+          onClick={() => grantDemoXp(1000)}
+          className="w-full min-h-[38px] px-3 py-1.5 rounded-xl border-2 border-[#14141F] dark:border-white/25 bg-gradient-to-r from-[#FF3E8A]/15 via-[#FF6B5A]/15 to-[#FF962E]/20 text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <Zap className="w-3.5 h-3.5 text-[#FF4D8D]" aria-hidden="true" />
+          <span>{t.controls.demoAddXp}</span>
+        </button>
       </section>
 
       <div className="lg:hidden">
@@ -151,15 +162,22 @@ export function ProfileView() {
             className="w-16 h-16 rounded-full object-cover ring-2 ring-[#7657F6]/30 dark:ring-[#20C9B5]/35"
           />
           <div className="space-y-1">
-            <h2 className="font-display text-xl font-bold">
-              {currentUser.displayName}{' '}
+            <h2 className="font-display text-xl font-bold flex items-center gap-2 flex-wrap">
+              <span>{currentUser.displayName}</span>
+              <VibeurBadge
+                certified={rankStatus.isCertified}
+                showLabel={rankStatus.isCertified}
+                label={t.sidequest.vibeurCertifiedBadge}
+                size="md"
+                ariaLabel={t.sidequest.vibeurBadgeAria}
+              />
               <span className="font-sans text-sm font-normal text-slate-500 dark:text-slate-400">
                 @{currentUser.username}
               </span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {currentAge} {t.common.yearsOld} · {currentUser.city} · {t.sidequest.level}{' '}
-              {levelInfo.level}
+              {currentAge} {t.common.yearsOld} · {currentUser.city} ·{' '}
+              {localize(rankStatus.currentRank.label)}
             </p>
             <p className="text-sm text-slate-700 dark:text-slate-200 pt-1">
               {localize(currentUser.bio)}

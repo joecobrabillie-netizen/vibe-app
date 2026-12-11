@@ -3,6 +3,7 @@ import {
   AgeGroup,
   DailyXpCounter,
   Locale,
+  LocalizedText,
   ModerationLog,
   PollOption,
   Profile,
@@ -50,14 +51,210 @@ export function getLevelProgress(xp: number): LevelProgress {
   };
 }
 
+export type RankTier =
+  | 'bronze'
+  | 'silver'
+  | 'gold'
+  | 'platinum'
+  | 'diamond'
+  | 'vibeur';
+
+export interface VibeRankDefinition {
+  index: number;
+  tier: RankTier;
+  name: string;
+  label: LocalizedText;
+  minXp: number;
+  maxXp: number | null;
+}
+
+export const VIBEUR_CERTIFICATION_XP = 10_000;
+export const SMALL_QUEST_XP = 5;
+export const GRAND_QUEST_XP = 25;
+
+export const VIBE_RANKS: readonly VibeRankDefinition[] = [
+  {
+    index: 0,
+    tier: 'bronze',
+    name: 'Bronze 1',
+    label: { fr: 'Bronze 1', en: 'Bronze 1' },
+    minXp: 0,
+    maxXp: 299,
+  },
+  {
+    index: 1,
+    tier: 'bronze',
+    name: 'Bronze 2',
+    label: { fr: 'Bronze 2', en: 'Bronze 2' },
+    minXp: 300,
+    maxXp: 699,
+  },
+  {
+    index: 2,
+    tier: 'bronze',
+    name: 'Bronze 3',
+    label: { fr: 'Bronze 3', en: 'Bronze 3' },
+    minXp: 700,
+    maxXp: 1199,
+  },
+  {
+    index: 3,
+    tier: 'silver',
+    name: 'Argent 1',
+    label: { fr: 'Argent 1', en: 'Silver 1' },
+    minXp: 1200,
+    maxXp: 1799,
+  },
+  {
+    index: 4,
+    tier: 'silver',
+    name: 'Argent 2',
+    label: { fr: 'Argent 2', en: 'Silver 2' },
+    minXp: 1800,
+    maxXp: 2499,
+  },
+  {
+    index: 5,
+    tier: 'silver',
+    name: 'Argent 3',
+    label: { fr: 'Argent 3', en: 'Silver 3' },
+    minXp: 2500,
+    maxXp: 3299,
+  },
+  {
+    index: 6,
+    tier: 'gold',
+    name: 'Or 1',
+    label: { fr: 'Or 1', en: 'Gold 1' },
+    minXp: 3300,
+    maxXp: 4199,
+  },
+  {
+    index: 7,
+    tier: 'gold',
+    name: 'Or 2',
+    label: { fr: 'Or 2', en: 'Gold 2' },
+    minXp: 4200,
+    maxXp: 5199,
+  },
+  {
+    index: 8,
+    tier: 'gold',
+    name: 'Or 3',
+    label: { fr: 'Or 3', en: 'Gold 3' },
+    minXp: 5200,
+    maxXp: 6299,
+  },
+  {
+    index: 9,
+    tier: 'platinum',
+    name: 'Platine 1',
+    label: { fr: 'Platine 1', en: 'Platinum 1' },
+    minXp: 6300,
+    maxXp: 7499,
+  },
+  {
+    index: 10,
+    tier: 'platinum',
+    name: 'Platine 2',
+    label: { fr: 'Platine 2', en: 'Platinum 2' },
+    minXp: 7500,
+    maxXp: 8699,
+  },
+  {
+    index: 11,
+    tier: 'diamond',
+    name: 'Diamant',
+    label: { fr: 'Diamant', en: 'Diamond' },
+    minXp: 8700,
+    maxXp: 9999,
+  },
+  {
+    index: 12,
+    tier: 'vibeur',
+    name: 'VIBEUR',
+    label: { fr: 'VIBEUR', en: 'VIBEUR' },
+    minXp: 10000,
+    maxXp: null,
+  },
+] as const;
+
+export interface VibeRankStatus {
+  xp: number;
+  currentRank: VibeRankDefinition;
+  nextRank: VibeRankDefinition | null;
+  xpIntoRank: number;
+  xpSpan: number;
+  xpMissingForNext: number;
+  percentToNext: number;
+  xpMissingForVibeur: number;
+  percentToVibeur: number;
+  isCertified: boolean;
+}
+
+export function getRankFromXP(xp: number): VibeRankStatus {
+  const safeXp = Number.isFinite(xp) ? Math.max(0, Math.floor(xp)) : 0;
+
+  let currentRank = VIBE_RANKS[0];
+  for (let i = VIBE_RANKS.length - 1; i >= 0; i -= 1) {
+    if (safeXp >= VIBE_RANKS[i].minXp) {
+      currentRank = VIBE_RANKS[i];
+      break;
+    }
+  }
+
+  const nextRank =
+    currentRank.index < VIBE_RANKS.length - 1 ? VIBE_RANKS[currentRank.index + 1] : null;
+  const isCertified = safeXp >= VIBEUR_CERTIFICATION_XP;
+
+  const xpIntoRank = safeXp - currentRank.minXp;
+  const xpSpan = nextRank ? Math.max(1, nextRank.minXp - currentRank.minXp) : 1;
+  const xpMissingForNext = nextRank ? Math.max(0, nextRank.minXp - safeXp) : 0;
+  const percentToNext = nextRank
+    ? Math.min(100, Math.max(0, Math.round((xpIntoRank / xpSpan) * 100)))
+    : 100;
+
+  const xpMissingForVibeur = Math.max(0, VIBEUR_CERTIFICATION_XP - safeXp);
+  const percentToVibeur = Math.min(
+    100,
+    Math.max(0, Math.round((safeXp / VIBEUR_CERTIFICATION_XP) * 100))
+  );
+
+  return {
+    xp: safeXp,
+    currentRank,
+    nextRank,
+    xpIntoRank,
+    xpSpan,
+    xpMissingForNext,
+    percentToNext,
+    xpMissingForVibeur,
+    percentToVibeur,
+    isCertified,
+  };
+}
+
+export function isGrandChallenge(
+  scope: 'daily' | 'weekly' | 'global' | 'friend',
+  difficulty: QuestDifficulty = 'easy'
+): boolean {
+  return scope === 'weekly' || scope === 'global' || difficulty === 'medium' || difficulty === 'hard';
+}
+
+export function getQuestXpReward(
+  scope: 'daily' | 'weekly' | 'global' | 'friend',
+  difficulty: QuestDifficulty = 'easy'
+): number {
+  return isGrandChallenge(scope, difficulty) ? GRAND_QUEST_XP : SMALL_QUEST_XP;
+}
+
 export function getQuestXpByDifficulty(difficulty: QuestDifficulty): number {
   switch (difficulty) {
     case 'easy':
-      return 60;
+      return SMALL_QUEST_XP;
     case 'medium':
-      return 120;
     case 'hard':
-      return 220;
+      return GRAND_QUEST_XP;
   }
 }
 

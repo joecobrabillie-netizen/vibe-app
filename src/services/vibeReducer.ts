@@ -7,6 +7,7 @@ import {
   createQuestState,
   deleteDirectMessageState,
   dismissReportState,
+  grantDemoXpState,
   joinQuestState,
   markThreadReadState,
   reactToDiscussionState,
@@ -18,9 +19,11 @@ import {
   toggleArchiveQuestState,
   toggleUserSuspensionState,
   votePollState,
+  votePostPollState,
 } from '../logic/storeState';
 import { getAgeGroup, makeId } from '../logic/vibeRules';
 import {
+  PostAttachments,
   Profile,
   QuestDifficulty,
   QuestScope,
@@ -58,6 +61,7 @@ export type Action =
       timestamp?: number;
     }
   | { type: 'RESET_DEMO' }
+  | { type: 'GRANT_DEMO_XP'; amount: number }
   | { type: 'JOIN_QUEST'; questId: string }
   | { type: 'COMPLETE_QUEST'; questId: string; timestamp?: number }
   | {
@@ -79,6 +83,7 @@ export type Action =
       communityId: string;
       sensitivity?: SensitivityLevel;
       timestamp?: number;
+      attachments?: PostAttachments;
     }
   | {
       type: 'ADD_COMMENT';
@@ -95,6 +100,7 @@ export type Action =
       kind: ReactionKind;
     }
   | { type: 'VOTE_POLL'; pollId: string; optionId: string }
+  | { type: 'VOTE_POST_POLL'; postId: string; optionId: string }
   | {
       type: 'CREATE_DISCUSSION';
       id?: string;
@@ -283,6 +289,9 @@ export function vibeReducer(state: VibeDemoState, action: Action): VibeDemoState
     case 'RESET_DEMO':
       return DEMO_SEED_STATE;
 
+    case 'GRANT_DEMO_XP':
+      return grantDemoXpState(state, action.amount);
+
     case 'JOIN_QUEST':
       return joinQuestState(state, action.questId);
 
@@ -323,7 +332,8 @@ export function vibeReducer(state: VibeDemoState, action: Action): VibeDemoState
         action.communityId,
         action.sensitivity ?? 'standard',
         action.timestamp,
-        action.id
+        action.id,
+        action.attachments
       );
 
     case 'ADD_COMMENT':
@@ -343,6 +353,9 @@ export function vibeReducer(state: VibeDemoState, action: Action): VibeDemoState
 
     case 'VOTE_POLL':
       return votePollState(state, action.pollId, action.optionId);
+
+    case 'VOTE_POST_POLL':
+      return votePostPollState(state, action.postId, action.optionId);
 
     case 'CREATE_DISCUSSION':
       return createDiscussionState(

@@ -29,10 +29,16 @@ test('vibeReducer handles quest join, completion, and creation', () => {
     timestamp: TEST_TIME,
   });
   expect(completed.questProgress.user_maya?.quest_weekly_1).toBe('completed');
-  expect(completed.profiles.find((p) => p.id === 'user_maya')?.xp).toBe(baseXp + 120);
+  expect(completed.profiles.find((p) => p.id === 'user_maya')?.xp).toBe(baseXp + 25);
   expect(completed.notifications.length).toBe(DEMO_SEED_STATE.notifications.length + 1);
 
-  const created = vibeReducer(completed, {
+  const demoBoosted = vibeReducer(completed, {
+    type: 'GRANT_DEMO_XP',
+    amount: 1000,
+  });
+  expect(demoBoosted.profiles.find((p) => p.id === 'user_maya')?.xp).toBe(baseXp + 1025);
+
+  const created = vibeReducer(demoBoosted, {
     type: 'CREATE_QUEST',
     input: {
       title: 'Lire 20 pages au soleil',
@@ -44,6 +50,7 @@ test('vibeReducer handles quest join, completion, and creation', () => {
   });
   expect(created.quests.length).toBe(DEMO_SEED_STATE.quests.length + 1);
   expect(created.quests[0].title).toBe('Lire 20 pages au soleil');
+  expect(created.quests[0].xpReward).toBe(5);
   expect(created.questProgress.user_maya?.[created.quests[0].id]).toBe('joined');
 });
 

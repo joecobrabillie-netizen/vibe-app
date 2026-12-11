@@ -44,6 +44,7 @@ export interface TranslationDictionary {
     activeMembersTitle: string;
     messageMember: string;
     streakLabel: string;
+    demoAddXp: string;
     roles: {
       member: string;
       moderator: string;
@@ -81,6 +82,34 @@ export interface TranslationDictionary {
     locked: string;
     emptyTitle: string;
     emptyDesc: string;
+    activeQuestHeader: string;
+    liveTimer: string;
+    claim: string;
+    vibePointsLabel: string;
+    allQuestsDoneTitle: string;
+    allQuestsDoneCta: string;
+    dismissActiveQuest: string;
+    showActiveQuest: string;
+    rankTierGold: string;
+    rankTitleLabel: string;
+    smallChallengeLabel: string;
+    grandChallengeLabel: string;
+    nextRankLabel: string;
+    xpMissingSuffix: string;
+    maxRankLabel: string;
+    vibeurGoalLabel: string;
+    vibeurCertifiedBadge: string;
+    vibeurBadgeAria: string;
+    viewAllRanks: string;
+    ranksDrawerTitle: string;
+    ranksDrawerSubtitle: string;
+    currentRankTag: string;
+    reachedRankTag: string;
+    xpThresholdPlus: string;
+    celebrationTitle: string;
+    celebrationSubtitle: string;
+    celebrationBadgeNotice: string;
+    celebrationCta: string;
   };
   vibe: {
     title: string;
@@ -117,6 +146,28 @@ export interface TranslationDictionary {
     muteAudio: string;
     unmuteAudio: string;
     feedSectionTitle: string;
+    filterForYou: string;
+    filterMyCommunities: string;
+    filterTrending: string;
+    attachPhoto: string;
+    attachAudio: string;
+    attachPoll: string;
+    attachQuest: string;
+    photoChoiceLabel: string;
+    photoPresetSynth: string;
+    photoPresetArt: string;
+    photoPresetBuilders: string;
+    audioTitlePlaceholder: string;
+    audioBpmLabel: string;
+    pollOptionAPlaceholder: string;
+    pollOptionBPlaceholder: string;
+    selectQuestLabel: string;
+    noQuestOption: string;
+    xpRewardBadge: string;
+    votesLabel: string;
+    pollVotedLabel: string;
+    hideComments: string;
+    showComments: string;
     reactions: {
       spark: string;
       clap: string;
@@ -364,6 +415,26 @@ export interface TranslationDictionary {
     errGoogleAuth: string;
     errGooglePopupClosed: string;
     cloudSyncedTag: string;
+    showcaseSubtitle: string;
+    showcaseFooterText: string;
+    loginHeroTitle: string;
+    loginHeroSubtitle: string;
+    orContinueEmail: string;
+    emailAddressLabel: string;
+    emailAddressPlaceholder: string;
+    forgotPassword: string;
+    forgotPasswordHint: string;
+    continueCta: string;
+    termsLink: string;
+    privacyLink: string;
+    legalNotice: string;
+    membersLabel: string;
+    tagSynths: string;
+    tagScreenprint: string;
+    tagWebDesign: string;
+    tagPhoto: string;
+    backLabel: string;
+    miniStickerSubtitle: string;
   };
   messages: {
     title: string;
@@ -388,6 +459,12 @@ export interface TranslationDictionary {
     blockedNotice: string;
     suspendedNotice: string;
     reportUser: string;
+    pickEmoji: string;
+    attachMedia: string;
+    recordVoice: string;
+    snippetStudio: string;
+    snippetVoice: string;
+    minorShieldBadge: string;
   };
 }
 
@@ -436,6 +513,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       activeMembersTitle: 'Membres actifs',
       messageMember: 'Écrire à',
       streakLabel: 'jours de suite',
+      demoAddXp: '+1000 XP (Démo)',
       roles: {
         member: 'Membre',
         moderator: 'Modérateur',
@@ -473,6 +551,34 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       locked: 'Verrouillé',
       emptyTitle: 'Aucune quête dans cette catégorie',
       emptyDesc: 'Crée la première mission pour lancer la communauté.',
+      activeQuestHeader: 'SIDEQUEST ACTIVE',
+      liveTimer: 'Minuteur en direct',
+      claim: 'RÉCLAMER',
+      vibePointsLabel: 'Points VIBE',
+      allQuestsDoneTitle: 'Toutes les quêtes actuelles sont accomplies !',
+      allQuestsDoneCta: 'Créer une quête',
+      dismissActiveQuest: 'Passer à la quête suivante',
+      showActiveQuest: 'Afficher la quête active',
+      rankTierGold: 'OR III',
+      rankTitleLabel: 'CRÉATEUR STUDIO',
+      smallChallengeLabel: 'Petit défi',
+      grandChallengeLabel: 'Grand défi',
+      nextRankLabel: 'Prochain rang :',
+      xpMissingSuffix: 'XP restants',
+      maxRankLabel: 'Rang maximum atteint · Statut certifié actif',
+      vibeurGoalLabel: 'Certification VIBEUR',
+      vibeurCertifiedBadge: 'VIBEUR CERTIFIÉ',
+      vibeurBadgeAria: 'Certifié VIBEUR (10 000+ XP)',
+      viewAllRanks: 'Voir tous les rangs (Bronze 1 → VIBEUR)',
+      ranksDrawerTitle: 'Grille officielle des 13 rangs',
+      ranksDrawerSubtitle: 'Valide des petits défis (+5 XP) et des grands défis (+25 XP) pour décrocher la certification VIBEUR à 10 000 XP.',
+      currentRankTag: 'Rang actuel',
+      reachedRankTag: 'Atteint',
+      xpThresholdPlus: '10 000 XP et +',
+      celebrationTitle: 'Félicitations ! Tu es certifié VIBEUR',
+      celebrationSubtitle: 'Tu as franchi le cap des 10 000 XP sur SIDEQUEST et débloqué le rang suprême.',
+      celebrationBadgeNotice: 'Ton badge lumineux VIBEUR Certifié s’affiche désormais à côté de ton nom sur tout VIBE.',
+      celebrationCta: 'Continuer l’aventure',
     },
     vibe: {
       title: 'VIBE',
@@ -496,9 +602,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       emptyFeedTitle: 'Aucune publication affichée',
       emptyFeedDesc: 'Change de filtre ou publie le premier post dans cette communauté.',
       resetFilters: 'Réinitialiser les filtres',
-      composerPlaceholder: 'Partage ce que tu crées...',
+      composerPlaceholder: 'Partage une idée, un projet ou un moment avec ta communauté...',
       selectCommunity: 'Choisir une communauté',
-      publish: 'Publier',
+      publish: 'Publier maintenant',
       trendingCommunities: 'Communautés tendance',
       featuredSessionLabel: 'Session studio en vedette',
       liveChatTitle: 'LIVE CHAT',
@@ -509,10 +615,32 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       muteAudio: 'Couper le son',
       unmuteAudio: 'Activer le son',
       feedSectionTitle: 'Fil de la communauté',
+      filterForYou: 'Pour toi',
+      filterMyCommunities: 'Mes communautés',
+      filterTrending: 'Tendances',
+      attachPhoto: 'Photo',
+      attachAudio: 'Audio',
+      attachPoll: 'Sondage',
+      attachQuest: 'Lier une Sidequest',
+      photoChoiceLabel: 'Choisir un visuel studio',
+      photoPresetSynth: 'Session Synthé',
+      photoPresetArt: 'Atelier Visuel',
+      photoPresetBuilders: 'Open Builders',
+      audioTitlePlaceholder: 'Titre de la boucle (ex. Midnight Tape)',
+      audioBpmLabel: 'BPM',
+      pollOptionAPlaceholder: 'Option A (ex. Version acoustique)',
+      pollOptionBPlaceholder: 'Option B (ex. Remix synthwave)',
+      selectQuestLabel: 'Sidequest liée',
+      noQuestOption: 'Aucune quête liée',
+      xpRewardBadge: 'XP',
+      votesLabel: 'votes',
+      pollVotedLabel: 'Vote pris en compte',
+      hideComments: 'Masquer les commentaires',
+      showComments: 'Voir les commentaires',
       reactions: {
-        spark: 'Étincelle',
-        clap: 'Soutien',
-        fire: 'Énergie',
+        spark: 'Cœur',
+        clap: 'Bravo',
+        fire: 'Feu',
       },
     },
     unfiltered: {
@@ -757,6 +885,29 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       errGoogleAuth: 'La connexion avec Google a échoué. Réessaie.',
       errGooglePopupClosed: 'Fenêtre de connexion Google fermée.',
       cloudSyncedTag: 'Synchronisé dans le cloud',
+      showcaseSubtitle: 'Découvre tes communautés créatives.',
+      showcaseFooterText:
+        'Rejoins des créatifs, partage tes passions, explore de nouveaux projets.',
+      loginHeroTitle: 'Bienvenue sur VIBE',
+      loginHeroSubtitle: 'Connecte-toi pour retrouver ta communauté.',
+      orContinueEmail: 'ou continuer avec ton email',
+      emailAddressLabel: 'Adresse email',
+      emailAddressPlaceholder: 'ton.email@exemple.com',
+      forgotPassword: 'Mot de passe oublié ?',
+      forgotPasswordHint:
+        'Astuce démo : saisis maya.studio (ou maya@vibe.fr) ou choisis un profil rapide ci-dessous.',
+      continueCta: 'Continuer',
+      termsLink: 'Conditions d’utilisation',
+      privacyLink: 'Confidentialité',
+      legalNotice:
+        'VIBE protège les 15-30 ans grâce au Bouclier Mineur, à la confidentialité par défaut et à une modération active.',
+      membersLabel: 'membres',
+      tagSynths: 'Synthés',
+      tagScreenprint: 'Sérigraphie',
+      tagWebDesign: 'Web & Design',
+      tagPhoto: 'Photo',
+      backLabel: 'Retour',
+      miniStickerSubtitle: 'Création de croquis.',
     },
     messages: {
       title: 'Messages privés',
@@ -785,6 +936,12 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       suspendedNotice:
         'La messagerie est indisponible car ce compte est actuellement suspendu.',
       reportUser: 'Signaler ce profil',
+      pickEmoji: 'Ajouter un emoji',
+      attachMedia: 'Joindre une création',
+      recordVoice: 'Joindre une note vocale',
+      snippetStudio: '🎵 [Extrait synthé · 92 BPM]',
+      snippetVoice: '🎙️ [Note vocale · 0:12]',
+      minorShieldBadge: 'Bouclier Mineur',
     },
   },
   en: {
@@ -831,6 +988,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       activeMembersTitle: 'Active Members',
       messageMember: 'Message',
       streakLabel: 'day streak',
+      demoAddXp: '+1000 XP (Demo)',
       roles: {
         member: 'Member',
         moderator: 'Moderator',
@@ -868,6 +1026,34 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       locked: 'Locked',
       emptyTitle: 'No quests in this category',
       emptyDesc: 'Create the first mission to rally the community.',
+      activeQuestHeader: 'SIDEQUEST ACTIVE',
+      liveTimer: 'Live quest timer',
+      claim: 'CLAIM',
+      vibePointsLabel: 'VIBE Points',
+      allQuestsDoneTitle: 'All current quests completed!',
+      allQuestsDoneCta: 'New quest',
+      dismissActiveQuest: 'Switch active quest',
+      showActiveQuest: 'Show active quest',
+      rankTierGold: 'GOLD III',
+      rankTitleLabel: 'SYNTH CREATOR',
+      smallChallengeLabel: 'Quick challenge',
+      grandChallengeLabel: 'Grand challenge',
+      nextRankLabel: 'Next rank:',
+      xpMissingSuffix: 'XP left',
+      maxRankLabel: 'Maximum rank reached · Certified status active',
+      vibeurGoalLabel: 'VIBEUR Certification',
+      vibeurCertifiedBadge: 'VIBEUR CERTIFIED',
+      vibeurBadgeAria: 'VIBEUR Certified (10,000+ XP)',
+      viewAllRanks: 'View all ranks (Bronze 1 → VIBEUR)',
+      ranksDrawerTitle: 'Official 13-Rank Ladder',
+      ranksDrawerSubtitle: 'Complete quick challenges (+5 XP) and grand challenges (+25 XP) to unlock VIBEUR certification at 10,000 XP.',
+      currentRankTag: 'Current rank',
+      reachedRankTag: 'Reached',
+      xpThresholdPlus: '10,000+ XP',
+      celebrationTitle: 'Congratulations! You are VIBEUR Certified',
+      celebrationSubtitle: 'You crossed 10,000 XP on SIDEQUEST and unlocked the highest community rank.',
+      celebrationBadgeNotice: 'Your glowing VIBEUR Certified checkmark now shines next to your name across VIBE.',
+      celebrationCta: 'Keep creating',
     },
     vibe: {
       title: 'VIBE',
@@ -891,9 +1077,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       emptyFeedTitle: 'No posts match your view',
       emptyFeedDesc: 'Reset filters or share the first post in this community.',
       resetFilters: 'Reset filters',
-      composerPlaceholder: 'Share what you’re making...',
+      composerPlaceholder: 'Share an idea, project, or moment with your community...',
       selectCommunity: 'Choose a community',
-      publish: 'Post to feed',
+      publish: 'Publish now',
       trendingCommunities: 'Trending Communities',
       featuredSessionLabel: 'Featured Studio Session',
       liveChatTitle: 'LIVE CHAT',
@@ -904,10 +1090,32 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       muteAudio: 'Mute audio',
       unmuteAudio: 'Unmute audio',
       feedSectionTitle: 'Community Feed',
+      filterForYou: 'For You',
+      filterMyCommunities: 'My Communities',
+      filterTrending: 'Trending',
+      attachPhoto: 'Photo',
+      attachAudio: 'Audio',
+      attachPoll: 'Poll',
+      attachQuest: 'Link Sidequest',
+      photoChoiceLabel: 'Choose a studio visual',
+      photoPresetSynth: 'Synth Session',
+      photoPresetArt: 'Visual Lab',
+      photoPresetBuilders: 'Open Builders',
+      audioTitlePlaceholder: 'Track loop title (e.g. Midnight Tape)',
+      audioBpmLabel: 'BPM',
+      pollOptionAPlaceholder: 'Option A (e.g. Acoustic cut)',
+      pollOptionBPlaceholder: 'Option B (e.g. Synth remix)',
+      selectQuestLabel: 'Linked Sidequest',
+      noQuestOption: 'No linked quest',
+      xpRewardBadge: 'XP',
+      votesLabel: 'votes',
+      pollVotedLabel: 'Vote recorded',
+      hideComments: 'Hide comments',
+      showComments: 'Show comments',
       reactions: {
-        spark: 'Spark',
-        clap: 'Support',
-        fire: 'Energy',
+        spark: 'Heart',
+        clap: 'Clap',
+        fire: 'Fire',
       },
     },
     unfiltered: {
@@ -1152,6 +1360,29 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       errGoogleAuth: 'Google sign-in failed. Please try again.',
       errGooglePopupClosed: 'Google sign-in popup was closed.',
       cloudSyncedTag: 'Cloud synced',
+      showcaseSubtitle: 'Discover your creative communities.',
+      showcaseFooterText:
+        'Join fellow creators, share your passions, and explore new projects.',
+      loginHeroTitle: 'Welcome to VIBE',
+      loginHeroSubtitle: 'Sign in to reconnect with your community.',
+      orContinueEmail: 'or continue with your email',
+      emailAddressLabel: 'Email address',
+      emailAddressPlaceholder: 'your.email@example.com',
+      forgotPassword: 'Forgot password?',
+      forgotPasswordHint:
+        'Demo tip: enter maya.studio (or maya@vibe.fr) or pick a quick demo profile below.',
+      continueCta: 'Continue',
+      termsLink: 'Terms of Use',
+      privacyLink: 'Privacy',
+      legalNotice:
+        'VIBE protects ages 15-30 with the Minor Shield, privacy-by-default controls, and active human moderation.',
+      membersLabel: 'members',
+      tagSynths: 'Synths',
+      tagScreenprint: 'Screenprint',
+      tagWebDesign: 'Web & Design',
+      tagPhoto: 'Photo',
+      backLabel: 'Back',
+      miniStickerSubtitle: 'Sketchbook club.',
     },
     messages: {
       title: 'Private Messages',
@@ -1180,6 +1411,12 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       suspendedNotice:
         'Messaging is unavailable because this account is currently suspended.',
       reportUser: 'Report user',
+      pickEmoji: 'Insert emoji',
+      attachMedia: 'Attach studio clip',
+      recordVoice: 'Attach voice note',
+      snippetStudio: '🎵 [Synth loop · 92 BPM]',
+      snippetVoice: '🎙️ [Voice note · 0:12]',
+      minorShieldBadge: 'Minor Shield',
     },
   },
 };

@@ -21,6 +21,7 @@ import {
   toggleArchiveQuestState,
   toggleUserSuspensionState,
   votePollState,
+  votePostPollState,
 } from './storeState';
 
 test('two profiles reacting to the same post keep separate reactions and accurate aggregate counts', () => {
@@ -582,6 +583,67 @@ test('direct messages enforce PII filtering, minor shield, read marking, and sen
   expect(
     sendDirectMessageState(withBlock, 'user_sora', 'Hello', TEST_NOW + 300)
   ).toBe(withBlock);
+});
+
+test('createPostState supports optional attachments and votePostPollState tracks per-user votes', () => {
+  const withAttachments = createPostState(
+    DEMO_SEED_STATE,
+    'Nouveau loop studio + sondage pour la communauté !',
+    'comm_synth',
+    'standard',
+    TEST_NOW,
+    'post_rich_1',
+    {
+      imageUrl: '/src/assets/images/vibe_post_studio_music_1796588027795.jpg',
+      audioBpm: 108,
+      audioLabel: 'Neon Tape 108',
+      linkedQuestId: 'quest_weekly_1',
+      linkedQuestXp: 120,
+      pollOptions: [
+        { id: 'opt_a', label: 'Version acoustique', votes: 0 },
+        { id: 'opt_b', label: 'Remix synthwave', votes: 0 },
+      ],
+    }
+  );
+
+  const created = withAttachments.posts[0];
+  expect(created.id).toBe('post_rich_1');
+  expect(created.audioBpm).toBe(108);
+  expect(created.audioLabel).toBe('Neon Tape 108');
+  expect(created.linkedQuestId).toBe('quest_weekly_1');
+  expect(created.linkedQuestXp).toBe(120);
+  expect(created.pollOptions).toEqual([
+    { id: 'opt_a', label: 'Version acoustique', votes: 0 },
+    { id: 'opt_b', label: 'Remix synthwave', votes: 0 },
+  ]);
+
+  // Unsafe PII inside poll option or audio label is rejected
+  const blockedPollPii = createPostState(
+    withAttachments,
+    'Post avec sondage invalide',
+    'comm_synth',
+    'standard',
+    TEST_NOW + 500,
+    'post_bad_poll',
+    {
+      pollOptions: [
+        { id: 'opt_a', label: 'Contactez maya@example.com', votes: 0 },
+        { id: 'opt_b', label: 'Option B', votes: 0 },
+      ],
+    }
+  );
+  expect(blockedPollPii).toBe(withAttachments);
+
+  // Vote on post poll and switch vote
+  const votedA = votePostPollState(withAttachments, 'post_rich_1', 'opt_a');
+  expect(votedA.pollVotes.user_maya?.post_rich_1).toBe('opt_a');
+  expect(votedA.posts[0].pollOptions?.[0].votes).toBe(1);
+  expect(votedA.posts[0].pollOptions?.[1].votes).toBe(0);
+
+  const switchedB = votePostPollState(votedA, 'post_rich_1', 'opt_b');
+  expect(switchedB.pollVotes.user_maya?.post_rich_1).toBe('opt_b');
+  expect(switchedB.posts[0].pollOptions?.[0].votes).toBe(0);
+  expect(switchedB.posts[0].pollOptions?.[1].votes).toBe(1);
 });
 
 
