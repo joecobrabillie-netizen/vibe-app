@@ -17,12 +17,14 @@ import {
   sendDirectMessageState,
   switchDemoProfileState,
   toggleArchiveQuestState,
+  toggleDirectMessageReactionState,
   toggleUserSuspensionState,
   votePollState,
   votePostPollState,
 } from '../logic/storeState';
 import { getAgeGroup, makeId } from '../logic/vibeRules';
 import {
+  DirectMessageAttachment,
   PostAttachments,
   Profile,
   QuestDifficulty,
@@ -142,10 +144,12 @@ export type Action =
       id?: string;
       recipientId: string;
       body: string;
+      attachment?: DirectMessageAttachment;
       timestamp?: number;
     }
   | { type: 'MARK_DM_THREAD_READ'; partnerId: string }
-  | { type: 'DELETE_DIRECT_MESSAGE'; messageId: string };
+  | { type: 'DELETE_DIRECT_MESSAGE'; messageId: string }
+  | { type: 'TOGGLE_DM_REACTION'; messageId: string; emoji: string };
 
 export type VibeAction = Action;
 
@@ -464,7 +468,8 @@ export function vibeReducer(state: VibeDemoState, action: Action): VibeDemoState
         action.recipientId,
         action.body,
         action.timestamp,
-        action.id
+        action.id,
+        action.attachment
       );
 
     case 'MARK_DM_THREAD_READ':
@@ -472,5 +477,8 @@ export function vibeReducer(state: VibeDemoState, action: Action): VibeDemoState
 
     case 'DELETE_DIRECT_MESSAGE':
       return deleteDirectMessageState(state, action.messageId);
+
+    case 'TOGGLE_DM_REACTION':
+      return toggleDirectMessageReactionState(state, action.messageId, action.emoji);
   }
 }

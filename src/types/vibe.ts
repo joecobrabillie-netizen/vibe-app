@@ -183,12 +183,39 @@ export interface AppNotification {
   read: boolean;
 }
 
+export type DirectMessageAttachment =
+  | {
+      kind: 'audio';
+      url: string;
+      durationSec: number;
+      waveform: number[];
+      mimeType?: string;
+    }
+  | {
+      kind: 'image';
+      url: string;
+      name: string;
+      sizeBytes: number;
+    }
+  | {
+      kind: 'document';
+      url: string;
+      name: string;
+      extension: string;
+      sizeBytes: number;
+      mimeType?: string;
+    };
+
+export type DirectMessageReactionMap = Record<string, string[]>;
+
 export interface DirectMessage {
   id: string;
   threadId: string;
   senderId: string;
   recipientId: string;
   body: string;
+  attachment?: DirectMessageAttachment;
+  reactions?: DirectMessageReactionMap;
   createdAt: string;
   read: boolean;
   status: 'active' | 'deleted';

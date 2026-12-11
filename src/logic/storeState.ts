@@ -1,6 +1,7 @@
 import { DEMO_SEED_STATE } from '../data/demoSeed';
 import { TRANSLATIONS } from '../i18n/translations';
 import {
+  DirectMessageAttachment,
   DiscussionTopic,
   Post,
   PostAttachments,
@@ -11,6 +12,7 @@ import {
   SensitivityLevel,
   VibeDemoState,
 } from '../types/vibe';
+import { toggleMessageReactionMap } from './chatMedia';
 import {
   calculateCappedPostXp,
   canCreatePostWithinRateLimit,
@@ -842,10 +844,12 @@ export function sendDirectMessageState(
   recipientId: string,
   body: string,
   timestamp: number = Date.now(),
-  id?: string
+  id?: string,
+  attachment?: DirectMessageAttachment
 ): VibeDemoState {
   const trimmed = body.trim().slice(0, MAX_DM_BODY_LENGTH);
-  if (!trimmed || !sanitizeUserText(trimmed).safe) return prev;
+  if (!trimmed && !attachment) return prev;
+  if (trimmed && !sanitizeUserText(trimmed).safe) return prev;
 
   const sender = prev.profiles.find((p) => p.id === prev.currentUserId);
   const recipient = prev.profiles.find((p) => p.id === recipientId);
@@ -866,6 +870,7 @@ export function sendDirectMessageState(
     senderId: sender.id,
     recipientId: recipient.id,
     body: trimmed,
+    ...(attachment ? { attachment } : {}),
     createdAt: new Date(timestamp).toISOString(),
     read: false,
     status: 'active' as const,
@@ -916,6 +921,32 @@ export function deleteDirectMessageState(
     ...prev,
     directMessages: prev.directMessages.map((m) =>
       m.id === messageId ? { ...m, status: 'deleted' } : m
+    ),
+  };
+}
+
+export function toggleDirectMessageReactionState(
+  prev: VibeDemoState,
+  messageId: string,
+  emoji: string
+): VibeDemoState {
+  const cleanEmoji = emoji.trim();
+  if (!cleanEmoji) return prev;
+  const target = prev.directMessages.find((m) => m.id === messageId);
+  if (!target || target.status !== 'active') return prev;
+  if (target.senderId !== prev.currentUserId && target.recipientId !== prev.currentUserId) {
+    return prev;
+  }
+
+  return {
+    ...prev,
+    directMessages: prev.directMessages.map((m) =>
+      m.id === messageId
+        ? {
+            ...m,
+            reactions: toggleMessageReactionMap(m.reactions, cleanEmoji, prev.currentUserId),
+          }
+        : m
     ),
   };
 }

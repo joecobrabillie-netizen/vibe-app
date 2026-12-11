@@ -20,6 +20,7 @@ import {
   makeId,
   VIBEUR_CERTIFICATION_XP,
 } from '../logic/vibeRules';
+import { getAttachmentCloudFallbackBody } from '../logic/chatMedia';
 import { useVibeStore } from '../services/useVibeStore';
 import {
   cloudAdminSetContentStatus,
@@ -51,6 +52,7 @@ import {
   subscribeCloudVibeData,
 } from '../services/vibeFirestore';
 import {
+  DirectMessageAttachment,
   Locale,
   LocalizedText,
   PillarId,
@@ -221,10 +223,12 @@ export interface VibeContextValue {
   markNotificationsRead: () => void;
   sendDirectMessage: (
     recipientId: string,
-    body: string
+    body: string,
+    attachment?: DirectMessageAttachment
   ) => { ok: boolean; errorKey?: 'unsafeContactInfo' | 'dmNotAllowed' | 'requiredText' };
   markDmThreadRead: (partnerId: string) => void;
   deleteDirectMessage: (messageId: string) => void;
+  toggleDirectMessageReaction: (messageId: string, emoji: string) => void;
 }
 
 const VibeContext = createContext<VibeContextValue | null>(null);
@@ -919,12 +923,17 @@ export function VibeProvider({ children }: { children: ReactNode }) {
   const sendDirectMessage = useCallback(
     (
       recipientId: string,
-      body: string
+      body: string,
+      attachment?: DirectMessageAttachment
     ): { ok: boolean; errorKey?: 'unsafeContactInfo' | 'dmNotAllowed' | 'requiredText' } => {
       const msgId = makeId('dm');
-      const res = store.sendDirectMessage(recipientId, body, msgId);
+      const res = store.sendDirectMessage(recipientId, body, msgId, attachment);
       if (res.ok && firebaseUser && !needsCloudOnboarding) {
-        void cloudSendDirectMessage(firebaseUser.uid, msgId, recipientId, body);
+        const cloudBody =
+          body.trim() || (attachment ? getAttachmentCloudFallbackBody(attachment) : '');
+        if (cloudBody) {
+          void cloudSendDirectMessage(firebaseUser.uid, msgId, recipientId, cloudBody);
+        }
       }
       return res;
     },
@@ -963,6 +972,13 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       }
     },
     [store, firebaseUser, needsCloudOnboarding]
+  );
+
+  const toggleDirectMessageReaction = useCallback(
+    (messageId: string, emoji: string) => {
+      store.toggleDirectMessageReaction(messageId, emoji);
+    },
+    [store]
   );
 
   const userQuestProgress = useMemo(
@@ -1081,6 +1097,7 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       sendDirectMessage,
       markDmThreadRead,
       deleteDirectMessage,
+      toggleDirectMessageReaction,
     }),
     [
       store,
@@ -1150,6 +1167,7 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       sendDirectMessage,
       markDmThreadRead,
       deleteDirectMessage,
+      toggleDirectMessageReaction,
     ]
   );
 

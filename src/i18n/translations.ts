@@ -465,6 +465,29 @@ export interface TranslationDictionary {
     snippetStudio: string;
     snippetVoice: string;
     minorShieldBadge: string;
+    attachPhoto: string;
+    attachDocument: string;
+    removeAttachment: string;
+    downloadDocument: string;
+    openImageFullscreen: string;
+    closeLightbox: string;
+    recordingLabel: string;
+    simulatedMicBadge: string;
+    cancelRecording: string;
+    sendVoiceNote: string;
+    playVoiceNote: string;
+    pauseVoiceNote: string;
+    voiceNoteLabel: string;
+    emojiSearchPlaceholder: string;
+    emojiNoResults: string;
+    reactToMessage: string;
+    moreReactions: string;
+    fileTooLargeError: string;
+    micBlockedBanner: string;
+    openFullscreenTab: string;
+    dismissBanner: string;
+    voiceCaptureError: string;
+    voicePlaybackError: string;
   };
 }
 
@@ -942,6 +965,30 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       snippetStudio: '🎵 [Extrait synthé · 92 BPM]',
       snippetVoice: '🎙️ [Note vocale · 0:12]',
       minorShieldBadge: 'Bouclier Mineur',
+      attachPhoto: 'Photo / Image',
+      attachDocument: 'Document',
+      removeAttachment: 'Retirer la pièce jointe',
+      downloadDocument: 'Télécharger',
+      openImageFullscreen: 'Afficher l’image en plein écran',
+      closeLightbox: 'Fermer l’aperçu',
+      recordingLabel: 'Enregistrement',
+      simulatedMicBadge: 'Mode simulé',
+      cancelRecording: 'Annuler l’enregistrement',
+      sendVoiceNote: 'Envoyer la note vocale',
+      playVoiceNote: 'Écouter la note vocale',
+      pauseVoiceNote: 'Mettre en pause la note vocale',
+      voiceNoteLabel: 'Note vocale',
+      emojiSearchPlaceholder: 'Rechercher un émoji...',
+      emojiNoResults: 'Aucun émoji trouvé.',
+      reactToMessage: 'Réagir à ce message',
+      moreReactions: 'Tous les émojis',
+      fileTooLargeError: 'Fichier trop volumineux (max 15 Mo).',
+      micBlockedBanner:
+        'Micro bloqué dans l’aperçu — ouvre le site dans un nouvel onglet pour enregistrer ta voix',
+      openFullscreenTab: 'Ouvrir en plein écran',
+      dismissBanner: 'Fermer l’alerte micro',
+      voiceCaptureError: 'Aucun son détecté. Maintiens l’enregistrement au moins 1 seconde.',
+      voicePlaybackError: 'Lecture audio impossible sur cet appareil.',
     },
   },
   en: {
@@ -1417,6 +1464,30 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       snippetStudio: '🎵 [Synth loop · 92 BPM]',
       snippetVoice: '🎙️ [Voice note · 0:12]',
       minorShieldBadge: 'Minor Shield',
+      attachPhoto: 'Photo / Image',
+      attachDocument: 'Document',
+      removeAttachment: 'Remove attachment',
+      downloadDocument: 'Download',
+      openImageFullscreen: 'Open photo fullscreen',
+      closeLightbox: 'Close preview',
+      recordingLabel: 'Recording',
+      simulatedMicBadge: 'Simulated mic',
+      cancelRecording: 'Cancel recording',
+      sendVoiceNote: 'Send voice note',
+      playVoiceNote: 'Play voice note',
+      pauseVoiceNote: 'Pause voice note',
+      voiceNoteLabel: 'Voice note',
+      emojiSearchPlaceholder: 'Search emoji...',
+      emojiNoResults: 'No emojis found.',
+      reactToMessage: 'React to this message',
+      moreReactions: 'All emojis',
+      fileTooLargeError: 'File is too large (max 15 MB).',
+      micBlockedBanner:
+        'Microphone blocked in preview — open the site in a new tab to record your voice',
+      openFullscreenTab: 'Open fullscreen',
+      dismissBanner: 'Dismiss microphone notice',
+      voiceCaptureError: 'No audio was captured. Record for at least 1 second.',
+      voicePlaybackError: 'Unable to play this voice note on this device.',
     },
   },
 };

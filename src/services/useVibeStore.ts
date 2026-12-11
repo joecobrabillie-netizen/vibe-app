@@ -13,6 +13,7 @@ import {
   sanitizeUserText,
 } from '../logic/vibeRules';
 import {
+  DirectMessageAttachment,
   PostAttachments,
   Profile,
   QuestDifficulty,
@@ -311,13 +312,14 @@ export function useVibeStore() {
     (
       recipientId: string,
       body: string,
-      id?: string
+      id?: string,
+      attachment?: DirectMessageAttachment
     ): { ok: boolean; errorKey?: 'unsafeContactInfo' | 'dmNotAllowed' | 'requiredText' } => {
       const trimmed = body.trim().slice(0, MAX_DM_BODY_LENGTH);
-      if (!trimmed) {
+      if (!trimmed && !attachment) {
         return { ok: false, errorKey: 'requiredText' };
       }
-      if (!sanitizeUserText(trimmed).safe) {
+      if (trimmed && !sanitizeUserText(trimmed).safe) {
         return { ok: false, errorKey: 'unsafeContactInfo' };
       }
       const recipient = state.profiles.find((p) => p.id === recipientId);
@@ -332,7 +334,7 @@ export function useVibeStore() {
       ) {
         return { ok: false, errorKey: 'dmNotAllowed' };
       }
-      dispatch({ type: 'SEND_DIRECT_MESSAGE', id, recipientId, body: trimmed });
+      dispatch({ type: 'SEND_DIRECT_MESSAGE', id, recipientId, body: trimmed, attachment });
       return { ok: true };
     },
     [state.profiles, currentUser]
@@ -344,6 +346,10 @@ export function useVibeStore() {
 
   const deleteDirectMessage = useCallback((messageId: string) => {
     dispatch({ type: 'DELETE_DIRECT_MESSAGE', messageId });
+  }, []);
+
+  const toggleDirectMessageReaction = useCallback((messageId: string, emoji: string) => {
+    dispatch({ type: 'TOGGLE_DM_REACTION', messageId, emoji });
   }, []);
 
   return {
@@ -381,5 +387,6 @@ export function useVibeStore() {
     sendDirectMessage,
     markDmThreadRead,
     deleteDirectMessage,
+    toggleDirectMessageReaction,
   };
 }
