@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, Compass, Flame, Search, Sparkles, Users } from 'lucide-react';
 import { useVibe } from '../../context/VibeContext';
+import { useCanHover } from '../../hooks/useCanHover';
 import { SPRING_SNAPPY, STAGGER_CONTAINER, STAGGER_ITEM } from '../ui/MotionPrimitives';
 import { SafeImage } from '../ui/SafeImage';
 import { VibeurBadge } from '../ui/VibeurBadge';
@@ -20,6 +21,7 @@ export function DiscoverView() {
     setActivePillar,
   } = useVibe();
 
+  const canHover = useCanHover();
   const [category, setCategory] = useState<InterestCategoryFilter>('all');
 
   const filteredInterests = useMemo(() => {
@@ -83,11 +85,11 @@ export function DiscoverView() {
 
         <motion.button
           type="button"
-          whileHover={{ y: -1 }}
+          whileHover={canHover ? { y: -1 } : undefined}
           whileTap={{ scale: 0.96 }}
           transition={SPRING_SNAPPY}
           onClick={() => setActivePillar('vibe')}
-          className="min-h-[40px] px-4 py-2 rounded-xl text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow-[0_6px_18px_-6px_rgba(217,30,107,0.5)]"
+          className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 shadow-sm md:shadow-[0_6px_18px_-6px_rgba(217,30,107,0.5)]"
           style={{ background: 'linear-gradient(135deg, #D91E6B 0%, #D94826 100%)' }}
         >
           <span>{t.discover.openFeed}</span>
@@ -111,11 +113,11 @@ export function DiscoverView() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.discover.searchPlaceholder}
-            className="w-full min-h-[44px] pl-10 pr-4 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F6FB] dark:bg-[#17152B] text-sm focus:outline-2 focus:outline-[#FF3E8A]"
+            className="w-full min-h-[44px] pl-10 pr-4 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F6FB] dark:bg-[#17152B] text-base sm:text-sm focus:outline-2 focus:outline-[#FF3E8A]"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap scrollbar-none pb-0.5">
           {categories.map((cat) => {
             const active = category === cat.id;
             return (
@@ -124,7 +126,7 @@ export function DiscoverView() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setCategory(cat.id)}
-                className={`relative min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                className={`relative min-h-[44px] min-w-[44px] shrink-0 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer touch-manipulation active:scale-95 transition-[color,background-color,border-color,transform] duration-100 ${
                   active
                     ? 'text-white'
                     : 'text-slate-600 dark:text-slate-300 hover:text-[#17152B] dark:hover:text-white'
@@ -160,7 +162,7 @@ export function DiscoverView() {
         ) : (
           <motion.div
             variants={STAGGER_CONTAINER}
-            className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"
           >
             {filteredCommunities.map((community) => {
               const isJoined = currentUser.joinedCommunityIds.includes(community.id);
@@ -168,7 +170,7 @@ export function DiscoverView() {
                 <motion.article
                   key={community.id}
                   variants={STAGGER_ITEM}
-                  whileHover={{ y: -2 }}
+                  whileHover={canHover ? { y: -2 } : undefined}
                   transition={SPRING_SNAPPY}
                   className="vibe-card vibe-card-interactive rounded-2xl p-5 flex flex-col justify-between gap-4"
                 >
@@ -197,7 +199,7 @@ export function DiscoverView() {
                       whileTap={{ scale: 0.94 }}
                       transition={SPRING_SNAPPY}
                       onClick={() => toggleCommunityMembership(community.id)}
-                      className={`min-h-[36px] px-3.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
+                      className={`min-h-[44px] min-w-[44px] px-4 rounded-xl text-xs font-semibold cursor-pointer touch-manipulation active:scale-95 transition-[color,background-color,border-color,transform] duration-100 inline-flex items-center justify-center ${
                         isJoined
                           ? 'bg-[#20C9B5]/15 text-[#0D7366] dark:text-[#20C9B5]'
                           : 'text-white'
@@ -219,7 +221,7 @@ export function DiscoverView() {
       </section>
 
       {/* Interests & Featured Quests */}
-      <motion.div variants={STAGGER_CONTAINER} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <motion.div variants={STAGGER_CONTAINER} className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
         <motion.section variants={STAGGER_ITEM} className="vibe-card rounded-2xl p-5 space-y-3">
           <h2 className="font-display text-base font-semibold">{t.vibe.yourInterests}</h2>
           <p className="text-xs font-medium text-slate-700 dark:text-slate-200 leading-relaxed">
@@ -238,7 +240,7 @@ export function DiscoverView() {
             <button
               type="button"
               onClick={() => setActivePillar('sidequest')}
-              className="text-xs font-medium text-[#C81E4B] dark:text-[#FF7A96] hover:underline cursor-pointer"
+              className="min-h-[44px] min-w-[44px] px-2 text-xs font-medium text-[#C81E4B] dark:text-[#FF7A96] hover:underline cursor-pointer inline-flex items-center justify-end touch-manipulation active:scale-95 transition-transform duration-100"
             >
               {t.discover.openQuests}
             </button>

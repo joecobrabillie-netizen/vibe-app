@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useVibe } from '../../context/VibeContext';
+import { useCanHover } from '../../hooks/useCanHover';
 import {
   evaluateUnlockedAchievements,
   getRankFromXP,
@@ -56,6 +57,7 @@ export function SidequestView() {
     openCreateFor,
   } = useVibe();
 
+  const canHover = useCanHover();
   const [scopeFilter, setScopeFilter] = useState<'all' | QuestScope>('all');
   const [featuredOffset, setFeaturedOffset] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(522); // 08:42 live quest countdown
@@ -175,11 +177,11 @@ export function SidequestView() {
 
         <motion.button
           type="button"
-          whileHover={{ y: -1 }}
+          whileHover={canHover ? { y: -1 } : undefined}
           whileTap={{ scale: 0.96 }}
           transition={SPRING_SNAPPY}
           onClick={() => openCreateFor('quest')}
-          className="vibe-btn-brutal min-h-[42px] px-4 py-2 rounded-xl bg-[#57E6B1] hover:bg-[#41d89f] text-[#14141F] text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+          className="vibe-btn-brutal min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-[#57E6B1] hover:bg-[#41d89f] text-[#14141F] text-sm font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
           <span>{t.sidequest.newQuest}</span>
@@ -189,7 +191,7 @@ export function SidequestView() {
       {/* Player Rank Spotlight + Live Sidequest Active Panel */}
       <motion.div
         variants={STAGGER_ITEM}
-        className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-stretch"
+        className="grid grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-5 items-stretch"
       >
         {/* Left: Official 13-Rank & VIBEUR Progression Card */}
         <section className="vibe-card relative overflow-visible rounded-2xl p-5 flex flex-col justify-between gap-4">
@@ -219,7 +221,7 @@ export function SidequestView() {
               aria-hidden="true"
               className="pointer-events-none absolute top-11 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#6E44FF]/55 to-transparent"
             />
-            <div className="relative z-10 p-1 rounded-full bg-gradient-to-tr from-[#38BDF8] via-[#6E44FF] to-[#EC4899] shadow-md">
+            <div className="relative z-10 p-1 rounded-full bg-gradient-to-tr from-[#38BDF8] via-[#6E44FF] to-[#EC4899] shadow-sm md:shadow-md">
               <SafeImage
                 src={currentUser.avatarUrl}
                 alt={currentUser.displayName}
@@ -364,7 +366,7 @@ export function SidequestView() {
               <button
                 type="button"
                 onClick={() => setRanksDrawerOpen(true)}
-                className="min-h-[34px] px-3 py-1 rounded-xl border-2 border-[#14141F] dark:border-white/25 bg-[#FFF0A6] hover:bg-[#ffe770] dark:bg-[#2A2313] dark:hover:bg-[#3A301A] text-[#14141F] dark:text-[#FDE68A] text-xs font-extrabold inline-flex items-center gap-1.5 shadow-[2px_2px_0_#14141F] dark:shadow-[2px_2px_0_rgba(0,0,0,0.6)] transition-colors cursor-pointer"
+                className="min-h-[44px] min-w-[44px] px-3.5 py-1.5 rounded-xl border-2 border-[#14141F] dark:border-white/25 bg-[#FFF0A6] hover:bg-[#ffe770] dark:bg-[#2A2313] dark:hover:bg-[#3A301A] text-[#14141F] dark:text-[#FDE68A] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-[2px_2px_0_#14141F] dark:shadow-[2px_2px_0_rgba(0,0,0,0.6)] transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
               >
                 <Layers className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t.sidequest.viewAllRanks}</span>
@@ -375,7 +377,7 @@ export function SidequestView() {
         </section>
 
         {/* Right: SIDEQUEST ACTIVE Live Timer & Claim Card */}
-        <section className="vibe-card relative overflow-hidden rounded-2xl p-5 flex flex-col justify-between gap-4 border-[#6E44FF] dark:border-[#8B5CF6]/70">
+        <section className="vibe-card relative max-h-[85dvh] overflow-y-auto rounded-2xl p-5 flex flex-col justify-between gap-4 border-[#6E44FF] dark:border-[#8B5CF6]/70">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#38BDF8]/8 via-transparent to-[#D946EF]/10"
@@ -393,7 +395,7 @@ export function SidequestView() {
                 onClick={handleCycleFeatured}
                 aria-label={t.sidequest.dismissActiveQuest}
                 title={t.sidequest.dismissActiveQuest}
-                className="w-7 h-7 rounded-lg inline-flex items-center justify-center text-slate-500 hover:text-[#14141F] dark:text-slate-400 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                className="min-w-[44px] min-h-[44px] rounded-lg inline-flex items-center justify-center text-slate-500 hover:text-[#14141F] dark:text-slate-400 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -473,7 +475,7 @@ export function SidequestView() {
                     whileTap={{ scale: 0.96 }}
                     transition={SPRING_SNAPPY}
                     onClick={handleClaimFeatured}
-                    className="min-h-[38px] px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#38BDF8] via-[#6E44FF] to-[#D946EF] text-white text-xs font-extrabold tracking-wide shadow-md hover:opacity-95 transition-opacity cursor-pointer whitespace-nowrap"
+                    className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-gradient-to-r from-[#38BDF8] via-[#6E44FF] to-[#D946EF] text-white text-xs font-extrabold tracking-wide shadow-sm md:shadow-md hover:opacity-95 transition-[opacity,transform] duration-100 cursor-pointer whitespace-nowrap touch-manipulation active:scale-95"
                   >
                     {t.sidequest.claim}
                   </motion.button>
@@ -488,7 +490,7 @@ export function SidequestView() {
               <button
                 type="button"
                 onClick={() => openCreateFor('quest')}
-                className="vibe-btn-brutal min-h-[38px] px-4 py-1.5 rounded-xl bg-[#57E6B1] text-[#14141F] text-xs font-bold cursor-pointer"
+                className="vibe-btn-brutal min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-[#57E6B1] text-[#14141F] text-xs font-bold cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
               >
                 {t.sidequest.allQuestsDoneCta}
               </button>
@@ -502,7 +504,7 @@ export function SidequestView() {
         variants={STAGGER_ITEM}
         role="tablist"
         aria-label={t.sidequest.scopesAriaLabel}
-        className="vibe-card flex flex-wrap items-center gap-1.5 p-1 rounded-xl"
+        className="vibe-card flex items-center gap-1.5 p-1 rounded-xl overflow-x-auto flex-nowrap scrollbar-none"
       >
         {filterTabs.map((tab) => {
           const active = scopeFilter === tab.id;
@@ -513,7 +515,7 @@ export function SidequestView() {
               aria-selected={active}
               type="button"
               onClick={() => setScopeFilter(tab.id)}
-              className={`relative min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+              className={`relative min-h-[44px] min-w-[44px] shrink-0 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95 ${
                 active
                   ? 'text-white'
                   : 'text-slate-600 dark:text-slate-300 hover:text-[#17152B] dark:hover:text-white'
@@ -542,7 +544,7 @@ export function SidequestView() {
       ) : (
         <motion.div
           variants={STAGGER_CONTAINER}
-          className="grid grid-cols-1 md:grid-cols-2 gap-4"
+          className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4"
         >
           {visibleQuests.map((quest) => {
             const status = userQuestProgress[quest.id] ?? 'open';
@@ -554,9 +556,9 @@ export function SidequestView() {
               <motion.article
                 key={quest.id}
                 variants={STAGGER_ITEM}
-                whileHover={{ y: -2 }}
+                whileHover={canHover ? { y: -2 } : undefined}
                 transition={SPRING_SNAPPY}
-                className="vibe-card vibe-card-interactive relative rounded-2xl p-5 flex flex-col justify-between gap-4"
+                className="vibe-card vibe-card-interactive relative rounded-2xl p-5 flex flex-col justify-between gap-4 max-h-[85dvh] overflow-y-auto"
               >
                 <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -633,7 +635,7 @@ export function SidequestView() {
                       onClick={() =>
                         handleCompleteWithFeedback(quest.id, quest.xpReward, quest.id)
                       }
-                      className="vibe-btn-brutal min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#57E6B1] hover:bg-[#41d89f] text-[#14141F] text-xs font-bold whitespace-nowrap cursor-pointer transition-colors"
+                      className="vibe-btn-brutal min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-[#57E6B1] hover:bg-[#41d89f] text-[#14141F] text-xs font-bold whitespace-nowrap cursor-pointer inline-flex items-center justify-center touch-manipulation active:scale-95 transition-[color,background-color,border-color,transform] duration-100"
                     >
                       {t.sidequest.completeQuest}
                     </motion.button>
@@ -643,7 +645,7 @@ export function SidequestView() {
                       whileTap={{ scale: 0.95 }}
                       transition={SPRING_SNAPPY}
                       onClick={() => joinQuest(quest.id)}
-                      className="vibe-btn-brutal min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#6E44FF] hover:bg-[#5b33e8] text-white text-xs font-bold whitespace-nowrap cursor-pointer transition-colors"
+                      className="vibe-btn-brutal min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-[#6E44FF] hover:bg-[#5b33e8] text-white text-xs font-bold whitespace-nowrap cursor-pointer inline-flex items-center justify-center touch-manipulation active:scale-95 transition-[color,background-color,border-color,transform] duration-100"
                     >
                       {t.sidequest.joinQuest}
                     </motion.button>
@@ -661,14 +663,14 @@ export function SidequestView() {
           <Award className="w-5 h-5 text-[#6E44FF] dark:text-[#57E6B1]" aria-hidden="true" />
           <span>{t.sidequest.badgesTitle}</span>
         </h2>
-        <motion.div variants={STAGGER_CONTAINER} className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <motion.div variants={STAGGER_CONTAINER} className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
           {achievements.map((badge) => {
             const isUnlocked = unlockedIds.includes(badge.id);
             return (
               <motion.div
                 key={badge.id}
                 variants={STAGGER_ITEM}
-                whileHover={{ y: -2 }}
+                whileHover={canHover ? { y: -2 } : undefined}
                 transition={SPRING_SNAPPY}
                 className={`vibe-card rounded-2xl p-4 space-y-1.5 ${
                   isUnlocked

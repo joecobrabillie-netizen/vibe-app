@@ -63,7 +63,7 @@ export function PWAInstallCard() {
               whileTap={{ scale: 0.97 }}
               transition={SPRING_SNAPPY}
               onClick={install}
-              className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[#20C9B5] hover:bg-[#1ab5a2] text-[#17152B] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#20C9B5] hover:bg-[#1ab5a2] text-[#17152B] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-[color,background-color,border-color,transform] duration-100 touch-manipulation active:scale-95"
             >
               <Download className="w-4 h-4" aria-hidden="true" />
               <span>{t.pwa.installApp}</span>
@@ -76,7 +76,7 @@ export function PWAInstallCard() {
               whileTap={{ scale: 0.97 }}
               transition={SPRING_SNAPPY}
               onClick={() => setShowPhoneModal(true)}
-              className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[#20C9B5] hover:bg-[#1ab5a2] text-[#17152B] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[#20C9B5] hover:bg-[#1ab5a2] text-[#17152B] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-[color,background-color,border-color,transform] duration-100 touch-manipulation active:scale-95"
             >
               <Download className="w-4 h-4" aria-hidden="true" />
               <span>{t.pwa.installIOS}</span>
@@ -88,7 +88,7 @@ export function PWAInstallCard() {
             whileTap={{ scale: 0.97 }}
             transition={SPRING_SNAPPY}
             onClick={() => setShowPhoneModal(true)}
-            className="w-full min-h-[40px] px-3.5 py-2 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-xs font-medium inline-flex items-center justify-center gap-2 hover:border-[#7657F6]/50 cursor-pointer transition-colors"
+            className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-xs font-medium inline-flex items-center justify-center gap-2 hover:border-[#7657F6]/50 cursor-pointer transition-[color,background-color,border-color,transform] duration-100 touch-manipulation active:scale-95"
           >
             <Smartphone className="w-4 h-4 text-[#6241E8] dark:text-[#20C9B5]" aria-hidden="true" />
             <span>{t.pwa.phoneGuideBtn}</span>
@@ -115,7 +115,7 @@ export function PWAInstallCard() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.97 }}
               transition={SPRING_SHEET}
-              className="w-full md:max-w-md rounded-t-3xl md:rounded-2xl bg-white dark:bg-[#201D3A] border border-black/10 dark:border-white/10 p-6 space-y-4 shadow-2xl"
+              className="w-full md:max-w-md max-h-[85dvh] overflow-y-auto rounded-t-3xl md:rounded-2xl bg-white dark:bg-[#201D3A] border border-black/10 dark:border-white/10 p-6 space-y-4 shadow-lg md:shadow-2xl"
             >
               <div className="flex items-center justify-between gap-4">
                 <h3 id="pwa-phone-modal-title" className="font-display text-lg font-bold">
@@ -127,7 +127,7 @@ export function PWAInstallCard() {
                   transition={SPRING_SNAPPY}
                   onClick={() => setShowPhoneModal(false)}
                   aria-label={t.pwa.close}
-                  className="min-h-[40px] min-w-[40px] rounded-xl inline-flex items-center justify-center hover:bg-slate-100 dark:hover:bg-[#282447] cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center hover:bg-slate-100 dark:hover:bg-[#282447] cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </motion.button>
@@ -143,14 +143,14 @@ export function PWAInstallCard() {
                   readOnly
                   aria-label={t.pwa.appUrlLabel}
                   value={shareUrl}
-                  className="flex-1 bg-transparent font-mono text-xs truncate focus:outline-none"
+                  className="flex-1 bg-transparent font-mono text-base sm:text-xs truncate focus:outline-none"
                 />
                 <motion.button
                   type="button"
                   whileTap={{ scale: 0.95 }}
                   transition={SPRING_SNAPPY}
                   onClick={handleCopy}
-                  className="min-h-[36px] px-3 rounded-lg bg-[#7657F6] text-white text-xs font-medium inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] px-3 rounded-lg bg-[#7657F6] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                 >
                   {copied ? (
                     <>
@@ -174,7 +174,7 @@ export function PWAInstallCard() {
               <button
                 type="button"
                 onClick={() => setShowPhoneModal(false)}
-                className="w-full min-h-[44px] rounded-xl bg-[#7657F6] hover:bg-[#6545EB] text-white text-sm font-medium cursor-pointer transition-colors"
+                className="w-full min-h-[44px] rounded-xl bg-[#7657F6] hover:bg-[#6545EB] text-white text-sm font-medium cursor-pointer transition-[color,background-color,border-color,transform] duration-100 touch-manipulation active:scale-95"
               >
                 {t.pwa.close}
               </button>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { Check, Flag, MessageSquare, Plus, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import { useVibe } from '../../context/VibeContext';
+import { useCanHover } from '../../hooks/useCanHover';
 import {
   calculatePollPercentages,
   formatRelativeTime,
@@ -33,6 +34,7 @@ export function UnfilteredView() {
     setReportTarget,
   } = useVibe();
 
+  const canHover = useCanHover();
   const [opinionDrafts, setOpinionDrafts] = useState<Record<string, string>>({});
   const [opinionErrors, setOpinionErrors] = useState<Record<string, string | null>>({});
 
@@ -88,11 +90,11 @@ export function UnfilteredView() {
 
         <motion.button
           type="button"
-          whileHover={{ y: -1 }}
+          whileHover={canHover ? { y: -1 } : undefined}
           whileTap={{ scale: 0.96 }}
           transition={SPRING_SNAPPY}
           onClick={() => openCreateFor('discussion')}
-          className="min-h-[44px] px-4 py-2 rounded-xl bg-[#C9214D] hover:bg-[#B01B42] text-white text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 shadow-[0_6px_18px_-6px_rgba(201,33,77,0.45)] transition-colors cursor-pointer"
+          className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-[#C9214D] hover:bg-[#B01B42] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 shadow-sm md:shadow-[0_6px_18px_-6px_rgba(201,33,77,0.45)] transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>{t.unfiltered.newDiscussion}</span>
@@ -102,7 +104,7 @@ export function UnfilteredView() {
       {/* Polls & Question of the Day */}
       <section className="space-y-4">
         <h2 className="font-display text-lg font-semibold">{t.unfiltered.pollsTitle}</h2>
-        <motion.div variants={STAGGER_CONTAINER} className="grid grid-cols-1 gap-4">
+        <motion.div variants={STAGGER_CONTAINER} className="grid grid-cols-1 gap-3 sm:gap-4">
           {activePolls.map((poll) => {
             const { totalVotes, results } = calculatePollPercentages(poll.options);
             const resultById = new Map(results.map((r) => [r.id, r]));
@@ -150,7 +152,7 @@ export function UnfilteredView() {
                         whileTap={{ scale: 0.99 }}
                         transition={SPRING_SNAPPY}
                         onClick={() => votePoll(poll.id, option.id)}
-                        className={`relative w-full min-h-[48px] px-4 py-3 rounded-xl border text-left overflow-hidden transition-colors cursor-pointer ${
+                        className={`relative w-full min-h-[48px] px-4 py-3 rounded-xl border text-left overflow-hidden transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95 ${
                           isSelected
                             ? 'border-[#7657F6] dark:border-[#20C9B5]'
                             : 'border-black/10 dark:border-white/10 hover:border-[#7657F6]/50'
@@ -285,7 +287,7 @@ export function UnfilteredView() {
                           })
                         }
                         aria-label={`${t.unfiltered.report}: ${localize(disc.title)}`}
-                        className="min-h-[36px] min-w-[36px] rounded-lg inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-[#C81E4B] dark:hover:text-[#FF7A96] hover:bg-[#FF6688]/10 transition-colors cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] rounded-lg inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-[#C81E4B] dark:hover:text-[#FF7A96] hover:bg-[#FF6688]/10 transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
                       >
                         <Flag className="w-4 h-4" aria-hidden="true" />
                       </motion.button>
@@ -304,7 +306,7 @@ export function UnfilteredView() {
                       whileTap={{ scale: 0.9 }}
                       transition={SPRING_SNAPPY}
                       onClick={() => reactToTarget('discussion', disc.id, 'spark')}
-                      className={`min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer tabular-nums transition-colors ${
+                      className={`min-h-[44px] min-w-[44px] px-3.5 py-1.5 rounded-xl text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer tabular-nums transition-[color,background-color,border-color,transform] duration-100 touch-manipulation active:scale-95 ${
                         sparked
                           ? 'bg-[#7657F6]/15 text-[#6241E8] dark:bg-[#20C9B5]/20 dark:text-[#20C9B5]'
                           : 'bg-[#F6F6FB] dark:bg-[#17152B] text-slate-600 dark:text-slate-300'
@@ -355,7 +357,7 @@ export function UnfilteredView() {
                     })}
 
                     <div className="space-y-1.5">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                         <label htmlFor={`opinion-${disc.id}`} className="sr-only">
                           {t.unfiltered.opinionPlaceholder}
                         </label>
@@ -376,14 +378,14 @@ export function UnfilteredView() {
                             }
                           }}
                           placeholder={t.unfiltered.opinionPlaceholder}
-                          className="flex-1 min-h-[40px] px-3 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F6FB] dark:bg-[#17152B] text-xs"
+                          className="w-full sm:flex-1 min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/10 bg-[#F6F6FB] dark:bg-[#17152B] text-base sm:text-xs"
                         />
                         <motion.button
                           type="button"
                           whileTap={{ scale: 0.95 }}
                           transition={SPRING_SNAPPY}
                           onClick={() => handleOpinionSubmit(disc.id)}
-                          className="min-h-[40px] px-3.5 rounded-xl bg-[#7657F6] hover:bg-[#6545EB] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
+                          className="min-h-[44px] min-w-[44px] px-4 rounded-xl bg-[#7657F6] hover:bg-[#6545EB] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap transition-[color,background-color,border-color,transform] duration-100 touch-manipulation active:scale-95"
                         >
                           <Send className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>{t.unfiltered.shareOpinion}</span>

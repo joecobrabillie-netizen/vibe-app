@@ -132,6 +132,11 @@ export interface VibeContextValue {
 
   reportTarget: ReportTargetPayload | null;
   setReportTarget: (payload: ReportTargetPayload | null) => void;
+  contextDrawerOpen: boolean;
+  openContextDrawer: () => void;
+  closeContextDrawer: () => void;
+  mobileChatOpen: boolean;
+  setMobileChatOpen: (open: boolean) => void;
   toastMessage: string | null;
   showToast: (message: string) => void;
 
@@ -237,6 +242,8 @@ export function VibeProvider({ children }: { children: ReactNode }) {
   const [createOpen, setCreateOpen] = useState(false);
   const [createInitialTab, setCreateInitialTab] = useState<CreateModalTab>('post');
   const [reportTarget, setReportTarget] = useState<ReportTargetPayload | null>(null);
+  const [contextDrawerOpen, setContextDrawerOpen] = useState(false);
+  const [mobileChatOpen, setMobileChatOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [vibeurCelebrationOpen, setVibeurCelebrationOpen] = useState(false);
 
@@ -321,6 +328,12 @@ export function VibeProvider({ children }: { children: ReactNode }) {
   }, [authStatus]);
 
   useEffect(() => {
+    if (activePillar !== 'messages') {
+      setMobileChatOpen(false);
+    }
+  }, [activePillar]);
+
+  useEffect(() => {
     if (!toastMessage) return;
     const timer = window.setTimeout(() => setToastMessage(null), 3200);
     return () => window.clearTimeout(timer);
@@ -337,6 +350,14 @@ export function VibeProvider({ children }: { children: ReactNode }) {
 
   const closeCreate = useCallback(() => {
     setCreateOpen(false);
+  }, []);
+
+  const openContextDrawer = useCallback(() => {
+    setContextDrawerOpen(true);
+  }, []);
+
+  const closeContextDrawer = useCallback(() => {
+    setContextDrawerOpen(false);
   }, []);
 
   const showToast = useCallback((message: string) => {
@@ -463,6 +484,7 @@ export function VibeProvider({ children }: { children: ReactNode }) {
 
   const signOutToWelcome = useCallback(() => {
     void signOutFirebase();
+    setContextDrawerOpen(false);
     setNeedsCloudOnboarding(false);
     setAuthStatus('welcome');
   }, []);
@@ -1011,6 +1033,11 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       closeCreate,
       reportTarget,
       setReportTarget,
+      contextDrawerOpen,
+      openContextDrawer,
+      closeContextDrawer,
+      mobileChatOpen,
+      setMobileChatOpen,
       toastMessage,
       showToast,
       authReady,
@@ -1078,6 +1105,10 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       openCreateFor,
       closeCreate,
       reportTarget,
+      contextDrawerOpen,
+      openContextDrawer,
+      closeContextDrawer,
+      mobileChatOpen,
       toastMessage,
       showToast,
       authReady,

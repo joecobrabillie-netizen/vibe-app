@@ -2,6 +2,8 @@ import { expect, test } from 'vitest';
 import {
   doesVerticalDomeCoverTrack,
   getActiveDockIndex,
+  getHorizontalPillTranslateCss,
+  getHorizontalSlotWidthPercent,
   getVerticalDomeTranslateCss,
   getVerticalDomeTranslatePx,
   getVerticalPillTranslateCss,
@@ -39,3 +41,11 @@ test('vertical CSS helpers emit GPU-only translate3d transforms', () => {
   expect(getVerticalPillTranslateCss(4)).toBe('translate3d(0, 400%, 0)');
   expect(getVerticalDomeTranslateCss(2, 6)).toMatch(/^translate3d\(0, calc\(/);
 });
+
+test('horizontal mobile dock CSS helpers emit GPU-only translate3d transforms and exact 6-tab slot width', () => {
+  expect(getHorizontalPillTranslateCss(0)).toBe('translate3d(0%, 0, 0)');
+  expect(getHorizontalPillTranslateCss(3)).toBe('translate3d(300%, 0, 0)');
+  expect(getHorizontalPillTranslateCss(-1)).toBe('translate3d(0%, 0, 0)');
+  expect(getHorizontalSlotWidthPercent(6)).toBeCloseTo(16.6667, 3);
+});
+

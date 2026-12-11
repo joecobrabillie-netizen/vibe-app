@@ -56,3 +56,14 @@ export function getVerticalPillTranslateCss(index: number): string {
   const safeIndex = Math.max(0, index);
   return `translate3d(0, ${safeIndex * 100}%, 0)`;
 }
+
+export function getHorizontalPillTranslateCss(index: number): string {
+  const safeIndex = Math.max(0, index);
+  return `translate3d(${safeIndex * 100}%, 0, 0)`;
+}
+
+export function getHorizontalSlotWidthPercent(tabCount: number): number {
+  if (tabCount <= 0) return 100;
+  return 100 / tabCount;
+}
+

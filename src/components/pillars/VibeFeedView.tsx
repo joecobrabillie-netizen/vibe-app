@@ -156,7 +156,7 @@ export function VibeFeedView() {
                 selectedCommunityId === spotlightCommunity.id ? 'all' : spotlightCommunity.id
               )
             }
-            className="vibe-btn-brutal rounded-2xl bg-[#FFF0A6] dark:bg-[#2F2918] px-3 py-2 flex items-center gap-3 text-left shrink-0 cursor-pointer"
+            className="vibe-btn-brutal min-h-[44px] rounded-2xl bg-[#FFF0A6] dark:bg-[#2F2918] px-3 py-2 flex items-center gap-3 text-left shrink-0 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
           >
             <SafeImage
               src="/src/assets/images/vibe_post_studio_music_1796588027795.jpg"
@@ -184,7 +184,7 @@ export function VibeFeedView() {
       <motion.form
         variants={STAGGER_ITEM}
         onSubmit={handlePublish}
-        className="rounded-2xl border-2 border-[#14141F] dark:border-white/20 bg-[#DCD0FF] dark:bg-[#221E42] shadow-[4px_4px_0_#14141F] dark:shadow-[4px_4px_0_rgba(0,0,0,0.6)] p-4 space-y-3"
+        className="rounded-2xl border-2 border-[#14141F] dark:border-white/20 bg-[#DCD0FF] dark:bg-[#221E42] shadow-[2px_2px_0_#14141F] md:shadow-[4px_4px_0_#14141F] dark:shadow-[2px_2px_0_rgba(0,0,0,0.5)] md:dark:shadow-[4px_4px_0_rgba(0,0,0,0.6)] p-4 space-y-3"
       >
         <div className="flex items-center gap-3">
           <SafeImage
@@ -205,7 +205,7 @@ export function VibeFeedView() {
                 if (composerError) setComposerError(null);
               }}
               placeholder={t.vibe.composerPlaceholder}
-              className="w-full min-h-[46px] px-4 rounded-xl border-2 border-[#14141F] dark:border-white/20 bg-white dark:bg-[#141226] text-sm text-[#14141F] dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-2 focus:outline-[#6E44FF]"
+              className="w-full min-h-[46px] px-4 rounded-xl border-2 border-[#14141F] dark:border-white/20 bg-white dark:bg-[#141226] text-base sm:text-sm text-[#14141F] dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-2 focus:outline-[#6E44FF]"
             />
           </div>
         </div>
@@ -219,7 +219,7 @@ export function VibeFeedView() {
               id="vibe-composer-community"
               value={composerCommunity}
               onChange={(e) => setComposerCommunity(e.target.value)}
-              className="min-h-[38px] px-3 rounded-xl border-2 border-[#14141F] dark:border-white/20 bg-white dark:bg-[#141226] text-xs font-bold text-[#14141F] dark:text-white"
+              className="min-h-[44px] sm:min-h-[38px] px-3 rounded-xl border-2 border-[#14141F] dark:border-white/20 bg-white dark:bg-[#141226] text-base sm:text-xs font-bold text-[#14141F] dark:text-white touch-manipulation"
             >
               {communities.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -239,7 +239,7 @@ export function VibeFeedView() {
 
           <button
             type="submit"
-            className="vibe-btn-brutal min-h-[38px] px-4 py-1.5 rounded-xl bg-[#6E44FF] hover:bg-[#5D35EC] text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+            className="vibe-btn-brutal min-h-[44px] min-w-[44px] sm:min-h-[38px] px-4 py-1.5 rounded-xl bg-[#6E44FF] hover:bg-[#5D35EC] text-white text-xs font-bold whitespace-nowrap cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
           >
             {t.vibe.publish}
           </button>
@@ -252,7 +252,7 @@ export function VibeFeedView() {
           {t.vibe.communitiesTitle}
         </h2>
 
-        <motion.div variants={STAGGER_CONTAINER} className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <motion.div variants={STAGGER_CONTAINER} className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-3.5">
           {communities.map((community) => {
             const isJoined = currentUser.joinedCommunityIds.includes(community.id);
             const cardStyle = COMMUNITY_CARD_STYLES[community.id] || {
@@ -264,7 +264,7 @@ export function VibeFeedView() {
               <motion.div
                 key={community.id}
                 variants={STAGGER_ITEM}
-                className={`${cardStyle.bg} rounded-2xl border-2 border-[#14141F] dark:border-white/20 shadow-[4px_4px_0_#14141F] dark:shadow-[4px_4px_0_rgba(0,0,0,0.6)] p-4 flex flex-col justify-between gap-3 transition-transform hover:-translate-y-0.5 ${
+                className={`${cardStyle.bg} rounded-2xl border-2 border-[#14141F] dark:border-white/20 shadow-[2px_2px_0_#14141F] md:shadow-[4px_4px_0_#14141F] dark:shadow-[2px_2px_0_rgba(0,0,0,0.5)] md:dark:shadow-[4px_4px_0_rgba(0,0,0,0.6)] p-4 flex flex-col justify-between gap-3 transition-transform hover:-translate-y-0.5 ${
                   isSelected ? 'ring-2 ring-[#6E44FF] ring-offset-2 ring-offset-[#FAF7F2] dark:ring-offset-[#131222]' : ''
                 }`}
               >
@@ -275,7 +275,7 @@ export function VibeFeedView() {
                       onClick={() =>
                         setSelectedCommunityId(isSelected ? 'all' : community.id)
                       }
-                      className="font-display font-extrabold text-sm text-left text-[#14141F] dark:text-white hover:underline cursor-pointer"
+                      className="min-h-[44px] inline-flex items-center font-display font-extrabold text-sm text-left text-[#14141F] dark:text-white hover:underline cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                     >
                       {localize(community.name)}
                     </button>
@@ -302,7 +302,7 @@ export function VibeFeedView() {
                   <button
                     type="button"
                     onClick={() => toggleCommunityMembership(community.id)}
-                    className={`vibe-btn-brutal min-h-[34px] px-3 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${
+                    className={`vibe-btn-brutal min-h-[44px] min-w-[44px] px-3.5 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer inline-flex items-center justify-center touch-manipulation active:scale-95 transition-transform duration-100 ${
                       isJoined
                         ? 'bg-[#57E6B1] text-[#14141F]'
                         : 'bg-[#14141F] text-white dark:bg-white dark:text-[#14141F]'
@@ -318,7 +318,10 @@ export function VibeFeedView() {
       </section>
 
       {/* 4. Community Filter Tabs */}
-      <motion.div variants={STAGGER_ITEM} className="flex flex-wrap items-center gap-2">
+      <motion.div
+        variants={STAGGER_ITEM}
+        className="flex items-center gap-2 overflow-x-auto flex-nowrap scrollbar-none pb-1 -mx-1 px-1"
+      >
         {[
           { id: 'all', label: t.vibe.allCommunities },
           ...communities.map((c) => ({ id: c.id, label: localize(c.name) })),
@@ -329,7 +332,7 @@ export function VibeFeedView() {
               key={tab.id}
               type="button"
               onClick={() => setSelectedCommunityId(tab.id)}
-              className={`vibe-btn-brutal min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer ${
+              className={`vibe-btn-brutal min-h-[44px] min-w-[44px] shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 ${
                 active
                   ? 'bg-[#6E44FF] text-white'
                   : 'bg-white dark:bg-[#1C1A32] text-[#14141F] dark:text-slate-200 hover:bg-[#FAF7F2] dark:hover:bg-[#252242]'
@@ -352,7 +355,7 @@ export function VibeFeedView() {
           <button
             type="button"
             onClick={() => setSelectedCommunityId('all')}
-            className="vibe-btn-brutal min-h-[40px] px-4 py-2 rounded-xl bg-[#6E44FF] text-white text-xs font-bold cursor-pointer"
+            className="vibe-btn-brutal min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-[#6E44FF] text-white text-xs font-bold cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
           >
             {t.vibe.resetFilters}
           </button>
@@ -416,7 +419,7 @@ export function VibeFeedView() {
                           })
                         }
                         aria-label={`${t.vibe.report} (${author?.displayName || t.common.memberFallback})`}
-                        className="min-h-[36px] min-w-[36px] rounded-lg inline-flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-[#C81E4B] dark:hover:text-[#FF7A96] hover:bg-[#FF6688]/10 transition-colors cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] rounded-lg inline-flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-[#C81E4B] dark:hover:text-[#FF7A96] hover:bg-[#FF6688]/10 transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
                       >
                         <Flag className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -424,7 +427,7 @@ export function VibeFeedView() {
                         type="button"
                         onClick={() => blockUser(post.authorId)}
                         aria-label={`${t.vibe.blockUser} ${author?.displayName || t.common.memberFallback}`}
-                        className="min-h-[36px] min-w-[36px] rounded-lg inline-flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-[#C81E4B] dark:hover:text-[#FF7A96] hover:bg-[#FF6688]/10 transition-colors cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] rounded-lg inline-flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-[#C81E4B] dark:hover:text-[#FF7A96] hover:bg-[#FF6688]/10 transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
                       >
                         <Ban className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -475,7 +478,7 @@ export function VibeFeedView() {
                           whileTap={{ scale: 0.92 }}
                           transition={SPRING_SNAPPY}
                           onClick={() => reactToTarget('post', post.id, item.kind)}
-                          className={`min-h-[36px] px-3 py-1 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer tabular-nums border-2 ${
+                          className={`min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95 tabular-nums border-2 ${
                             active
                               ? 'bg-[#DCD0FF] border-[#14141F] text-[#14141F] shadow-[2px_2px_0_#14141F]'
                               : 'bg-[#FAF7F2] dark:bg-[#141226] border-[#14141F]/20 dark:border-white/15 text-slate-700 dark:text-slate-300 hover:border-[#14141F]'
@@ -497,7 +500,7 @@ export function VibeFeedView() {
                         [post.id]: !prev[post.id],
                       }))
                     }
-                    className="min-h-[36px] px-3 py-1 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-[#FAF7F2] dark:hover:bg-[#141226] border border-[#14141F]/15 dark:border-white/15 inline-flex items-center gap-1.5 cursor-pointer tabular-nums transition-colors"
+                    className="min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-[#FAF7F2] dark:hover:bg-[#141226] border border-[#14141F]/15 dark:border-white/15 inline-flex items-center justify-center gap-1.5 cursor-pointer tabular-nums transition-[color,background-color,border-color,transform] duration-100 touch-manipulation active:scale-95"
                   >
                     <MessageCircle className="w-4 h-4" aria-hidden="true" />
                     <span>
@@ -573,13 +576,13 @@ export function VibeFeedView() {
                               }
                             }}
                             placeholder={t.vibe.commentPlaceholder}
-                            className="flex-1 min-h-[40px] px-3 rounded-xl border-2 border-[#14141F] dark:border-white/20 bg-white dark:bg-[#141226] text-xs"
+                            className="flex-1 min-h-[44px] px-3 rounded-xl border-2 border-[#14141F] dark:border-white/20 bg-white dark:bg-[#141226] text-base sm:text-xs"
                           />
                           <button
                             type="button"
                             onClick={() => handleCommentSubmit(post.id)}
                             aria-label={t.vibe.postComment}
-                            className="vibe-btn-brutal min-h-[40px] px-3 rounded-xl bg-[#6E44FF] hover:bg-[#5D35EC] text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                            className="vibe-btn-brutal min-h-[44px] min-w-[44px] px-3.5 rounded-xl bg-[#6E44FF] hover:bg-[#5D35EC] text-white text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                           >
                             <Send className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>{t.vibe.postComment}</span>

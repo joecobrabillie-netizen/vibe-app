@@ -7,7 +7,7 @@ import { SPRING_ORGANIC } from '../ui/MotionPrimitives';
 import { PWAInstallCard } from '../pwa/PWAInstallCard';
 import { VibeurBadge } from '../ui/VibeurBadge';
 
-export function RightContextRail() {
+export function RightContextRail({ onNavigate }: { onNavigate?: () => void } = {}) {
   const {
     currentUser,
     state: { profiles: allProfiles, notifications },
@@ -39,7 +39,7 @@ export function RightContextRail() {
           type="button"
           onClick={toggleTheme}
           aria-label={theme === 'dark' ? t.controls.lightMode : t.controls.darkMode}
-          className="vibe-btn-brutal min-h-[38px] px-3 py-1.5 rounded-xl bg-[#14141F] text-white dark:bg-white dark:text-[#14141F] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+          className="vibe-btn-brutal min-h-[44px] lg:min-h-[38px] min-w-[44px] px-3 py-1.5 rounded-xl bg-[#14141F] text-white dark:bg-white dark:text-[#14141F] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
         >
           {theme === 'dark' ? (
             <>
@@ -58,7 +58,7 @@ export function RightContextRail() {
           type="button"
           onClick={toggleLocale}
           aria-label={`${t.controls.language}: ${locale.toUpperCase()}`}
-          className="vibe-btn-brutal min-h-[38px] px-3 py-1.5 rounded-xl bg-[#14141F] text-white dark:bg-white dark:text-[#14141F] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+          className="vibe-btn-brutal min-h-[44px] lg:min-h-[38px] min-w-[44px] px-3 py-1.5 rounded-xl bg-[#14141F] text-white dark:bg-white dark:text-[#14141F] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
         >
           <Globe className="w-3.5 h-3.5" aria-hidden="true" />
           <span className="font-mono uppercase">{locale}</span>
@@ -77,7 +77,7 @@ export function RightContextRail() {
               onClick={resetDemoData}
               title={t.controls.resetDemoTitle}
               aria-label={t.controls.resetDemoTitle}
-              className="min-h-[28px] px-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 inline-flex items-center gap-1 transition-colors cursor-pointer"
+              className="min-h-[44px] min-w-[44px] lg:min-h-[28px] px-2.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-white/10 inline-flex items-center justify-center gap-1 transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t.controls.resetDemo}</span>
@@ -146,7 +146,7 @@ export function RightContextRail() {
           <button
             type="button"
             onClick={() => grantDemoXp(1000)}
-            className="w-full min-h-[34px] px-3 py-1 rounded-xl border-2 border-[#14141F] dark:border-white/25 bg-gradient-to-r from-[#FF3E8A]/15 via-[#FF6B5A]/15 to-[#FF962E]/20 hover:from-[#FF3E8A]/25 hover:to-[#FF962E]/30 text-[#14141F] dark:text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-[2px_2px_0_#14141F] dark:shadow-[2px_2px_0_rgba(0,0,0,0.5)] transition-colors cursor-pointer"
+            className="w-full min-h-[44px] lg:min-h-[34px] px-3 py-1 rounded-xl border-2 border-[#14141F] dark:border-white/25 bg-gradient-to-r from-[#FF3E8A]/15 via-[#FF6B5A]/15 to-[#FF962E]/20 hover:from-[#FF3E8A]/25 hover:to-[#FF962E]/30 text-[#14141F] dark:text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-[2px_2px_0_#14141F] dark:shadow-[2px_2px_0_rgba(0,0,0,0.5)] transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
           >
             <Zap className="w-3.5 h-3.5 text-[#FF4D8D]" aria-hidden="true" />
             <span>{t.controls.demoAddXp}</span>
@@ -173,7 +173,7 @@ export function RightContextRail() {
                   <button
                     type="button"
                     onClick={() => switchDemoProfile(profile.id)}
-                    className="flex-1 min-w-0 text-left text-xs flex items-center justify-between gap-2 py-1 cursor-pointer"
+                    className="flex-1 min-w-0 min-h-[44px] lg:min-h-0 text-left text-xs flex items-center justify-between gap-2 py-1 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                   >
                     <span className={`truncate inline-flex items-center gap-1 ${selected ? 'font-bold' : 'font-medium'}`}>
                       <span>{profile.displayName} ({age})</span>
@@ -193,10 +193,13 @@ export function RightContextRail() {
                   {!isSelf && (
                     <button
                       type="button"
-                      onClick={() => setActivePillar('messages')}
+                      onClick={() => {
+                        setActivePillar('messages');
+                        onNavigate?.();
+                      }}
                       aria-label={`${t.controls.messageMember} ${profile.displayName}`}
                       title={`${t.controls.messageMember} ${profile.displayName}`}
-                      className="w-7 h-7 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-[#DCD0FF] hover:text-[#14141F] inline-flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+                      className="min-w-[44px] min-h-[44px] lg:min-w-[28px] lg:min-h-[28px] lg:w-7 lg:h-7 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-[#DCD0FF] hover:text-[#14141F] inline-flex items-center justify-center shrink-0 cursor-pointer touch-manipulation active:scale-95 transition-[color,background-color,border-color,transform] duration-100"
                     >
                       <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -215,8 +218,11 @@ export function RightContextRail() {
           </p>
           <button
             type="button"
-            onClick={signOutToWelcome}
-            className="min-h-[28px] px-2 rounded-lg text-xs font-bold text-[#C81E4B] dark:text-[#FF7A96] hover:bg-[#FF6688]/10 inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            onClick={() => {
+              onNavigate?.();
+              signOutToWelcome();
+            }}
+            className="min-h-[44px] lg:min-h-[28px] px-2.5 rounded-lg text-xs font-bold text-[#C81E4B] dark:text-[#FF7A96] hover:bg-[#FF6688]/10 inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
           >
             <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t.auth.signOutBtn}</span>
@@ -238,7 +244,7 @@ export function RightContextRail() {
             <button
               type="button"
               onClick={markNotificationsRead}
-              className="px-2.5 py-1 rounded-lg border-2 border-[#14141F] dark:border-white/25 bg-white dark:bg-[#141226] text-[11px] font-bold hover:bg-[#FAF7F2] cursor-pointer transition-colors"
+              className="min-h-[44px] min-w-[44px] lg:min-h-[30px] px-3 py-1 rounded-lg border-2 border-[#14141F] dark:border-white/25 bg-white dark:bg-[#141226] text-[11px] font-bold hover:bg-[#FAF7F2] cursor-pointer touch-manipulation active:scale-95 transition-[color,background-color,border-color,transform] duration-100"
             >
               {t.controls.markAllRead}
             </button>

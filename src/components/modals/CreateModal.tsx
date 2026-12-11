@@ -157,7 +157,7 @@ export function CreateModal() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.97 }}
             transition={SPRING_SHEET}
-            className="w-full md:max-w-lg rounded-t-3xl md:rounded-2xl bg-white dark:bg-[#201D3A] border border-black/10 dark:border-white/10 p-6 space-y-5 shadow-2xl"
+            className="w-full md:max-w-lg max-h-[85dvh] overflow-y-auto rounded-t-3xl md:rounded-2xl bg-white dark:bg-[#201D3A] border border-black/10 dark:border-white/10 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] md:pb-6 space-y-5 shadow-lg md:shadow-2xl"
           >
             <div className="flex items-center justify-between gap-4">
               <h2 id="create-modal-title" className="font-display text-lg font-bold">
@@ -169,14 +169,14 @@ export function CreateModal() {
                 transition={SPRING_SNAPPY}
                 onClick={closeCreate}
                 aria-label={t.pwa.close}
-                className="min-h-[40px] min-w-[40px] rounded-xl inline-flex items-center justify-center hover:bg-slate-100 dark:hover:bg-[#282447] cursor-pointer"
+                className="min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center hover:bg-slate-100 dark:hover:bg-[#282447] cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </motion.button>
             </div>
 
             {/* Segmented Type Selector */}
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F6F6FB] dark:bg-[#17152B]">
+            <div className="flex sm:grid sm:grid-cols-3 gap-1 p-1 rounded-xl bg-[#F6F6FB] dark:bg-[#17152B] overflow-x-auto flex-nowrap scrollbar-none">
               {(
                 [
                   { id: 'post', label: t.modals.tabPost },
@@ -193,7 +193,7 @@ export function CreateModal() {
                       setTab(item.id);
                       setErrorMsg(null);
                     }}
-                    className={`relative min-h-[40px] px-2 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer truncate ${
+                    className={`relative min-h-[44px] min-w-[44px] shrink-0 sm:shrink px-3 sm:px-2 py-1.5 rounded-lg text-xs font-medium transition-[color,background-color,border-color,transform] duration-100 cursor-pointer whitespace-nowrap sm:truncate touch-manipulation active:scale-95 ${
                       active
                         ? 'text-white'
                         : 'text-slate-600 dark:text-slate-300 hover:text-[#17152B] dark:hover:text-white'
@@ -224,7 +224,7 @@ export function CreateModal() {
                       id="create-post-community"
                       value={communityId}
                       onChange={(e) => setCommunityId(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-sm"
+                      className="w-full min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-base sm:text-sm"
                     >
                       {communities.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -243,7 +243,7 @@ export function CreateModal() {
                       value={postBody}
                       onChange={(e) => setPostBody(e.target.value)}
                       placeholder={t.vibe.composerPlaceholder}
-                      className="w-full p-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-sm"
+                      className="w-full p-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-base sm:text-sm"
                     />
                   </div>
                   {!isMinor && (
@@ -255,7 +255,7 @@ export function CreateModal() {
                         id="create-post-sens"
                         value={postSensitivity}
                         onChange={(e) => setPostSensitivity(e.target.value as SensitivityLevel)}
-                        className="w-full min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-sm"
+                        className="w-full min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-base sm:text-sm"
                       >
                         <option value="standard">{t.modals.sensitivityStandard}</option>
                         <option value="mature_18_plus">{t.modals.sensitivityMature}</option>
@@ -276,7 +276,7 @@ export function CreateModal() {
                       type="text"
                       value={questTitle}
                       onChange={(e) => setQuestTitle(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-sm"
+                      className="w-full min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-base sm:text-sm"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -288,10 +288,10 @@ export function CreateModal() {
                       rows={3}
                       value={questDesc}
                       onChange={(e) => setQuestDesc(e.target.value)}
-                      className="w-full p-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-sm"
+                      className="w-full p-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-base sm:text-sm"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                       <label htmlFor="create-quest-scope" className="block text-xs font-medium">
                         {t.modals.questScopeLabel}
@@ -300,7 +300,7 @@ export function CreateModal() {
                         id="create-quest-scope"
                         value={questScope}
                         onChange={(e) => setQuestScope(e.target.value as QuestScope)}
-                        className="w-full min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-sm"
+                        className="w-full min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-base sm:text-sm"
                       >
                         <option value="daily">{t.sidequest.filters.daily}</option>
                         <option value="weekly">{t.sidequest.filters.weekly}</option>
@@ -316,7 +316,7 @@ export function CreateModal() {
                         id="create-quest-diff"
                         value={questDifficulty}
                         onChange={(e) => setQuestDifficulty(e.target.value as QuestDifficulty)}
-                        className="w-full min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-sm"
+                        className="w-full min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-base sm:text-sm"
                       >
                         <option value="easy">{t.sidequest.smallChallengeLabel} (+5 XP)</option>
                         <option value="medium">{t.sidequest.grandChallengeLabel} (+25 XP)</option>
@@ -338,7 +338,7 @@ export function CreateModal() {
                       type="text"
                       value={discTitle}
                       onChange={(e) => setDiscTitle(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-sm"
+                      className="w-full min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-base sm:text-sm"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -350,7 +350,7 @@ export function CreateModal() {
                       rows={3}
                       value={discPrompt}
                       onChange={(e) => setDiscPrompt(e.target.value)}
-                      className="w-full p-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-sm"
+                      className="w-full p-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-base sm:text-sm"
                     />
                   </div>
                   {!isMinor && (
@@ -362,7 +362,7 @@ export function CreateModal() {
                         id="create-disc-sens"
                         value={discSensitivity}
                         onChange={(e) => setDiscSensitivity(e.target.value as SensitivityLevel)}
-                        className="w-full min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-sm"
+                        className="w-full min-h-[44px] px-3 rounded-xl border border-black/10 dark:border-white/15 bg-[#F6F6FB] dark:bg-[#17152B] text-base sm:text-sm"
                       >
                         <option value="standard">{t.modals.sensitivityStandard}</option>
                         <option value="mature_18_plus">{t.modals.sensitivityMature}</option>
@@ -382,7 +382,7 @@ export function CreateModal() {
                 <button
                   type="button"
                   onClick={closeCreate}
-                  className="min-h-[44px] px-4 py-2 rounded-xl border border-black/10 dark:border-white/15 text-sm font-medium cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl border border-black/10 dark:border-white/15 text-sm font-medium cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                 >
                   {t.modals.cancel}
                 </button>
@@ -390,7 +390,7 @@ export function CreateModal() {
                   type="submit"
                   whileTap={{ scale: 0.97 }}
                   transition={SPRING_SNAPPY}
-                  className="min-h-[44px] px-5 py-2 rounded-xl bg-gradient-to-r from-[#7657F6] to-[#6241E8] hover:from-[#6B4AF0] hover:to-[#5635DC] text-white text-sm font-medium cursor-pointer shadow-[0_6px_18px_-6px_rgba(98,65,232,0.5)]"
+                  className="min-h-[44px] min-w-[44px] px-5 py-2 rounded-xl bg-gradient-to-r from-[#7657F6] to-[#6241E8] hover:from-[#6B4AF0] hover:to-[#5635DC] text-white text-sm font-medium cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 shadow-[0_6px_18px_-6px_rgba(98,65,232,0.5)]"
                 >
                   {t.modals.submit}
                 </motion.button>

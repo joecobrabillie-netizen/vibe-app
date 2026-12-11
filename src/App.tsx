@@ -5,6 +5,7 @@ import { LeftLiquidDock } from './components/layout/LeftLiquidDock';
 import { RightContextRail } from './components/layout/RightContextRail';
 import { TopNav } from './components/layout/TopNav';
 import { CreateModal } from './components/modals/CreateModal';
+import { MobileContextDrawer } from './components/modals/MobileContextDrawer';
 import { ReportModal } from './components/modals/ReportModal';
 import { VibeurCelebrationModal } from './components/modals/VibeurCelebrationModal';
 import { DiscoverView } from './components/pillars/DiscoverView';
@@ -32,13 +33,13 @@ function AppShell() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative isolate min-h-screen bg-[#FAF6F0] text-[#14141F] dark:bg-[#131222] dark:text-[#F4F4FA] pb-12 transition-colors duration-200 overflow-x-clip">
+      <div className="relative isolate min-h-[100dvh] bg-[#FAF6F0] text-[#14141F] dark:bg-[#131222] dark:text-[#F4F4FA] pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-12 transition-colors duration-200 overflow-x-clip">
         <TopNav />
         <LeftLiquidDock />
 
-        <div className="pl-[80px] sm:pl-[92px]">
-          <main className="relative z-10 max-w-[1360px] mx-auto px-4 md:px-6 pt-6">
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+        <div className="pl-0 pr-0 md:pl-[92px]">
+          <main className="relative z-10 max-w-[1360px] mx-auto px-4 md:px-6 pt-4 md:pt-6">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-3 md:gap-6 items-start">
             <div className="min-w-0">
               <PWAInstallPrompt />
               {activePillar === 'sidequest' && (
@@ -85,9 +86,12 @@ function AppShell() {
           </main>
         </div>
 
+        <div id="vibe-mobile-chat-root" />
+
         <CreateModal />
         <ReportModal />
         <VibeurCelebrationModal />
+        <MobileContextDrawer />
 
         <div
           role="status"
@@ -95,7 +99,7 @@ function AppShell() {
           aria-atomic="true"
           className={
             toastMessage
-              ? 'fixed bottom-6 right-4 md:right-6 z-50 pointer-events-none'
+              ? 'fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-6 right-4 md:right-6 z-50 pointer-events-none'
               : 'sr-only'
           }
         >

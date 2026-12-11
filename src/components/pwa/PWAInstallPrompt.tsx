@@ -73,7 +73,7 @@ export function PWAInstallPrompt() {
                 whileTap={{ scale: 0.96 }}
                 transition={SPRING_SNAPPY}
                 onClick={handleAction}
-                className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[#20C9B5] hover:bg-[#1ab5a2] text-[#17152B] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors"
+                className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl bg-[#20C9B5] hover:bg-[#1ab5a2] text-[#17152B] text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
@@ -91,7 +91,7 @@ export function PWAInstallPrompt() {
                 transition={SPRING_SNAPPY}
                 onClick={handleDismiss}
                 aria-label={t.pwa.promptDismiss}
-                className="min-h-[40px] min-w-[40px] rounded-xl inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-[#17152B] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#282447] cursor-pointer transition-colors"
+                className="min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-[#17152B] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#282447] cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </motion.button>
