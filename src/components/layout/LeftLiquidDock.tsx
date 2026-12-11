@@ -74,7 +74,7 @@ const DOCK_TABS: readonly {
 const DOCK_TAB_IDS: readonly PillarId[] = DOCK_TABS.map((tab) => tab.id);
 
 export function LeftLiquidDock() {
-  const { activePillar, setActivePillar, t, locale, pendingReportsCount, theme } = useVibe();
+  const { activePillar, setActivePillar, t, locale, pendingReportsCount, theme, mobileChatOpen } = useVibe();
   const [movePulse, setMovePulse] = useState(0);
   const [mobilePillRect, setMobilePillRect] = useState<{ left: number; width: number } | null>(null);
   const lastActiveRef = useRef<PillarId>(activePillar);
@@ -273,7 +273,8 @@ export function LeftLiquidDock() {
         </div>
       </nav>
 
-      {/* Mobile (< 768px): Compact Floating Bottom Horizontal Liquid Dock */}
+      {/* Mobile (< 768px): Compact Floating Bottom Horizontal Liquid Dock (hidden during full-screen mobile chat) */}
+      {!mobileChatOpen && (
       <nav
         aria-label={t.nav.mobileNavLabel}
         className="md:hidden fixed bottom-3 inset-x-3 z-50 rounded-2xl border-2 border-[#14141F] dark:border-white/20 bg-white/95 dark:bg-[#18162A]/95 backdrop-blur-sm shadow-[2px_2px_0_#14141F] dark:shadow-[2px_2px_0_rgba(0,0,0,0.5)] pb-[env(safe-area-inset-bottom)] select-none transition-colors duration-200"
@@ -363,6 +364,7 @@ export function LeftLiquidDock() {
         </div>
         </div>
       </nav>
+      )}
     </>
   );
 }

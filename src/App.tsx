@@ -86,6 +86,8 @@ function AppShell() {
           </main>
         </div>
 
+        <div id="vibe-mobile-chat-root" />
+
         <CreateModal />
         <ReportModal />
         <VibeurCelebrationModal />

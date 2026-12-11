@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -39,16 +40,33 @@ export function MessagesView() {
     markDmThreadRead,
     deleteDirectMessage,
     setReportTarget,
+    setMobileChatOpen,
   } = useVibe();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPartnerId, setSelectedPartnerId] = useState<string | null>(null);
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+  );
   const [draft, setDraft] = useState('');
   const [emojiMenuOpen, setEmojiMenuOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const handleChange = (e: MediaQueryListEvent) => setIsMobileViewport(e.matches);
+    setIsMobileViewport(mq.matches);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', handleChange);
+      return () => mq.removeEventListener('change', handleChange);
+    }
+    mq.addListener(handleChange);
+    return () => mq.removeListener(handleChange);
+  }, []);
 
   const otherProfiles = useMemo(
     () => profiles.filter((p) => p.id !== currentUser.id),
@@ -182,13 +200,46 @@ export function MessagesView() {
     }
   }, [activePartner, activeMessages, markDmThreadRead, mobileThreadOpen]);
 
+  const isMobileChatFullscreen = isMobileViewport && mobileThreadOpen && Boolean(activePartner);
+
+  // Hide mobile bottom navigation dock while full-screen mobile chat is open
+  useEffect(() => {
+    setMobileChatOpen(isMobileChatFullscreen);
+    return () => {
+      setMobileChatOpen(false);
+    };
+  }, [isMobileChatFullscreen, setMobileChatOpen]);
+
+  // Lock document/body scrolling while full-screen mobile chat is open
+  useEffect(() => {
+    if (!isMobileChatFullscreen || typeof document === 'undefined') return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverscroll = document.body.style.overscrollBehavior;
+
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overscrollBehavior = 'none';
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overscrollBehavior = prevBodyOverscroll;
+    };
+  }, [isMobileChatFullscreen]);
+
   // Keep newest message visible without scrolling the outer document viewport
   useEffect(() => {
-    const el = messagesContainerRef.current;
-    if (el) {
-      el.scrollTop = el.scrollHeight;
-    }
-  }, [activeMessages.length, activePartner?.id, mobileThreadOpen]);
+    const scrollToBottom = () => {
+      const el = messagesContainerRef.current;
+      if (el) {
+        el.scrollTop = el.scrollHeight;
+      }
+    };
+    scrollToBottom();
+    const rafId = window.requestAnimationFrame(scrollToBottom);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [activeMessages.length, activePartner?.id, mobileThreadOpen, isMobileChatFullscreen]);
 
   const handleSelectPartner = (partnerId: string) => {
     setSelectedPartnerId(partnerId);
@@ -221,6 +272,299 @@ export function MessagesView() {
     setEmojiMenuOpen(false);
     setErrorMsg(null);
   };
+
+  const chatPanelContent = !activePartner ? (
+    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-sm text-slate-600 dark:text-slate-400">
+      <MessageSquare className="w-8 h-8 mb-2 opacity-60" aria-hidden="true" />
+      <p>{t.messages.selectConversation}</p>
+    </div>
+  ) : (
+    <>
+      {/* Zone 1: Fixed Contact Header */}
+      <div
+        className={`shrink-0 border-b-2 border-[#14141F] dark:border-white/15 bg-[#FAF6F0]/95 dark:bg-[#1C1A33]/95 backdrop-blur-sm flex items-center justify-between gap-2.5 md:gap-3 ${
+          isMobileChatFullscreen
+            ? 'px-3 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3'
+            : 'sticky top-0 z-10 px-3 md:px-5 py-3 md:py-3.5'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => setMobileThreadOpen(false)}
+          aria-label={t.messages.backToList}
+          className="md:hidden min-h-[44px] min-w-[44px] rounded-xl border-2 border-[#14141F] dark:border-white/20 bg-white dark:bg-[#23203E] inline-flex items-center justify-center text-[#14141F] dark:text-slate-200 cursor-pointer shrink-0 touch-manipulation active:scale-95 transition-transform duration-100"
+        >
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+        </button>
+
+        <div className="flex-1 min-w-0 flex items-center gap-2.5 md:gap-3">
+          <SafeImage
+            src={activePartner.avatarUrl}
+            alt={activePartner.displayName}
+            className="w-9 h-9 md:w-10 md:h-10 rounded-full object-cover border-2 border-[#14141F] dark:border-white/25 shrink-0"
+          />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-1.5 md:gap-2 flex-wrap min-w-0">
+              <h2 className="font-display text-sm sm:text-base font-extrabold text-[#14141F] dark:text-white truncate inline-flex items-center gap-1.5 max-w-full min-w-0">
+                <span className="truncate">{activePartner.displayName}</span>
+                <VibeurBadge
+                  certified={activePartnerCertified}
+                  size="sm"
+                  ariaLabel={t.sidequest.vibeurBadgeAria}
+                />
+              </h2>
+              <span
+                className={`inline-flex items-center gap-1 max-w-full min-w-0 px-2 md:px-2.5 py-0.5 rounded-full border border-[#14141F] dark:border-white/25 text-[11px] font-bold ${
+                  canSendToActivePartner
+                    ? 'bg-[#DCFCE7] text-[#14532D] dark:bg-[#143D2B] dark:text-[#6EE7B7]'
+                    : 'bg-[#F3E8FF] text-[#4C1D95] dark:bg-[#2E214F] dark:text-[#DDD6FE]'
+                }`}
+              >
+                {activePartnerIsMinor && (
+                  <Shield className="w-3 h-3 shrink-0" aria-hidden="true" />
+                )}
+                <span className="truncate">
+                  {canSendToActivePartner
+                    ? t.messages.canMessageLabel
+                    : activePartnerIsMinor
+                    ? t.messages.minorShieldBadge
+                    : t.messages.restrictedLabel}
+                </span>
+              </span>
+            </div>
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
+              @{activePartner.username}
+              <span aria-hidden="true"> · </span>
+              {activePartner.city}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            setReportTarget({
+              targetId: activePartner.id,
+              targetType: 'user',
+              targetAuthorId: activePartner.id,
+              targetExcerpt: `@${activePartner.username}`,
+            })
+          }
+          aria-label={`${t.messages.reportUser} ${activePartner.displayName}`}
+          className="vibe-btn-brutal min-h-[44px] min-w-[44px] md:min-h-[38px] px-2.5 md:px-3 py-1.5 rounded-xl bg-white dark:bg-[#23203E] text-xs font-bold text-[#14141F] dark:text-slate-100 hover:text-[#C81E4B] dark:hover:text-[#FF7A96] inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
+        >
+          <Flag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>{t.vibe.report}</span>
+        </button>
+      </div>
+
+      {/* Zone 2: Scrollable Message Thread */}
+      <div
+        ref={messagesContainerRef}
+        data-testid="messages-scroll-thread"
+        className={`flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-4 ${
+          isMobileChatFullscreen ? 'px-4 py-3' : 'px-4 py-4 md:px-6 md:py-5'
+        }`}
+      >
+        {activeMessages.length === 0 ? (
+          <div className="h-full min-h-[180px] flex items-center justify-center text-center">
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400 max-w-xs leading-relaxed">
+              {t.messages.emptyThread}
+            </p>
+          </div>
+        ) : (
+          activeMessages.map((msg) => {
+            const isMine = msg.senderId === currentUser.id;
+            const isDeleted = msg.status === 'deleted';
+            return (
+              <div
+                key={msg.id}
+                className={`group flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
+              >
+                <div
+                  className={`max-w-[82%] rounded-2xl border-2 border-[#14141F] dark:border-white/20 px-4 py-3 text-sm leading-relaxed shadow-[2px_2px_0_#14141F] md:shadow-[3px_3px_0_#14141F] dark:shadow-[2px_2px_0_rgba(0,0,0,0.5)] md:dark:shadow-[3px_3px_0_rgba(0,0,0,0.65)] ${
+                    isMine
+                      ? 'text-white rounded-br-sm font-medium'
+                      : 'bg-gradient-to-br from-[#FAF7FF] to-[#F1E8FF] dark:from-[#23203E] dark:to-[#1C1A33] text-[#14141F] dark:text-[#F4F4FA] rounded-bl-sm'
+                  }`}
+                  style={
+                    isMine
+                      ? { background: 'linear-gradient(135deg, #D92662 0%, #E8553E 100%)' }
+                      : undefined
+                  }
+                >
+                  <p
+                    className={
+                      isDeleted
+                        ? 'italic opacity-80 text-xs'
+                        : 'whitespace-pre-wrap break-words'
+                    }
+                  >
+                    {isDeleted ? t.messages.deletedPlaceholder : msg.body}
+                  </p>
+                </div>
+
+                <div className="mt-1.5 px-1 flex items-center gap-3 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="tabular-nums">
+                      {formatRelativeTime(msg.createdAt, locale)}
+                    </span>
+                    {isMine && !isDeleted && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-semibold text-slate-700 dark:text-slate-300">
+                          {msg.read ? t.messages.readLabel : t.messages.sentLabel}
+                        </span>
+                      </>
+                    )}
+                  </span>
+                  {isMine && !isDeleted && (
+                    <button
+                      type="button"
+                      onClick={() => deleteDirectMessage(msg.id)}
+                      aria-label={`${t.messages.deleteMessage}: ${msg.body.slice(0, 24)}`}
+                      className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center p-1 -my-1 rounded-lg opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 hover:text-[#C81E4B] dark:hover:text-[#FF7A96] transition-[opacity,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Zone 3: Fixed Bottom Composer Bar / Safety Restriction Notice */}
+      <div
+        data-testid="messages-composer-bar"
+        className={`shrink-0 border-t-2 border-[#14141F] dark:border-white/15 bg-white dark:bg-[#1B1932] ${
+          isMobileChatFullscreen
+            ? 'px-3 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]'
+            : 'p-4'
+        }`}
+      >
+        {restrictionReason ? (
+          <div className="rounded-2xl bg-[#FAF6F0] dark:bg-[#141326] border-2 border-[#14141F] dark:border-white/15 px-4 py-3 flex items-start gap-3 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-[2px_2px_0_#14141F]">
+            <Shield
+              className="w-4 h-4 text-[#0D7366] dark:text-[#57E6B1] shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
+            <p className="leading-relaxed">{restrictionReason}</p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-2">
+            {errorMsg && (
+              <p
+                role="alert"
+                className="text-xs font-semibold text-[#C81E4B] dark:text-[#FF7A96]"
+              >
+                {errorMsg}
+              </p>
+            )}
+
+            {emojiMenuOpen && (
+              <div
+                role="group"
+                aria-label={t.messages.pickEmoji}
+                className="flex items-center gap-1.5 flex-wrap rounded-xl border-2 border-[#14141F] dark:border-white/20 bg-[#FAF6F0] dark:bg-[#141326] p-2 shadow-[2px_2px_0_#14141F]"
+              >
+                {QUICK_EMOJIS.map((emoji) => (
+                  <button
+                    key={emoji}
+                    type="button"
+                    onClick={() => appendToDraft(emoji)}
+                    className="min-w-[44px] min-h-[44px] rounded-lg hover:bg-white dark:hover:bg-white/10 text-base inline-flex items-center justify-center cursor-pointer transition-[color,background-color,border-color,transform] duration-100 touch-manipulation active:scale-95"
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="rounded-2xl border-2 border-[#14141F] dark:border-white/20 bg-[#FAF6F0] dark:bg-[#141326] p-2 md:p-2.5 shadow-[2px_2px_0_#14141F] md:shadow-[3px_3px_0_#14141F] dark:shadow-[2px_2px_0_rgba(0,0,0,0.5)] md:dark:shadow-[3px_3px_0_rgba(0,0,0,0.55)] space-y-1.5 md:space-y-2.5">
+              <label htmlFor="dm-composer-input" className="sr-only">
+                {t.messages.inputPlaceholder}
+              </label>
+              <input
+                ref={inputRef}
+                id="dm-composer-input"
+                type="text"
+                value={draft}
+                maxLength={MAX_DM_BODY_LENGTH}
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  if (errorMsg) setErrorMsg(null);
+                }}
+                placeholder={t.messages.inputPlaceholder}
+                className="w-full min-h-[44px] px-2 bg-transparent text-base sm:text-sm text-[#14141F] dark:text-white placeholder:text-slate-500 focus:outline-none"
+              />
+
+              <div className="flex items-center justify-between gap-2 md:gap-3 pt-1.5 border-t border-[#14141F]/12 dark:border-white/10">
+                <div className="flex items-center gap-0.5 md:gap-1">
+                  <button
+                    type="button"
+                    onClick={() => appendToDraft(t.messages.snippetStudio)}
+                    aria-label={t.messages.attachMedia}
+                    title={t.messages.attachMedia}
+                    className="min-w-[44px] min-h-[44px] rounded-xl border border-transparent hover:border-[#14141F] dark:hover:border-white/20 hover:bg-white dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 inline-flex items-center justify-center transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
+                  >
+                    <Paperclip className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => appendToDraft(t.messages.snippetVoice)}
+                    aria-label={t.messages.recordVoice}
+                    title={t.messages.recordVoice}
+                    className="min-w-[44px] min-h-[44px] rounded-xl border border-transparent hover:border-[#14141F] dark:hover:border-white/20 hover:bg-white dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 inline-flex items-center justify-center transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
+                  >
+                    <Mic className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEmojiMenuOpen((open) => !open)}
+                    aria-expanded={emojiMenuOpen}
+                    aria-label={t.messages.pickEmoji}
+                    title={t.messages.pickEmoji}
+                    className={`min-w-[44px] min-h-[44px] rounded-xl border inline-flex items-center justify-center transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95 ${
+                      emojiMenuOpen
+                        ? 'border-[#14141F] bg-[#FCE8F2] text-[#14141F]'
+                        : 'border-transparent hover:border-[#14141F] dark:hover:border-white/20 hover:bg-white dark:hover:bg-white/10 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    <Smile className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2.5 md:gap-3 shrink-0">
+                  <span className="text-xs font-mono font-semibold tabular-nums text-slate-600 dark:text-slate-400">
+                    {draft.length}/{MAX_DM_BODY_LENGTH}
+                  </span>
+                  <motion.button
+                    type="submit"
+                    whileTap={{ scale: 0.96 }}
+                    transition={SPRING_SNAPPY}
+                    className="vibe-btn-brutal min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
+                    style={{
+                      background: 'linear-gradient(135deg, #D92662 0%, #E8553E 100%)',
+                    }}
+                  >
+                    <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{t.messages.send}</span>
+                  </motion.button>
+                </div>
+              </div>
+            </div>
+          </form>
+        )}
+      </div>
+    </>
+  );
+
+  const mobileChatPortalTarget =
+    typeof document !== 'undefined'
+      ? document.getElementById('vibe-mobile-chat-root') ?? document.body
+      : null;
 
   return (
     <motion.div
@@ -354,280 +698,30 @@ export function MessagesView() {
           </div>
         </div>
 
-        {/* Right Chat Panel */}
-        <div
-          className={`flex flex-col bg-[#FFFDF9] dark:bg-[#141326] min-h-[460px] md:min-h-0 ${
-            mobileThreadOpen ? 'flex' : 'hidden md:flex'
-          }`}
-        >
-          {!activePartner ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-sm text-slate-600 dark:text-slate-400">
-              <MessageSquare className="w-8 h-8 mb-2 opacity-60" aria-hidden="true" />
-              <p>{t.messages.selectConversation}</p>
-            </div>
-          ) : (
-            <>
-              {/* Sticky Thread Header */}
-              <div className="sticky top-0 z-10 px-4 sm:px-5 py-3.5 border-b-2 border-[#14141F] dark:border-white/15 bg-[#FAF6F0]/95 dark:bg-[#1C1A33]/95 backdrop-blur-sm flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => setMobileThreadOpen(false)}
-                    aria-label={t.messages.backToList}
-                    className="md:hidden min-h-[44px] min-w-[44px] -ml-1 rounded-xl border-2 border-[#14141F] dark:border-white/20 bg-white dark:bg-[#23203E] inline-flex items-center justify-center text-[#14141F] dark:text-slate-200 cursor-pointer shrink-0 touch-manipulation active:scale-95 transition-transform duration-100"
-                  >
-                    <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                  <SafeImage
-                    src={activePartner.avatarUrl}
-                    alt={activePartner.displayName}
-                    className="w-10 h-10 rounded-full object-cover border-2 border-[#14141F] dark:border-white/25 shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="font-display text-sm sm:text-base font-extrabold text-[#14141F] dark:text-white truncate inline-flex items-center gap-1.5">
-                        <span className="truncate">{activePartner.displayName}</span>
-                        <VibeurBadge
-                          certified={activePartnerCertified}
-                          size="sm"
-                          ariaLabel={t.sidequest.vibeurBadgeAria}
-                        />
-                      </h2>
-                      <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-[#14141F] dark:border-white/25 text-[11px] font-bold whitespace-nowrap shrink-0 ${
-                          canSendToActivePartner
-                            ? 'bg-[#DCFCE7] text-[#14532D] dark:bg-[#143D2B] dark:text-[#6EE7B7]'
-                            : 'bg-[#F3E8FF] text-[#4C1D95] dark:bg-[#2E214F] dark:text-[#DDD6FE]'
-                        }`}
-                      >
-                        {activePartnerIsMinor && (
-                          <Shield className="w-3 h-3 shrink-0" aria-hidden="true" />
-                        )}
-                        <span>
-                          {canSendToActivePartner
-                            ? t.messages.canMessageLabel
-                            : activePartnerIsMinor
-                            ? t.messages.minorShieldBadge
-                            : t.messages.restrictedLabel}
-                        </span>
-                      </span>
-                    </div>
-                    <p className="text-xs font-medium text-slate-600 dark:text-slate-300 truncate">
-                      @{activePartner.username}
-                      <span aria-hidden="true"> · </span>
-                      {activePartner.city}
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setReportTarget({
-                      targetId: activePartner.id,
-                      targetType: 'user',
-                      targetAuthorId: activePartner.id,
-                      targetExcerpt: `@${activePartner.username}`,
-                    })
-                  }
-                  aria-label={`${t.messages.reportUser} ${activePartner.displayName}`}
-                  className="vibe-btn-brutal min-h-[44px] min-w-[44px] md:min-h-[38px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#23203E] text-xs font-bold text-[#14141F] dark:text-slate-100 hover:text-[#C81E4B] dark:hover:text-[#FF7A96] inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
-                >
-                  <Flag className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{t.vibe.report}</span>
-                </button>
-              </div>
-
-              {/* Message History */}
-              <div
-                ref={messagesContainerRef}
-                className="flex-1 min-h-[240px] max-h-[52vh] md:max-h-none overflow-y-auto px-4 sm:px-6 py-5 space-y-4"
-              >
-                {activeMessages.length === 0 ? (
-                  <div className="h-full min-h-[180px] flex items-center justify-center text-center">
-                    <p className="text-xs font-medium text-slate-600 dark:text-slate-400 max-w-xs leading-relaxed">
-                      {t.messages.emptyThread}
-                    </p>
-                  </div>
-                ) : (
-                  activeMessages.map((msg) => {
-                    const isMine = msg.senderId === currentUser.id;
-                    const isDeleted = msg.status === 'deleted';
-                    return (
-                      <div
-                        key={msg.id}
-                        className={`group flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
-                      >
-                        <div
-                          className={`max-w-[82%] rounded-2xl border-2 border-[#14141F] dark:border-white/20 px-4 py-3 text-sm leading-relaxed shadow-[3px_3px_0_#14141F] dark:shadow-[3px_3px_0_rgba(0,0,0,0.65)] ${
-                            isMine
-                              ? 'text-white rounded-br-sm font-medium'
-                              : 'bg-gradient-to-br from-[#FAF7FF] to-[#F1E8FF] dark:from-[#23203E] dark:to-[#1C1A33] text-[#14141F] dark:text-[#F4F4FA] rounded-bl-sm'
-                          }`}
-                          style={
-                            isMine
-                              ? { background: 'linear-gradient(135deg, #D92662 0%, #E8553E 100%)' }
-                              : undefined
-                          }
-                        >
-                          <p
-                            className={
-                              isDeleted
-                                ? 'italic opacity-80 text-xs'
-                                : 'whitespace-pre-wrap break-words'
-                            }
-                          >
-                            {isDeleted ? t.messages.deletedPlaceholder : msg.body}
-                          </p>
-                        </div>
-
-                        <div className="mt-1.5 px-1 flex items-center gap-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                          <span className="tabular-nums">
-                            {formatRelativeTime(msg.createdAt, locale)}
-                          </span>
-                          {isMine && !isDeleted && (
-                            <>
-                              <span aria-hidden="true">·</span>
-                              <span className="font-semibold text-slate-700 dark:text-slate-300">
-                                {msg.read ? t.messages.readLabel : t.messages.sentLabel}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => deleteDirectMessage(msg.id)}
-                                aria-label={`${t.messages.deleteMessage}: ${msg.body.slice(0, 24)}`}
-                                className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center p-1 -my-2 md:-my-1 rounded-lg opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 hover:text-[#C81E4B] dark:hover:text-[#FF7A96] transition-[opacity,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-
-              {/* Spacious Bottom Composer Bar / Safety Restriction Notice */}
-              <div className="p-4 border-t-2 border-[#14141F] dark:border-white/15 bg-white dark:bg-[#1B1932]">
-                {restrictionReason ? (
-                  <div className="rounded-2xl bg-[#FAF6F0] dark:bg-[#141326] border-2 border-[#14141F] dark:border-white/15 px-4 py-3 flex items-start gap-3 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-[2px_2px_0_#14141F]">
-                    <Shield
-                      className="w-4 h-4 text-[#0D7366] dark:text-[#57E6B1] shrink-0 mt-0.5"
-                      aria-hidden="true"
-                    />
-                    <p className="leading-relaxed">{restrictionReason}</p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-2.5">
-                    {errorMsg && (
-                      <p
-                        role="alert"
-                        className="text-xs font-semibold text-[#C81E4B] dark:text-[#FF7A96]"
-                      >
-                        {errorMsg}
-                      </p>
-                    )}
-
-                    {emojiMenuOpen && (
-                      <div
-                        role="group"
-                        aria-label={t.messages.pickEmoji}
-                        className="flex items-center gap-1.5 flex-wrap rounded-xl border-2 border-[#14141F] dark:border-white/20 bg-[#FAF6F0] dark:bg-[#141326] p-2 shadow-[2px_2px_0_#14141F]"
-                      >
-                        {QUICK_EMOJIS.map((emoji) => (
-                          <button
-                            key={emoji}
-                            type="button"
-                            onClick={() => appendToDraft(emoji)}
-                            className="min-w-[44px] min-h-[44px] rounded-lg hover:bg-white dark:hover:bg-white/10 text-base inline-flex items-center justify-center cursor-pointer transition-[color,background-color,border-color,transform] duration-100 touch-manipulation active:scale-95"
-                          >
-                            {emoji}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="rounded-2xl border-2 border-[#14141F] dark:border-white/20 bg-[#FAF6F0] dark:bg-[#141326] p-2.5 shadow-[3px_3px_0_#14141F] dark:shadow-[3px_3px_0_rgba(0,0,0,0.55)] space-y-2.5">
-                      <label htmlFor="dm-composer-input" className="sr-only">
-                        {t.messages.inputPlaceholder}
-                      </label>
-                      <input
-                        ref={inputRef}
-                        id="dm-composer-input"
-                        type="text"
-                        value={draft}
-                        maxLength={MAX_DM_BODY_LENGTH}
-                        onChange={(e) => {
-                          setDraft(e.target.value);
-                          if (errorMsg) setErrorMsg(null);
-                        }}
-                        placeholder={t.messages.inputPlaceholder}
-                        className="w-full min-h-[44px] px-2 bg-transparent text-base sm:text-sm text-[#14141F] dark:text-white placeholder:text-slate-500 focus:outline-none"
-                      />
-
-                      <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-[#14141F]/12 dark:border-white/10">
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => appendToDraft(t.messages.snippetStudio)}
-                            aria-label={t.messages.attachMedia}
-                            title={t.messages.attachMedia}
-                            className="min-w-[44px] min-h-[44px] rounded-xl border border-transparent hover:border-[#14141F] dark:hover:border-white/20 hover:bg-white dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 inline-flex items-center justify-center transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
-                          >
-                            <Paperclip className="w-4 h-4" aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => appendToDraft(t.messages.snippetVoice)}
-                            aria-label={t.messages.recordVoice}
-                            title={t.messages.recordVoice}
-                            className="min-w-[44px] min-h-[44px] rounded-xl border border-transparent hover:border-[#14141F] dark:hover:border-white/20 hover:bg-white dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 inline-flex items-center justify-center transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
-                          >
-                            <Mic className="w-4 h-4" aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEmojiMenuOpen((open) => !open)}
-                            aria-expanded={emojiMenuOpen}
-                            aria-label={t.messages.pickEmoji}
-                            title={t.messages.pickEmoji}
-                            className={`min-w-[44px] min-h-[44px] rounded-xl border inline-flex items-center justify-center transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95 ${
-                              emojiMenuOpen
-                                ? 'border-[#14141F] bg-[#FCE8F2] text-[#14141F]'
-                                : 'border-transparent hover:border-[#14141F] dark:hover:border-white/20 hover:bg-white dark:hover:bg-white/10 text-slate-600 dark:text-slate-300'
-                            }`}
-                          >
-                            <Smile className="w-4 h-4" aria-hidden="true" />
-                          </button>
-                        </div>
-
-                        <div className="flex items-center gap-3 shrink-0">
-                          <span className="text-xs font-mono font-semibold tabular-nums text-slate-600 dark:text-slate-400">
-                            {draft.length}/{MAX_DM_BODY_LENGTH}
-                          </span>
-                          <motion.button
-                            type="submit"
-                            whileTap={{ scale: 0.96 }}
-                            transition={SPRING_SNAPPY}
-                            className="vibe-btn-brutal min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
-                            style={{
-                              background: 'linear-gradient(135deg, #D92662 0%, #E8553E 100%)',
-                            }}
-                          >
-                            <Send className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>{t.messages.send}</span>
-                          </motion.button>
-                        </div>
-                      </div>
-                    </div>
-                  </form>
-                )}
-              </div>
-            </>
-          )}
-        </div>
+        {/* Right Chat Panel (Desktop Split-Pane) */}
+        {!isMobileChatFullscreen && (
+          <div className="hidden md:flex flex-col bg-[#FFFDF9] dark:bg-[#141326] min-h-0">
+            {chatPanelContent}
+          </div>
+        )}
       </motion.section>
+
+      {/* Full-Screen Locked Mobile Chat Overlay (< 768px) */}
+      {isMobileChatFullscreen &&
+        mobileChatPortalTarget &&
+        createPortal(
+          <div
+            role="region"
+            data-testid="mobile-fullscreen-chat"
+            aria-label={
+              activePartner ? `${t.messages.title} — ${activePartner.displayName}` : t.messages.title
+            }
+            className="fixed inset-0 z-40 flex flex-col h-[100dvh] overflow-hidden bg-[#FDFBF7] dark:bg-[#141326]"
+          >
+            {chatPanelContent}
+          </div>,
+          mobileChatPortalTarget
+        )}
     </motion.div>
   );
 }

@@ -135,6 +135,8 @@ export interface VibeContextValue {
   contextDrawerOpen: boolean;
   openContextDrawer: () => void;
   closeContextDrawer: () => void;
+  mobileChatOpen: boolean;
+  setMobileChatOpen: (open: boolean) => void;
   toastMessage: string | null;
   showToast: (message: string) => void;
 
@@ -241,6 +243,7 @@ export function VibeProvider({ children }: { children: ReactNode }) {
   const [createInitialTab, setCreateInitialTab] = useState<CreateModalTab>('post');
   const [reportTarget, setReportTarget] = useState<ReportTargetPayload | null>(null);
   const [contextDrawerOpen, setContextDrawerOpen] = useState(false);
+  const [mobileChatOpen, setMobileChatOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [vibeurCelebrationOpen, setVibeurCelebrationOpen] = useState(false);
 
@@ -323,6 +326,12 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       window.localStorage.setItem(AUTH_STORAGE_KEY, authStatus);
     }
   }, [authStatus]);
+
+  useEffect(() => {
+    if (activePillar !== 'messages') {
+      setMobileChatOpen(false);
+    }
+  }, [activePillar]);
 
   useEffect(() => {
     if (!toastMessage) return;
@@ -1027,6 +1036,8 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       contextDrawerOpen,
       openContextDrawer,
       closeContextDrawer,
+      mobileChatOpen,
+      setMobileChatOpen,
       toastMessage,
       showToast,
       authReady,
@@ -1097,6 +1108,7 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       contextDrawerOpen,
       openContextDrawer,
       closeContextDrawer,
+      mobileChatOpen,
       toastMessage,
       showToast,
       authReady,
