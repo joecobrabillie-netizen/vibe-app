@@ -15,6 +15,9 @@ export default defineConfig(() => {
         includeAssets: ['vibe-icon.png', 'apple-touch-icon.png', 'manifest.json'],
         manifest: false,
         workbox: {
+          skipWaiting: true,
+          clientsClaim: true,
+          cleanupOutdatedCaches: true,
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
           runtimeCaching: [
