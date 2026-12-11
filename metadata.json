@@ -1,0 +1,6 @@
+{
+  "name": "VIBE",
+  "description": "Find your people. Create your world. International Neo-Social platform for ages 15-30 combining SIDEQUEST, VIBE, and UNFILTERED.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

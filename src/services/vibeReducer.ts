@@ -1,0 +1,476 @@
+import { DEMO_SEED_STATE } from '../data/demoSeed';
+import {
+  addCommentState,
+  completeQuestState,
+  createDiscussionState,
+  createPostState,
+  createQuestState,
+  deleteDirectMessageState,
+  dismissReportState,
+  grantDemoXpState,
+  joinQuestState,
+  markThreadReadState,
+  reactToDiscussionState,
+  reactToPostState,
+  resolveReportHideState,
+  restoreContentState,
+  sendDirectMessageState,
+  switchDemoProfileState,
+  toggleArchiveQuestState,
+  toggleUserSuspensionState,
+  votePollState,
+  votePostPollState,
+} from '../logic/storeState';
+import { getAgeGroup, makeId } from '../logic/vibeRules';
+import {
+  PostAttachments,
+  Profile,
+  QuestDifficulty,
+  QuestScope,
+  ReactionKind,
+  ReportReason,
+  ReportTargetType,
+  SensitivityLevel,
+  VibeDemoState,
+} from '../types/vibe';
+import type { CloudSyncSnapshot } from './vibeFirestore';
+
+export type Action =
+  | { type: 'SWITCH_PROFILE'; profileId: string }
+  | {
+      type: 'UPSERT_CLOUD_PROFILE';
+      profile: Profile;
+    }
+  | {
+      type: 'MERGE_CLOUD_SNAPSHOT';
+      uid: string;
+      snapshot: CloudSyncSnapshot;
+    }
+  | {
+      type: 'REGISTER_PROFILE';
+      input: {
+        id?: string;
+        displayName: string;
+        username: string;
+        birthDate: string;
+        city: string;
+        interests: string[];
+        avatarUrl?: string;
+        role?: Profile['role'];
+      };
+      timestamp?: number;
+    }
+  | { type: 'RESET_DEMO' }
+  | { type: 'GRANT_DEMO_XP'; amount: number }
+  | { type: 'JOIN_QUEST'; questId: string }
+  | { type: 'COMPLETE_QUEST'; questId: string; timestamp?: number }
+  | {
+      type: 'CREATE_QUEST';
+      input: {
+        id?: string;
+        title: string;
+        description: string;
+        scope: QuestScope;
+        difficulty: QuestDifficulty;
+        category: string;
+      };
+    }
+  | { type: 'TOGGLE_COMMUNITY'; communityId: string }
+  | {
+      type: 'CREATE_POST';
+      id?: string;
+      body: string;
+      communityId: string;
+      sensitivity?: SensitivityLevel;
+      timestamp?: number;
+      attachments?: PostAttachments;
+    }
+  | {
+      type: 'ADD_COMMENT';
+      id?: string;
+      targetId: string;
+      targetType: 'post' | 'discussion';
+      body: string;
+      timestamp?: number;
+    }
+  | {
+      type: 'REACT_TO_TARGET';
+      targetType: 'post' | 'discussion';
+      targetId: string;
+      kind: ReactionKind;
+    }
+  | { type: 'VOTE_POLL'; pollId: string; optionId: string }
+  | { type: 'VOTE_POST_POLL'; postId: string; optionId: string }
+  | {
+      type: 'CREATE_DISCUSSION';
+      id?: string;
+      title: string;
+      prompt: string;
+      sensitivity: SensitivityLevel;
+      timestamp?: number;
+    }
+  | { type: 'TOGGLE_INTEREST'; interestId: string }
+  | { type: 'UPDATE_DM_POLICY'; policy: 'mutuals_only' | 'community_members' }
+  | { type: 'BLOCK_USER'; targetUserId: string }
+  | { type: 'UNBLOCK_USER'; targetUserId: string }
+  | {
+      type: 'SUBMIT_REPORT';
+      id?: string;
+      input: {
+        targetId: string;
+        targetType: ReportTargetType;
+        targetAuthorId: string;
+        targetExcerpt: string;
+        reason: ReportReason;
+        details: string;
+      };
+      timestamp?: number;
+    }
+  | { type: 'RESOLVE_REPORT_HIDE'; reportId: string; timestamp?: number }
+  | { type: 'DISMISS_REPORT'; reportId: string; timestamp?: number }
+  | { type: 'TOGGLE_USER_SUSPENSION'; userId: string; timestamp?: number }
+  | {
+      type: 'RESTORE_CONTENT';
+      targetType: 'post' | 'discussion' | 'comment' | 'poll';
+      targetId: string;
+      timestamp?: number;
+    }
+  | { type: 'TOGGLE_ARCHIVE_QUEST'; questId: string; timestamp?: number }
+  | { type: 'MARK_NOTIFICATIONS_READ' }
+  | {
+      type: 'SEND_DIRECT_MESSAGE';
+      id?: string;
+      recipientId: string;
+      body: string;
+      timestamp?: number;
+    }
+  | { type: 'MARK_DM_THREAD_READ'; partnerId: string }
+  | { type: 'DELETE_DIRECT_MESSAGE'; messageId: string };
+
+export type VibeAction = Action;
+
+export function vibeReducer(state: VibeDemoState, action: Action): VibeDemoState {
+  switch (action.type) {
+    case 'SWITCH_PROFILE':
+      return switchDemoProfileState(state, action.profileId);
+
+    case 'UPSERT_CLOUD_PROFILE': {
+      const others = state.profiles.filter((p) => p.id !== action.profile.id);
+      return {
+        ...state,
+        currentUserId: action.profile.id,
+        profiles: [action.profile, ...others],
+      };
+    }
+
+    case 'MERGE_CLOUD_SNAPSHOT': {
+      const { uid, snapshot } = action;
+      const seedProfiles = DEMO_SEED_STATE.profiles.filter(
+        (p) => !snapshot.cloudUserIds.has(p.id)
+      );
+      const mergedProfiles = [...snapshot.users, ...seedProfiles];
+      const hasCurrent = mergedProfiles.some((p) => p.id === uid);
+      const fallbackSelf = state.profiles.find((p) => p.id === uid);
+      const finalProfiles =
+        !hasCurrent && fallbackSelf ? [fallbackSelf, ...mergedProfiles] : mergedProfiles;
+
+      const seedPosts = DEMO_SEED_STATE.posts.filter((p) => !snapshot.cloudPostIds.has(p.id));
+      const seedComments = DEMO_SEED_STATE.comments.filter(
+        (c) => !snapshot.cloudCommentIds.has(c.id)
+      );
+      const seedQuests = DEMO_SEED_STATE.quests.filter((q) => !snapshot.cloudQuestIds.has(q.id));
+      const seedDiscussions = DEMO_SEED_STATE.discussions.filter(
+        (d) => !snapshot.cloudDiscussionIds.has(d.id)
+      );
+      const seedReports = DEMO_SEED_STATE.reports.filter(
+        (r) => !snapshot.cloudReportIds.has(r.id)
+      );
+      const seedDirectMessages = DEMO_SEED_STATE.directMessages.filter(
+        (m) => !snapshot.cloudDirectMessageIds.has(m.id)
+      );
+
+      return {
+        ...state,
+        currentUserId: uid,
+        profiles: finalProfiles,
+        posts: [...snapshot.posts, ...seedPosts].sort(
+          (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)
+        ),
+        comments: [...snapshot.comments, ...seedComments].sort(
+          (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)
+        ),
+        quests: [...snapshot.quests, ...seedQuests],
+        discussions: [...snapshot.discussions, ...seedDiscussions].sort(
+          (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)
+        ),
+        reports: [...snapshot.reports, ...seedReports],
+        directMessages: [...snapshot.directMessages, ...seedDirectMessages].sort(
+          (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)
+        ),
+        moderationLogs:
+          snapshot.moderationLogs.length > 0
+            ? [...snapshot.moderationLogs, ...DEMO_SEED_STATE.moderationLogs]
+            : state.moderationLogs,
+        questProgress: {
+          ...state.questProgress,
+          [uid]: {
+            ...(state.questProgress[uid] ?? {}),
+            ...snapshot.questProgress,
+          },
+        },
+        notifications:
+          snapshot.notifications.length > 0
+            ? [...snapshot.notifications, ...DEMO_SEED_STATE.notifications]
+            : state.notifications,
+      };
+    }
+
+    case 'REGISTER_PROFILE': {
+      const cleanName = action.input.displayName.trim();
+      const cleanUsername = action.input.username
+        .trim()
+        .toLowerCase()
+        .replace(/^@+/, '')
+        .replace(/[^a-z0-9._-]/g, '');
+      const cleanCity = action.input.city.trim() || 'Paris';
+      const { ageGroup } = getAgeGroup(action.input.birthDate);
+      const isMinor = ageGroup === '15-17';
+      const newId = action.input.id || makeId('user');
+      const starterCommunities = state.communities
+        .filter((c) => (isMinor ? c.isMinorSafe : true))
+        .slice(0, 2)
+        .map((c) => c.id);
+
+      const newProfile = {
+        id: newId,
+        username: cleanUsername || `viber.${newId.slice(-4)}`,
+        displayName: cleanName || 'Viber',
+        birthDate: action.input.birthDate,
+        role: action.input.role ?? ('member' as const),
+        avatarUrl:
+          action.input.avatarUrl ||
+          state.profiles[0]?.avatarUrl ||
+          '/src/assets/images/avatar_maya_1796588028028.jpg',
+        bio: {
+          fr: `Nouveau membre VIBE à ${cleanCity}.`,
+          en: `New VIBE member in ${cleanCity}.`,
+        },
+        city: cleanCity,
+        xp: 50,
+        streakDays: 1,
+        interests: action.input.interests.length > 0 ? action.input.interests : ['int_music', 'int_design'],
+        joinedCommunityIds: starterCommunities,
+        friendIds: [],
+        blockedUserIds: [],
+        dmPolicy: isMinor ? ('restricted_minor' as const) : ('mutuals_only' as const),
+      };
+
+      const ts = action.timestamp ?? Date.now();
+      const others = state.profiles.filter((p) => p.id !== newId);
+      return {
+        ...state,
+        currentUserId: newId,
+        profiles: [newProfile, ...others],
+        notifications: [
+          {
+            id: makeId('notif'),
+            message: {
+              fr: `Bienvenue sur VIBE, ${newProfile.displayName} ! (+50 XP de départ)`,
+              en: `Welcome to VIBE, ${newProfile.displayName}! (+50 starter XP)`,
+            },
+            createdAt: new Date(ts).toISOString(),
+            read: false,
+          },
+          ...state.notifications,
+        ],
+      };
+    }
+
+    case 'RESET_DEMO':
+      return DEMO_SEED_STATE;
+
+    case 'GRANT_DEMO_XP':
+      return grantDemoXpState(state, action.amount);
+
+    case 'JOIN_QUEST':
+      return joinQuestState(state, action.questId);
+
+    case 'COMPLETE_QUEST':
+      return completeQuestState(state, action.questId, action.timestamp);
+
+    case 'CREATE_QUEST':
+      return createQuestState(state, action.input);
+
+    case 'TOGGLE_COMMUNITY': {
+      const user = state.profiles.find((p) => p.id === state.currentUserId);
+      if (!user) return state;
+      const isMember = user.joinedCommunityIds.includes(action.communityId);
+      return {
+        ...state,
+        profiles: state.profiles.map((p) =>
+          p.id === state.currentUserId
+            ? {
+                ...p,
+                joinedCommunityIds: isMember
+                  ? p.joinedCommunityIds.filter((id) => id !== action.communityId)
+                  : [...p.joinedCommunityIds, action.communityId],
+              }
+            : p
+        ),
+        communities: state.communities.map((c) =>
+          c.id === action.communityId
+            ? { ...c, memberCount: Math.max(0, c.memberCount + (isMember ? -1 : 1)) }
+            : c
+        ),
+      };
+    }
+
+    case 'CREATE_POST':
+      return createPostState(
+        state,
+        action.body,
+        action.communityId,
+        action.sensitivity ?? 'standard',
+        action.timestamp,
+        action.id,
+        action.attachments
+      );
+
+    case 'ADD_COMMENT':
+      return addCommentState(
+        state,
+        action.targetId,
+        action.targetType,
+        action.body,
+        action.timestamp,
+        action.id
+      );
+
+    case 'REACT_TO_TARGET':
+      return action.targetType === 'post'
+        ? reactToPostState(state, action.targetId, action.kind)
+        : reactToDiscussionState(state, action.targetId, action.kind);
+
+    case 'VOTE_POLL':
+      return votePollState(state, action.pollId, action.optionId);
+
+    case 'VOTE_POST_POLL':
+      return votePostPollState(state, action.postId, action.optionId);
+
+    case 'CREATE_DISCUSSION':
+      return createDiscussionState(
+        state,
+        action.title,
+        action.prompt,
+        action.sensitivity,
+        action.timestamp,
+        action.id
+      );
+
+    case 'TOGGLE_INTEREST':
+      return {
+        ...state,
+        profiles: state.profiles.map((p) => {
+          if (p.id !== state.currentUserId) return p;
+          const exists = p.interests.includes(action.interestId);
+          return {
+            ...p,
+            interests: exists
+              ? p.interests.filter((id) => id !== action.interestId)
+              : [...p.interests, action.interestId],
+          };
+        }),
+      };
+
+    case 'UPDATE_DM_POLICY':
+      return {
+        ...state,
+        profiles: state.profiles.map((p) => {
+          if (p.id !== state.currentUserId) return p;
+          if (getAgeGroup(p.birthDate).ageGroup === '15-17') {
+            return { ...p, dmPolicy: 'restricted_minor' };
+          }
+          return { ...p, dmPolicy: action.policy };
+        }),
+      };
+
+    case 'BLOCK_USER':
+      if (action.targetUserId === state.currentUserId) return state;
+      return {
+        ...state,
+        profiles: state.profiles.map((p) =>
+          p.id === state.currentUserId && !p.blockedUserIds.includes(action.targetUserId)
+            ? { ...p, blockedUserIds: [...p.blockedUserIds, action.targetUserId] }
+            : p
+        ),
+      };
+
+    case 'UNBLOCK_USER':
+      return {
+        ...state,
+        profiles: state.profiles.map((p) =>
+          p.id === state.currentUserId
+            ? { ...p, blockedUserIds: p.blockedUserIds.filter((id) => id !== action.targetUserId) }
+            : p
+        ),
+      };
+
+    case 'SUBMIT_REPORT': {
+      const ts = action.timestamp ?? Date.now();
+      return {
+        ...state,
+        reports: [
+          {
+            id: action.id || makeId('rep'),
+            reporterId: state.currentUserId,
+            targetId: action.input.targetId,
+            targetType: action.input.targetType,
+            targetAuthorId: action.input.targetAuthorId,
+            targetExcerpt: action.input.targetExcerpt.slice(0, 120),
+            reason: action.input.reason,
+            details: action.input.details.trim(),
+            createdAt: new Date(ts).toISOString(),
+            status: 'pending',
+          },
+          ...state.reports,
+        ],
+      };
+    }
+
+    case 'RESOLVE_REPORT_HIDE':
+      return resolveReportHideState(state, action.reportId, action.timestamp);
+
+    case 'DISMISS_REPORT':
+      return dismissReportState(state, action.reportId, action.timestamp);
+
+    case 'TOGGLE_USER_SUSPENSION':
+      return toggleUserSuspensionState(state, action.userId, action.timestamp);
+
+    case 'RESTORE_CONTENT':
+      return restoreContentState(state, action.targetType, action.targetId, action.timestamp);
+
+    case 'TOGGLE_ARCHIVE_QUEST':
+      return toggleArchiveQuestState(state, action.questId, action.timestamp);
+
+    case 'MARK_NOTIFICATIONS_READ':
+      return {
+        ...state,
+        notifications: state.notifications.map((n) => ({ ...n, read: true })),
+      };
+
+    case 'SEND_DIRECT_MESSAGE':
+      return sendDirectMessageState(
+        state,
+        action.recipientId,
+        action.body,
+        action.timestamp,
+        action.id
+      );
+
+    case 'MARK_DM_THREAD_READ':
+      return markThreadReadState(state, action.partnerId);
+
+    case 'DELETE_DIRECT_MESSAGE':
+      return deleteDirectMessageState(state, action.messageId);
+  }
+}
