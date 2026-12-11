@@ -18,15 +18,31 @@ export interface Profile {
   birthDate: string;
   role: UserRole;
   avatarUrl: string;
+  bannerUrl?: string;
+  bannerPreset?: 'peach-fizz' | 'lavender-cloud' | 'mint-studio' | 'butter-pop' | 'sky-candy';
   bio: LocalizedText;
   city: string;
+  locationLabel?: string;
   xp: number;
   streakDays: number;
   interests: string[];
+  interestTags?: string[];
   joinedCommunityIds: string[];
   friendIds: string[];
   blockedUserIds: string[];
-  dmPolicy: 'mutuals_only' | 'community_members' | 'restricted_minor';
+  dmPolicy: 'mutuals_only' | 'community_members' | 'restricted_minor' | 'nobody';
+  safetySettings?: {
+    profileVisibility: 'public' | 'community_members' | 'mutuals_only' | 'private';
+    dmPolicy: 'mutuals_only' | 'community_members' | 'restricted_minor' | 'nobody';
+    commentPolicy: 'everyone' | 'community_members' | 'mutuals_only' | 'nobody';
+    communitiesVisibility: 'public' | 'community_members' | 'mutuals_only' | 'private';
+    notifications: {
+      messages: boolean;
+      comments: boolean;
+      quests: boolean;
+      community: boolean;
+    };
+  };
   isSuspended?: boolean;
 }
 

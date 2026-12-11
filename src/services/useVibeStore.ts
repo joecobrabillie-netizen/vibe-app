@@ -12,6 +12,8 @@ import {
   MAX_DM_BODY_LENGTH,
   sanitizeUserText,
 } from '../logic/vibeRules';
+import type { ProfileCustomizationDraft } from '../logic/profileCustomization';
+import { evaluateSafetyAccess, type UserSafetySettings } from '../logic/safetyPolicy';
 import {
   DirectMessageAttachment,
   PostAttachments,
@@ -211,16 +213,34 @@ export function useVibeStore() {
       targetType: 'post' | 'discussion',
       body: string,
       id?: string
-    ): { ok: boolean; errorKey?: 'unsafeContactInfo' } => {
+    ): { ok: boolean; errorKey?: 'unsafeContactInfo' | 'commentsRestricted' } => {
       const trimmed = body.trim();
       if (!trimmed) return { ok: false };
       if (!sanitizeUserText(trimmed).safe) {
         return { ok: false, errorKey: 'unsafeContactInfo' };
       }
+      if (targetType === 'post') {
+        const post = state.posts.find((p) => p.id === targetId);
+        const author = post ? state.profiles.find((p) => p.id === post.authorId) : undefined;
+        if (author && author.id !== currentUser.id) {
+          const decision = evaluateSafetyAccess({
+            action: 'comment_post',
+            actor: currentUser,
+            target: author,
+            hasSharedCommunity: hasSharedCommunity(currentUser, author),
+            isMutualFriend:
+              author.friendIds.includes(currentUser.id) ||
+              currentUser.friendIds.includes(author.id),
+          });
+          if (!decision.allowed) {
+            return { ok: false, errorKey: 'commentsRestricted' };
+          }
+        }
+      }
       dispatch({ type: 'ADD_COMMENT', id, targetId, targetType, body: trimmed });
       return { ok: true };
     },
-    []
+    [state.posts, state.profiles, currentUser]
   );
 
   // --- UNFILTERED POLLS & DISCUSSIONS ---
@@ -249,9 +269,40 @@ export function useVibeStore() {
     dispatch({ type: 'TOGGLE_INTEREST', interestId });
   }, []);
 
+  const updateProfileCustomization = useCallback(
+    (profileId: string, draft: ProfileCustomizationDraft) => {
+      dispatch({ type: 'UPDATE_PROFILE_CUSTOMIZATION', profileId, draft });
+    },
+    []
+  );
+
+  const hydrateProgressionState = useCallback(
+    (profileId: string, completedQuestIds: string[], totalRecordedXp: number) => {
+      dispatch({
+        type: 'HYDRATE_PROGRESSION_STATE',
+        profileId,
+        completedQuestIds,
+        totalRecordedXp,
+      });
+    },
+    []
+  );
+
   const updateDmPolicy = useCallback(
-    (policy: 'mutuals_only' | 'community_members') => {
+    (policy: 'mutuals_only' | 'community_members' | 'nobody') => {
       dispatch({ type: 'UPDATE_DM_POLICY', policy });
+    },
+    []
+  );
+
+  const hydrateSafetyState = useCallback(
+    (profileId: string, settings: UserSafetySettings, blockedUserIds?: string[]) => {
+      dispatch({
+        type: 'HYDRATE_SAFETY_STATE',
+        profileId,
+        settings,
+        blockedUserIds,
+      });
     },
     []
   );
@@ -374,6 +425,9 @@ export function useVibeStore() {
     reactToDiscussion,
     createDiscussion,
     toggleInterest,
+    updateProfileCustomization,
+    hydrateProgressionState,
+    hydrateSafetyState,
     updateDmPolicy,
     blockUser,
     unblockUser,

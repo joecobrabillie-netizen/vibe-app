@@ -327,21 +327,33 @@ export function canReceiveDirectMessage(
   hasSharedCommunity: boolean,
   now: Date = new Date()
 ): boolean {
+  if (sender.id === recipient.id) return false;
   if (sender.isSuspended || recipient.isSuspended) return false;
   if (recipient.blockedUserIds.includes(sender.id)) return false;
   if (sender.blockedUserIds.includes(recipient.id)) return false;
 
-  const { ageGroup } = getAgeGroup(recipient.birthDate, now);
+  const { ageGroup: senderAgeGroup } = getAgeGroup(sender.birthDate, now);
+  const { ageGroup: recipientAgeGroup } = getAgeGroup(recipient.birthDate, now);
 
-  // Never allow open messaging from strangers to 15-17 minors
-  if (ageGroup === '15-17') {
+  // HARD INVARIANT: Never allow cross-age direct messaging between minors (15-17) and adults (18-30)
+  if (senderAgeGroup !== recipientAgeGroup) {
+    return false;
+  }
+
+  const effectiveDmPolicy = recipient.safetySettings?.dmPolicy ?? recipient.dmPolicy;
+  if (effectiveDmPolicy === 'nobody') {
+    return false;
+  }
+
+  // Minors (15-17) can only exchange DMs with same-age mutual friends
+  if (recipientAgeGroup === '15-17') {
     return recipient.friendIds.includes(sender.id);
   }
 
-  if (recipient.dmPolicy === 'mutuals_only') {
+  if (effectiveDmPolicy === 'mutuals_only') {
     return recipient.friendIds.includes(sender.id);
   }
-  if (recipient.dmPolicy === 'community_members') {
+  if (effectiveDmPolicy === 'community_members') {
     return recipient.friendIds.includes(sender.id) || hasSharedCommunity;
   }
   return false;

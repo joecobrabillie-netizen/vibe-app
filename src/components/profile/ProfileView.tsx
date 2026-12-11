@@ -1,26 +1,29 @@
+import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { Award, Check, Globe, LogOut, Moon, Shield, ShieldCheck, Sun, UserX, Zap } from 'lucide-react';
+import { Check, Globe, LogOut, Moon, ShieldCheck, Sun, Zap } from 'lucide-react';
 import { useVibe } from '../../context/VibeContext';
 import { useCanHover } from '../../hooks/useCanHover';
-import { evaluateUnlockedAchievements, getAgeGroup, getRankFromXP } from '../../logic/vibeRules';
-import { SafeImage } from '../ui/SafeImage';
+import { ProfileCustomizationDraft } from '../../logic/profileCustomization';
+import type { ProfileSectionTab } from '../../logic/profileSections';
+import { getAgeGroup, getRankFromXP } from '../../logic/vibeRules';
 import { PWAInstallCard } from '../pwa/PWAInstallCard';
 import { SPRING_SNAPPY } from '../ui/MotionPrimitives';
-import { VibeurBadge } from '../ui/VibeurBadge';
+import { ProfileCustomizeModal } from './ProfileCustomizeModal';
+import { ProfileIdentityCard } from './ProfileIdentityCard';
+import { ProfileProgressionSection } from './ProfileProgressionSection';
+import { ProfileSafetySection } from './ProfileSafetySection';
+import { ProfileTabsSection } from './ProfileTabsSection';
 
 export function ProfileView() {
   const {
     currentUser,
-    state: { profiles: allProfiles, interests, achievements },
+    state: { profiles: allProfiles, interests },
     completedQuestsCount,
-    userPostsCount,
     theme,
     locale,
     t,
     localize,
     toggleInterest,
-    updateDmPolicy,
-    unblockUser,
     toggleTheme,
     toggleLocale,
     switchDemoProfile,
@@ -31,17 +34,49 @@ export function ProfileView() {
     isCloudConnected,
   } = useVibe();
 
+  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<ProfileSectionTab>('publications');
+
   const rankStatus = getRankFromXP(currentUser.xp);
-  const unlockedIds = evaluateUnlockedAchievements(
-    achievements,
-    currentUser.xp,
-    completedQuestsCount,
-    userPostsCount
-  );
   const canHover = useCanHover();
-  const blockedProfiles = allProfiles.filter((p) => currentUser.blockedUserIds.includes(p.id));
-  const { age: currentAge, ageGroup: currentAgeGroup } = getAgeGroup(currentUser.birthDate);
-  const isMinor = currentAgeGroup === '15-17';
+  const { age: currentAge } = getAgeGroup(currentUser.birthDate);
+
+  const effectiveLocation =
+    currentUser.locationLabel !== undefined ? currentUser.locationLabel : currentUser.city;
+
+  const effectiveInterestTags = useMemo(() => {
+    if (currentUser.interestTags !== undefined) {
+      return currentUser.interestTags;
+    }
+    return currentUser.interests
+      .map((id) => interests.find((item) => item.id === id))
+      .filter((item): item is (typeof interests)[number] => Boolean(item))
+      .map((item) => localize(item.label));
+  }, [currentUser.interestTags, currentUser.interests, interests, localize]);
+
+  const initialDraft: ProfileCustomizationDraft = useMemo(
+    () => ({
+      username: currentUser.username,
+      displayName: currentUser.displayName,
+      bio: localize(currentUser.bio),
+      avatarUrl: currentUser.avatarUrl,
+      bannerUrl: currentUser.bannerUrl ?? '',
+      bannerPreset: currentUser.bannerPreset ?? 'peach-fizz',
+      locationLabel: effectiveLocation,
+      interestTags: effectiveInterestTags,
+    }),
+    [
+      currentUser.username,
+      currentUser.displayName,
+      currentUser.bio,
+      currentUser.avatarUrl,
+      currentUser.bannerUrl,
+      currentUser.bannerPreset,
+      effectiveLocation,
+      effectiveInterestTags,
+      localize,
+    ]
+  );
 
   return (
     <div className="space-y-6">
@@ -151,127 +186,61 @@ export function ProfileView() {
         <PWAInstallCard />
       </div>
 
-      {/* Identity Card */}
-      <section className="vibe-card relative overflow-hidden rounded-2xl p-6 space-y-5">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#7657F6]/6 via-transparent to-[#20C9B5]/6"
-        />
-        <div className="relative flex flex-wrap items-center gap-4">
-          <SafeImage
-            src={currentUser.avatarUrl}
-            alt={currentUser.displayName}
-            className="w-16 h-16 rounded-full object-cover ring-2 ring-[#7657F6]/30 dark:ring-[#20C9B5]/35"
-          />
-          <div className="space-y-1">
-            <h2 className="font-display text-xl font-bold flex items-center gap-2 flex-wrap">
-              <span>{currentUser.displayName}</span>
-              <VibeurBadge
-                certified={rankStatus.isCertified}
-                showLabel={rankStatus.isCertified}
-                label={t.sidequest.vibeurCertifiedBadge}
-                size="md"
-                ariaLabel={t.sidequest.vibeurBadgeAria}
-              />
-              <span className="font-sans text-sm font-normal text-slate-500 dark:text-slate-400">
-                @{currentUser.username}
+      {/* Identity Card with Customizable Banner, Avatar, Broad Location & Colorful Interest Tags */}
+      <ProfileIdentityCard
+        displayName={currentUser.displayName}
+        username={currentUser.username}
+        bio={localize(currentUser.bio)}
+        avatarUrl={currentUser.avatarUrl}
+        bannerUrl={currentUser.bannerUrl}
+        bannerPreset={currentUser.bannerPreset ?? 'peach-fizz'}
+        locationLabel={effectiveLocation}
+        interestTags={effectiveInterestTags}
+        age={currentAge}
+        yearsOldLabel={t.common.yearsOld}
+        rankLabel={localize(rankStatus.currentRank.label)}
+        isCertified={rankStatus.isCertified}
+        vibeurCertifiedLabel={t.sidequest.vibeurCertifiedBadge}
+        vibeurBadgeAria={t.sidequest.vibeurBadgeAria}
+        editButtonLabel={t.profile.editProfileBtn}
+        onEditClick={() => setCustomizeOpen(true)}
+        canHover={canHover}
+        footer={
+          <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-4 border-t-2 border-[#14141F]/10 dark:border-white/10">
+            <div className="flex sm:block items-center justify-between">
+              <span className="block text-xs text-slate-500 dark:text-slate-400">
+                {t.profile.statsXp}
               </span>
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {currentAge} {t.common.yearsOld} · {currentUser.city} ·{' '}
-              {localize(rankStatus.currentRank.label)}
-            </p>
-            <p className="text-sm text-slate-700 dark:text-slate-200 pt-1">
-              {localize(currentUser.bio)}
-            </p>
-          </div>
-        </div>
-
-        <div className="relative grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-4 border-t border-black/6 dark:border-white/8">
-          <div className="flex sm:block items-center justify-between">
-            <span className="block text-xs text-slate-500 dark:text-slate-400">
-              {t.profile.statsXp}
-            </span>
-            <span className="font-display text-xl font-bold tabular-nums">{currentUser.xp}</span>
-          </div>
-          <div className="flex sm:block items-center justify-between">
-            <span className="block text-xs text-slate-500 dark:text-slate-400">
-              {t.profile.statsQuests}
-            </span>
-            <span className="font-display text-xl font-bold tabular-nums">
-              {completedQuestsCount}
-            </span>
-          </div>
-          <div className="flex sm:block items-center justify-between">
-            <span className="block text-xs text-slate-500 dark:text-slate-400">
-              {t.profile.statsCommunities}
-            </span>
-            <span className="font-display text-xl font-bold tabular-nums">
-              {currentUser.joinedCommunityIds.length}
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Age-Based Safety & 15-17 Protection */}
-      <section className="vibe-card rounded-2xl p-5 space-y-4">
-        <div className="flex items-start gap-3">
-          <Shield
-            className={`w-5 h-5 shrink-0 mt-0.5 ${
-              isMinor ? 'text-[#0D7366] dark:text-[#20C9B5]' : 'text-[#6241E8] dark:text-[#B3A1FF]'
-            }`}
-            aria-hidden="true"
-          />
-          <div className="space-y-1">
-            <h2 className="font-display text-base font-semibold">
-              {isMinor ? t.profile.minorSafetyActive : t.profile.ageSafetyTitle}
-            </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              {isMinor ? t.profile.minorSafetyDesc : t.profile.standardSafetyDesc}
-            </p>
-          </div>
-        </div>
-
-        <div className="pt-2 space-y-2">
-          <span className="block text-xs font-medium text-slate-500 dark:text-slate-400">
-            {t.profile.dmPolicyLabel}
-          </span>
-          {isMinor ? (
-            <p className="text-xs font-semibold text-[#0D7366] dark:text-[#20C9B5]">
-              {t.profile.dmRestricted}
-            </p>
-          ) : (
-            <div className="flex flex-wrap gap-2">
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.96 }}
-                transition={SPRING_SNAPPY}
-                onClick={() => updateDmPolicy('mutuals_only')}
-                className={`min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer transition-[color,background-color,border-color,transform] duration-100 touch-manipulation active:scale-95 ${
-                  currentUser.dmPolicy === 'mutuals_only'
-                    ? 'bg-[#7657F6] text-white'
-                    : 'bg-[#F6F6FB] dark:bg-[#17152B] text-slate-600 dark:text-slate-300'
-                }`}
-              >
-                {t.profile.dmMutuals}
-              </motion.button>
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.96 }}
-                transition={SPRING_SNAPPY}
-                onClick={() => updateDmPolicy('community_members')}
-                className={`min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl text-xs font-medium cursor-pointer transition-[color,background-color,border-color,transform] duration-100 touch-manipulation active:scale-95 ${
-                  currentUser.dmPolicy === 'community_members'
-                    ? 'bg-[#7657F6] text-white'
-                    : 'bg-[#F6F6FB] dark:bg-[#17152B] text-slate-600 dark:text-slate-300'
-                }`}
-              >
-                {t.profile.dmCommunity}
-              </motion.button>
+              <span className="font-display text-xl font-bold tabular-nums">{currentUser.xp}</span>
             </div>
-          )}
-        </div>
-      </section>
+            <div className="flex sm:block items-center justify-between">
+              <span className="block text-xs text-slate-500 dark:text-slate-400">
+                {t.profile.statsQuests}
+              </span>
+              <span className="font-display text-xl font-bold tabular-nums">
+                {completedQuestsCount}
+              </span>
+            </div>
+            <div className="flex sm:block items-center justify-between">
+              <span className="block text-xs text-slate-500 dark:text-slate-400">
+                {t.profile.statsCommunities}
+              </span>
+              <span className="font-display text-xl font-bold tabular-nums">
+                {currentUser.joinedCommunityIds.length}
+              </span>
+            </div>
+          </div>
+        }
+      />
+
+      {/* Level Progress Bar & Exact XP Needed for Next Level */}
+      <ProfileProgressionSection section="level" />
+
+      {/* Internal Profile Navigation: Publications, Activités, Badges, Communautés */}
+      <ProfileTabsSection activeTab={activeTab} onTabChange={setActiveTab} />
+
+      {/* Server-Enforced Safety, Minor Protection, Notifications, Blocks & Reporting */}
+      <ProfileSafetySection />
 
       {/* Interests Picker */}
       <section className="vibe-card rounded-2xl p-5 space-y-3">
@@ -314,70 +283,14 @@ export function ProfileView() {
         </div>
       </section>
 
-      {/* Achievements */}
-      <section className="vibe-card rounded-2xl p-5 space-y-3">
-        <h2 className="font-display text-base font-semibold flex items-center gap-2">
-          <Award className="w-4 h-4 text-[#6241E8] dark:text-[#20C9B5]" aria-hidden="true" />
-          <span>{t.profile.achievementsTitle}</span>
-        </h2>
-        <div className="divide-y divide-black/6 dark:divide-white/8">
-          {achievements.map((badge) => {
-            const unlocked = unlockedIds.includes(badge.id);
-            return (
-              <div key={badge.id} className="py-2.5 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-medium">{localize(badge.title)}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {localize(badge.description)}
-                  </p>
-                </div>
-                <span
-                  className={`text-xs font-medium shrink-0 ${
-                    unlocked ? 'text-[#0D7366] dark:text-[#20C9B5]' : 'text-slate-500 dark:text-slate-400'
-                  }`}
-                >
-                  {unlocked ? t.sidequest.unlocked : t.sidequest.locked}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Blocked Users */}
-      <section className="vibe-card rounded-2xl p-5 space-y-3">
-        <h2 className="font-display text-base font-semibold flex items-center gap-2">
-          <UserX className="w-4 h-4 text-[#C81E4B] dark:text-[#FF7A96]" aria-hidden="true" />
-          <span>{t.profile.blockedUsersTitle}</span>
-        </h2>
-        {blockedProfiles.length === 0 ? (
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {t.profile.noBlockedUsers}
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {blockedProfiles.map((bp) => (
-              <div
-                key={bp.id}
-                className="flex items-center justify-between gap-3 py-2 border-b last:border-b-0 border-black/6 dark:border-white/8"
-              >
-                <span className="text-sm font-medium">
-                  {bp.displayName} (@{bp.username})
-                </span>
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.95 }}
-                  transition={SPRING_SNAPPY}
-                  onClick={() => unblockUser(bp.id)}
-                  className="min-h-[44px] min-w-[44px] px-3.5 rounded-lg border border-black/10 dark:border-white/15 text-xs font-medium cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
-                >
-                  {t.profile.unblockUser}
-                </motion.button>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      <ProfileCustomizeModal
+        open={customizeOpen}
+        onClose={() => setCustomizeOpen(false)}
+        initialDraft={initialDraft}
+        age={currentAge}
+        rankLabel={localize(rankStatus.currentRank.label)}
+        isCertified={rankStatus.isCertified}
+      />
     </div>
   );
 }

@@ -17,10 +17,40 @@ import {
   getAgeGroup,
   getDayKey,
   getQuestXpReward,
+  hasSharedCommunity,
   makeId,
   VIBEUR_CERTIFICATION_XP,
 } from '../logic/vibeRules';
 import { getAttachmentCloudFallbackBody } from '../logic/chatMedia';
+import {
+  validateProfileCustomizationDraft,
+  type ProfileCustomizationDraft,
+  type ProfileValidationErrorKey,
+} from '../logic/profileCustomization';
+import {
+  evaluateProgressionBadges,
+  type CompletedQuestEntry,
+  type XpHistoryEntry,
+} from '../logic/progression';
+import {
+  clampSafetySettingsForAge,
+  getDefaultSafetySettings,
+  type UserSafetySettings,
+} from '../logic/safetyPolicy';
+import { fetchSavedProfileFromDb, saveProfileToDb } from '../services/profileApi';
+import {
+  fetchProgressionFromDb,
+  recordXpEventInDb,
+  syncUnlockedBadgesToDb,
+} from '../services/progressionApi';
+import {
+  blockUserInDb,
+  enforceSafetyPolicyOnServer,
+  fetchSafetyFromDb,
+  saveSafetySettingsToDb,
+  submitSafetyReportToDb,
+  unblockUserInDb,
+} from '../services/safetyApi';
 import { useVibeStore } from '../services/useVibeStore';
 import {
   cloudAdminSetContentStatus,
@@ -113,6 +143,12 @@ export interface VibeContextValue {
   unreadDmCount: number;
   completedQuestsCount: number;
   userPostsCount: number;
+  xpHistory: XpHistoryEntry[];
+  completedQuestsHistory: CompletedQuestEntry[];
+  unlockedBadgesMap: Record<string, string>;
+  safetySettings: UserSafetySettings;
+  safetySaving: boolean;
+  safetyReportsCount: number;
 
   activePillar: PillarId;
   setActivePillar: (pillar: PillarId) => void;
@@ -192,7 +228,7 @@ export interface VibeContextValue {
     targetId: string,
     targetType: 'post' | 'discussion',
     body: string
-  ) => { ok: boolean; errorKey?: 'unsafeContactInfo' };
+  ) => { ok: boolean; errorKey?: 'unsafeContactInfo' | 'commentsRestricted' };
   votePoll: (pollId: string, optionId: string) => void;
   reactToDiscussion: (discussionId: string, kind: ReactionKind) => void;
   createDiscussion: (
@@ -201,7 +237,13 @@ export interface VibeContextValue {
     sensitivity: SensitivityLevel
   ) => { ok: boolean; errorKey?: 'unsafeContactInfo' };
   toggleInterest: (interestId: string) => void;
-  updateDmPolicy: (policy: 'mutuals_only' | 'community_members') => void;
+  saveProfileCustomization: (
+    draft: ProfileCustomizationDraft
+  ) => Promise<{ ok: boolean; errorKey?: ProfileValidationErrorKey; serverError?: string }>;
+  updateSafetySettings: (
+    patch: Partial<UserSafetySettings>
+  ) => Promise<{ ok: boolean; code?: string; error?: string }>;
+  updateDmPolicy: (policy: 'mutuals_only' | 'community_members' | 'nobody') => void;
   blockUser: (targetUserId: string) => void;
   unblockUser: (targetUserId: string) => void;
   submitReport: (input: {
@@ -250,6 +292,11 @@ export function VibeProvider({ children }: { children: ReactNode }) {
   const [mobileChatOpen, setMobileChatOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [vibeurCelebrationOpen, setVibeurCelebrationOpen] = useState(false);
+  const [xpHistory, setXpHistory] = useState<XpHistoryEntry[]>([]);
+  const [completedQuestsHistory, setCompletedQuestsHistory] = useState<CompletedQuestEntry[]>([]);
+  const [unlockedBadgesMap, setUnlockedBadgesMap] = useState<Record<string, string>>({});
+  const [safetySaving, setSafetySaving] = useState(false);
+  const [safetyReportsCount, setSafetyReportsCount] = useState(0);
 
   const cloudSnapshotRef = useRef<CloudSyncSnapshot | null>(null);
 
@@ -312,6 +359,82 @@ export function VibeProvider({ children }: { children: ReactNode }) {
     return unsubscribe;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authReady, firebaseUser?.uid, needsCloudOnboarding, ownCloudBirthDate]);
+
+  // Hydrate customized profile from PostgreSQL on login, reconnection, or demo profile switch
+  useEffect(() => {
+    if (!authReady || authStatus === 'welcome') return;
+    const activeProfileId = firebaseUser && !needsCloudOnboarding ? firebaseUser.uid : store.currentUser.id;
+    let cancelled = false;
+
+    void fetchSavedProfileFromDb(activeProfileId, Boolean(firebaseUser && !needsCloudOnboarding)).then(
+      (saved) => {
+        if (cancelled || !saved) return;
+        store.updateProfileCustomization(activeProfileId, {
+          username: saved.username,
+          displayName: saved.displayName,
+          bio: saved.bio,
+          avatarUrl: saved.avatarUrl,
+          bannerUrl: saved.bannerUrl,
+          bannerPreset: saved.bannerPreset,
+          locationLabel: saved.locationLabel,
+          interestTags: saved.interestTags,
+        });
+      }
+    );
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authReady, authStatus, firebaseUser?.uid, needsCloudOnboarding, store.currentUser.id]);
+
+  // Hydrate real XP history, completed quests history, and unlocked badges from PostgreSQL
+  useEffect(() => {
+    if (!authReady || authStatus === 'welcome') return;
+    const isAuthed = Boolean(firebaseUser && !needsCloudOnboarding);
+    const activeProfileId = isAuthed && firebaseUser ? firebaseUser.uid : store.currentUser.id;
+    let cancelled = false;
+
+    void fetchProgressionFromDb(activeProfileId, isAuthed).then((snap) => {
+      if (cancelled) return;
+      setXpHistory(snap.xpHistory);
+      setCompletedQuestsHistory(snap.completedQuests);
+      const badgeMap: Record<string, string> = {};
+      for (const b of snap.unlockedBadges) {
+        badgeMap[b.badgeId] = b.unlockedAt;
+      }
+      setUnlockedBadgesMap(badgeMap);
+      store.hydrateProgressionState(
+        activeProfileId,
+        snap.completedQuests.map((q) => q.questId),
+        snap.totalRecordedXp
+      );
+    });
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authReady, authStatus, firebaseUser?.uid, needsCloudOnboarding, store.currentUser.id]);
+
+  // Hydrate server-enforced safety settings & blocked users from PostgreSQL
+  useEffect(() => {
+    if (!authReady || authStatus === 'welcome') return;
+    const activeFirebaseUser = firebaseUser && !needsCloudOnboarding ? firebaseUser : null;
+    const activeProfileId = activeFirebaseUser ? activeFirebaseUser.uid : store.currentUser.id;
+    let cancelled = false;
+
+    void fetchSafetyFromDb(activeFirebaseUser, activeProfileId).then((snap) => {
+      if (cancelled || !snap) return;
+      store.hydrateSafetyState(activeProfileId, snap.settings, snap.blockedUserIds);
+      setSafetyReportsCount(snap.reportsCount);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authReady, authStatus, firebaseUser?.uid, needsCloudOnboarding, store.currentUser.id]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -503,17 +626,61 @@ export function VibeProvider({ children }: { children: ReactNode }) {
     ): { ok: boolean; errorKey?: 'unsafeContactInfo' | 'rateLimitReached' } => {
       const postId = makeId('post');
       const res = store.createPost(body, communityId, sensitivity, postId, attachments);
-      if (res.ok && firebaseUser && !needsCloudOnboarding) {
-        const isMinor = getAgeGroup(store.currentUser.birthDate).ageGroup === '15-17';
-        const effectiveSens: SensitivityLevel = isMinor ? 'standard' : sensitivity;
+      if (res.ok) {
         const dayKey = getDayKey(Date.now());
         const { awardedXp } = calculateCappedPostXp(
           store.state.dailyPostXp[store.currentUser.id],
           dayKey
         );
-        void cloudCreatePost(firebaseUser.uid, postId, communityId, body, effectiveSens, attachments);
+        const isAuthed = Boolean(firebaseUser && !needsCloudOnboarding);
+        const targetId = isAuthed && firebaseUser ? firebaseUser.uid : store.currentUser.id;
+
         if (awardedXp > 0) {
-          void cloudAwardUserXp(firebaseUser.uid, store.currentUser.xp + awardedXp);
+          const community = store.state.communities.find((c) => c.id === communityId);
+          const commFr = community ? community.name.fr : 'VIBE';
+          const commEn = community ? community.name.en : 'VIBE';
+          const nowIso = new Date().toISOString();
+          const labelFr = `Publication dans ${commFr}`;
+          const labelEn = `Published post in ${commEn}`;
+
+          setXpHistory((prev) => [
+            {
+              id: `local_post_${postId}`,
+              actionType: 'post_published',
+              sourceId: postId,
+              labelFr,
+              labelEn,
+              xpAmount: awardedXp,
+              createdAt: nowIso,
+            },
+            ...prev.filter((e) => !(e.actionType === 'post_published' && e.sourceId === postId)),
+          ]);
+
+          void recordXpEventInDb(
+            targetId,
+            {
+              actionType: 'post_published',
+              sourceId: postId,
+              labelFr,
+              labelEn,
+              xpAmount: awardedXp,
+            },
+            isAuthed
+          ).then((snap) => {
+            if (snap) {
+              setXpHistory(snap.xpHistory);
+              setCompletedQuestsHistory(snap.completedQuests);
+            }
+          });
+        }
+
+        if (isAuthed && firebaseUser) {
+          const isMinor = getAgeGroup(store.currentUser.birthDate).ageGroup === '15-17';
+          const effectiveSens: SensitivityLevel = isMinor ? 'standard' : sensitivity;
+          void cloudCreatePost(firebaseUser.uid, postId, communityId, body, effectiveSens, attachments);
+          if (awardedXp > 0) {
+            void cloudAwardUserXp(firebaseUser.uid, store.currentUser.xp + awardedXp);
+          }
         }
       }
       return res;
@@ -550,10 +717,31 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       targetId: string,
       targetType: 'post' | 'discussion',
       body: string
-    ): { ok: boolean; errorKey?: 'unsafeContactInfo' } => {
+    ): { ok: boolean; errorKey?: 'unsafeContactInfo' | 'commentsRestricted' } => {
       const commentId = makeId('comm');
       const res = store.addComment(targetId, targetType, body, commentId);
       if (res.ok && firebaseUser && !needsCloudOnboarding) {
+        if (targetType === 'post') {
+          const post = store.state.posts.find((p) => p.id === targetId);
+          const author = post ? store.state.profiles.find((p) => p.id === post.authorId) : undefined;
+          if (author && author.id !== store.currentUser.id) {
+            void enforceSafetyPolicyOnServer({
+              action: 'comment_post',
+              actorId: firebaseUser.uid,
+              targetId: author.id,
+              hasSharedCommunity: hasSharedCommunity(store.currentUser, author),
+              isMutualFriend:
+                author.friendIds.includes(store.currentUser.id) ||
+                store.currentUser.friendIds.includes(author.id),
+              firebaseUser,
+            }).then((decision) => {
+              if (decision.allowed) {
+                void cloudCreateComment(firebaseUser.uid, commentId, targetId, targetType, body);
+              }
+            });
+            return res;
+          }
+        }
         void cloudCreateComment(firebaseUser.uid, commentId, targetId, targetType, body);
       }
       return res;
@@ -657,18 +845,76 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       const quest = store.state.quests.find((q) => q.id === questId);
       const currentStatus = store.state.questProgress[store.currentUser.id]?.[questId] ?? 'open';
       store.completeQuest(questId);
-      if (quest && currentStatus !== 'completed' && firebaseUser && !needsCloudOnboarding) {
-        const inCloud = Boolean(cloudSnapshotRef.current?.cloudQuestIds.has(questId));
-        const nextParticipants =
-          currentStatus === 'open' ? quest.participantsCount + 1 : undefined;
-        void cloudUpdateQuestProgress(
-          firebaseUser.uid,
-          questId,
-          'completed',
-          inCloud,
-          nextParticipants,
-          store.currentUser.xp + quest.xpReward
-        );
+      if (quest && currentStatus !== 'completed') {
+        const isAuthed = Boolean(firebaseUser && !needsCloudOnboarding);
+        const targetId = isAuthed && firebaseUser ? firebaseUser.uid : store.currentUser.id;
+        const titleFr = typeof quest.title === 'string' ? quest.title : quest.title.fr;
+        const titleEn = typeof quest.title === 'string' ? quest.title : quest.title.en;
+        const nowIso = new Date().toISOString();
+
+        setXpHistory((prev) => [
+          {
+            id: `local_quest_${quest.id}`,
+            actionType: 'quest_completed',
+            sourceId: quest.id,
+            labelFr: titleFr,
+            labelEn: titleEn,
+            xpAmount: quest.xpReward,
+            createdAt: nowIso,
+          },
+          ...prev.filter((e) => !(e.actionType === 'quest_completed' && e.sourceId === quest.id)),
+        ]);
+
+        setCompletedQuestsHistory((prev) => [
+          {
+            id: `local_cq_${quest.id}`,
+            questId: quest.id,
+            titleFr,
+            titleEn,
+            scope: quest.scope,
+            difficulty: quest.difficulty,
+            category: quest.category,
+            xpAwarded: quest.xpReward,
+            completedAt: nowIso,
+          },
+          ...prev.filter((q) => q.questId !== quest.id),
+        ]);
+
+        void recordXpEventInDb(
+          targetId,
+          {
+            actionType: 'quest_completed',
+            sourceId: quest.id,
+            labelFr: titleFr,
+            labelEn: titleEn,
+            xpAmount: quest.xpReward,
+            questMeta: {
+              scope: quest.scope,
+              difficulty: quest.difficulty,
+              category: quest.category,
+            },
+          },
+          isAuthed
+        ).then((snap) => {
+          if (snap) {
+            setXpHistory(snap.xpHistory);
+            setCompletedQuestsHistory(snap.completedQuests);
+          }
+        });
+
+        if (isAuthed && firebaseUser) {
+          const inCloud = Boolean(cloudSnapshotRef.current?.cloudQuestIds.has(questId));
+          const nextParticipants =
+            currentStatus === 'open' ? quest.participantsCount + 1 : undefined;
+          void cloudUpdateQuestProgress(
+            firebaseUser.uid,
+            questId,
+            'completed',
+            inCloud,
+            nextParticipants,
+            store.currentUser.xp + quest.xpReward
+          );
+        }
       }
     },
     [store, firebaseUser, needsCloudOnboarding]
@@ -721,6 +967,57 @@ export function VibeProvider({ children }: { children: ReactNode }) {
     [store, firebaseUser, needsCloudOnboarding]
   );
 
+  const saveProfileCustomization = useCallback(
+    async (
+      draft: ProfileCustomizationDraft
+    ): Promise<{ ok: boolean; errorKey?: ProfileValidationErrorKey; serverError?: string }> => {
+      const validation = validateProfileCustomizationDraft(draft);
+      if (!validation.ok) {
+        return { ok: false, errorKey: validation.errorKey };
+      }
+
+      const clean = validation.sanitized;
+      const isAuthed = Boolean(firebaseUser && !needsCloudOnboarding);
+      const targetId = isAuthed && firebaseUser ? firebaseUser.uid : store.currentUser.id;
+
+      const dbRes = await saveProfileToDb(targetId, clean, isAuthed);
+      if (!dbRes.ok) {
+        return {
+          ok: false,
+          errorKey: dbRes.errorKey,
+          serverError: dbRes.serverError,
+        };
+      }
+
+      store.updateProfileCustomization(targetId, {
+        username: dbRes.profile.username,
+        displayName: dbRes.profile.displayName,
+        bio: dbRes.profile.bio,
+        avatarUrl: dbRes.profile.avatarUrl,
+        bannerUrl: dbRes.profile.bannerUrl,
+        bannerPreset: dbRes.profile.bannerPreset,
+        locationLabel: dbRes.profile.locationLabel,
+        interestTags: dbRes.profile.interestTags,
+      });
+
+      if (isAuthed && firebaseUser) {
+        void cloudUpdateUserProfileFields(firebaseUser.uid, {
+          username: dbRes.profile.username,
+          displayName: dbRes.profile.displayName,
+          bioFr: dbRes.profile.bio,
+          bioEn: dbRes.profile.bio,
+          ...(dbRes.profile.locationLabel ? { city: dbRes.profile.locationLabel } : {}),
+          ...(dbRes.profile.avatarUrl && dbRes.profile.avatarUrl.length <= 300
+            ? { avatarUrl: dbRes.profile.avatarUrl }
+            : {}),
+        }).catch(() => undefined);
+      }
+
+      return { ok: true };
+    },
+    [firebaseUser, needsCloudOnboarding, store]
+  );
+
   const toggleCommunityMembership = useCallback(
     (communityId: string) => {
       const isMember = store.currentUser.joinedCommunityIds.includes(communityId);
@@ -735,16 +1032,72 @@ export function VibeProvider({ children }: { children: ReactNode }) {
     [store, firebaseUser, needsCloudOnboarding]
   );
 
-  const updateDmPolicy = useCallback(
-    (policy: 'mutuals_only' | 'community_members') => {
-      const isMinor = getAgeGroup(store.currentUser.birthDate).ageGroup === '15-17';
-      const effectivePolicy = isMinor ? 'restricted_minor' : policy;
-      store.updateDmPolicy(policy);
-      if (firebaseUser && !needsCloudOnboarding) {
-        void cloudUpdateUserProfileFields(firebaseUser.uid, { dmPolicy: effectivePolicy });
+  const safetySettings: UserSafetySettings = useMemo(() => {
+    const ageGroup = getAgeGroup(store.currentUser.birthDate).ageGroup;
+    const base =
+      store.currentUser.safetySettings ??
+      getDefaultSafetySettings(ageGroup, store.currentUser.dmPolicy);
+    return clampSafetySettingsForAge(base, ageGroup);
+  }, [store.currentUser.birthDate, store.currentUser.dmPolicy, store.currentUser.safetySettings]);
+
+  const updateSafetySettings = useCallback(
+    async (
+      patch: Partial<UserSafetySettings>
+    ): Promise<{ ok: boolean; code?: string; error?: string }> => {
+      const activeFirebaseUser = firebaseUser && !needsCloudOnboarding ? firebaseUser : null;
+      const activeProfileId = activeFirebaseUser ? activeFirebaseUser.uid : store.currentUser.id;
+      const ageGroup = getAgeGroup(store.currentUser.birthDate).ageGroup;
+
+      setSafetySaving(true);
+      try {
+        const res = await saveSafetySettingsToDb(activeFirebaseUser, activeProfileId, {
+          ...patch,
+          birthDate: store.currentUser.birthDate,
+        });
+
+        if (!res.ok) {
+          return { ok: false, code: res.code, error: res.error };
+        }
+
+        store.hydrateSafetyState(
+          activeProfileId,
+          res.safety.settings,
+          res.safety.blockedUserIds
+        );
+        setSafetyReportsCount(res.safety.reportsCount);
+
+        if (activeFirebaseUser) {
+          const firestoreDmPolicy =
+            res.safety.settings.dmPolicy === 'nobody'
+              ? ageGroup === '15-17'
+                ? 'restricted_minor'
+                : 'mutuals_only'
+              : res.safety.settings.dmPolicy;
+          void cloudUpdateUserProfileFields(activeFirebaseUser.uid, {
+            dmPolicy: firestoreDmPolicy,
+          }).catch(() => undefined);
+        }
+
+        return { ok: true };
+      } finally {
+        setSafetySaving(false);
       }
     },
-    [store, firebaseUser, needsCloudOnboarding]
+    [firebaseUser, needsCloudOnboarding, store]
+  );
+
+  const updateDmPolicy = useCallback(
+    (policy: 'mutuals_only' | 'community_members' | 'nobody') => {
+      const isMinor = getAgeGroup(store.currentUser.birthDate).ageGroup === '15-17';
+      const effectivePolicy = isMinor
+        ? policy === 'nobody'
+          ? 'nobody'
+          : 'restricted_minor'
+        : policy;
+      store.updateDmPolicy(policy);
+      void updateSafetySettings({ dmPolicy: effectivePolicy });
+    },
+    [store, updateSafetySettings]
   );
 
   const blockUser = useCallback(
@@ -754,8 +1107,16 @@ export function VibeProvider({ children }: { children: ReactNode }) {
         ? store.currentUser.blockedUserIds
         : [...store.currentUser.blockedUserIds, targetUserId];
       store.blockUser(targetUserId);
-      if (firebaseUser && !needsCloudOnboarding) {
-        void cloudUpdateUserProfileFields(firebaseUser.uid, { blockedUserIds: next });
+      const activeFirebaseUser = firebaseUser && !needsCloudOnboarding ? firebaseUser : null;
+      const activeProfileId = activeFirebaseUser ? activeFirebaseUser.uid : store.currentUser.id;
+      void blockUserInDb(activeFirebaseUser, activeProfileId, targetUserId).then((snap) => {
+        if (snap) {
+          store.hydrateSafetyState(activeProfileId, snap.settings, snap.blockedUserIds);
+          setSafetyReportsCount(snap.reportsCount);
+        }
+      });
+      if (activeFirebaseUser) {
+        void cloudUpdateUserProfileFields(activeFirebaseUser.uid, { blockedUserIds: next });
       }
     },
     [store, firebaseUser, needsCloudOnboarding]
@@ -765,8 +1126,16 @@ export function VibeProvider({ children }: { children: ReactNode }) {
     (targetUserId: string) => {
       const next = store.currentUser.blockedUserIds.filter((id) => id !== targetUserId);
       store.unblockUser(targetUserId);
-      if (firebaseUser && !needsCloudOnboarding) {
-        void cloudUpdateUserProfileFields(firebaseUser.uid, { blockedUserIds: next });
+      const activeFirebaseUser = firebaseUser && !needsCloudOnboarding ? firebaseUser : null;
+      const activeProfileId = activeFirebaseUser ? activeFirebaseUser.uid : store.currentUser.id;
+      void unblockUserInDb(activeFirebaseUser, activeProfileId, targetUserId).then((snap) => {
+        if (snap) {
+          store.hydrateSafetyState(activeProfileId, snap.settings, snap.blockedUserIds);
+          setSafetyReportsCount(snap.reportsCount);
+        }
+      });
+      if (activeFirebaseUser) {
+        void cloudUpdateUserProfileFields(activeFirebaseUser.uid, { blockedUserIds: next });
       }
     },
     [store, firebaseUser, needsCloudOnboarding]
@@ -783,8 +1152,15 @@ export function VibeProvider({ children }: { children: ReactNode }) {
     }) => {
       const reportId = makeId('rep');
       store.submitReport({ ...input, id: reportId });
-      if (firebaseUser && !needsCloudOnboarding) {
-        void cloudCreateReport(firebaseUser.uid, reportId, input);
+      const activeFirebaseUser = firebaseUser && !needsCloudOnboarding ? firebaseUser : null;
+      const activeProfileId = activeFirebaseUser ? activeFirebaseUser.uid : store.currentUser.id;
+      void submitSafetyReportToDb(activeFirebaseUser, activeProfileId, input).then((ok) => {
+        if (ok) {
+          setSafetyReportsCount((prev) => prev + 1);
+        }
+      });
+      if (activeFirebaseUser) {
+        void cloudCreateReport(activeFirebaseUser.uid, reportId, input);
       }
     },
     [store, firebaseUser, needsCloudOnboarding]
@@ -928,11 +1304,26 @@ export function VibeProvider({ children }: { children: ReactNode }) {
     ): { ok: boolean; errorKey?: 'unsafeContactInfo' | 'dmNotAllowed' | 'requiredText' } => {
       const msgId = makeId('dm');
       const res = store.sendDirectMessage(recipientId, body, msgId, attachment);
-      if (res.ok && firebaseUser && !needsCloudOnboarding) {
-        const cloudBody =
-          body.trim() || (attachment ? getAttachmentCloudFallbackBody(attachment) : '');
-        if (cloudBody) {
-          void cloudSendDirectMessage(firebaseUser.uid, msgId, recipientId, cloudBody);
+      if (res.ok) {
+        const recipient = store.state.profiles.find((p) => p.id === recipientId);
+        const activeFirebaseUser = firebaseUser && !needsCloudOnboarding ? firebaseUser : null;
+        if (recipient) {
+          const cloudBody =
+            body.trim() || (attachment ? getAttachmentCloudFallbackBody(attachment) : '');
+          void enforceSafetyPolicyOnServer({
+            action: 'send_dm',
+            actorId: activeFirebaseUser ? activeFirebaseUser.uid : store.currentUser.id,
+            targetId: recipient.id,
+            hasSharedCommunity: hasSharedCommunity(store.currentUser, recipient),
+            isMutualFriend:
+              recipient.friendIds.includes(store.currentUser.id) ||
+              store.currentUser.friendIds.includes(recipient.id),
+            firebaseUser: activeFirebaseUser,
+          }).then((decision) => {
+            if (decision.allowed && activeFirebaseUser && cloudBody) {
+              void cloudSendDirectMessage(activeFirebaseUser.uid, msgId, recipientId, cloudBody);
+            }
+          });
         }
       }
       return res;
@@ -1020,6 +1411,52 @@ export function VibeProvider({ children }: { children: ReactNode }) {
     [store.state.posts, store.currentUser.id]
   );
 
+  // Sync newly earned progression badges to PostgreSQL whenever real metrics satisfy badge conditions
+  useEffect(() => {
+    if (!authReady || authStatus === 'welcome') return;
+    const evaluation = evaluateProgressionBadges(
+      {
+        xp: store.currentUser.xp,
+        completedQuestsCount,
+        postsCount: userPostsCount,
+        joinedCommunitiesCount: store.currentUser.joinedCommunityIds.length,
+      },
+      unlockedBadgesMap
+    );
+    const newlyUnlockedIds = evaluation.unlocked
+      .filter((b) => !unlockedBadgesMap[b.definition.id])
+      .map((b) => b.definition.id);
+    if (newlyUnlockedIds.length === 0) return;
+
+    const isAuthed = Boolean(firebaseUser && !needsCloudOnboarding);
+    const targetId = isAuthed && firebaseUser ? firebaseUser.uid : store.currentUser.id;
+    let cancelled = false;
+
+    void syncUnlockedBadgesToDb(targetId, newlyUnlockedIds, isAuthed).then((badges) => {
+      if (cancelled || !badges) return;
+      const nextMap: Record<string, string> = {};
+      for (const b of badges) {
+        nextMap[b.badgeId] = b.unlockedAt;
+      }
+      setUnlockedBadgesMap(nextMap);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    authReady,
+    authStatus,
+    firebaseUser,
+    needsCloudOnboarding,
+    store.currentUser.id,
+    store.currentUser.xp,
+    store.currentUser.joinedCommunityIds.length,
+    completedQuestsCount,
+    userPostsCount,
+    unlockedBadgesMap,
+  ]);
+
   const value: VibeContextValue = useMemo(
     () => ({
       state: store.state,
@@ -1031,6 +1468,12 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       unreadDmCount,
       completedQuestsCount,
       userPostsCount,
+      xpHistory,
+      completedQuestsHistory,
+      unlockedBadgesMap,
+      safetySettings,
+      safetySaving,
+      safetyReportsCount,
       activePillar,
       setActivePillar,
       searchQuery,
@@ -1084,6 +1527,8 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       reactToDiscussion,
       createDiscussion,
       toggleInterest,
+      saveProfileCustomization,
+      updateSafetySettings,
       updateDmPolicy,
       blockUser,
       unblockUser,
@@ -1108,6 +1553,12 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       unreadDmCount,
       completedQuestsCount,
       userPostsCount,
+      xpHistory,
+      completedQuestsHistory,
+      unlockedBadgesMap,
+      safetySettings,
+      safetySaving,
+      safetyReportsCount,
       activePillar,
       searchQuery,
       selectedCommunityId,
@@ -1154,6 +1605,8 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       reactToDiscussion,
       createDiscussion,
       toggleInterest,
+      saveProfileCustomization,
+      updateSafetySettings,
       updateDmPolicy,
       blockUser,
       unblockUser,

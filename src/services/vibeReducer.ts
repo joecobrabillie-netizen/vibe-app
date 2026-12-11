@@ -19,9 +19,12 @@ import {
   toggleArchiveQuestState,
   toggleDirectMessageReactionState,
   toggleUserSuspensionState,
+  updateProfileCustomizationState,
   votePollState,
   votePostPollState,
 } from '../logic/storeState';
+import type { ProfileCustomizationDraft } from '../logic/profileCustomization';
+import { clampSafetySettingsForAge, type UserSafetySettings } from '../logic/safetyPolicy';
 import { getAgeGroup, makeId } from '../logic/vibeRules';
 import {
   DirectMessageAttachment,
@@ -112,7 +115,13 @@ export type Action =
       timestamp?: number;
     }
   | { type: 'TOGGLE_INTEREST'; interestId: string }
-  | { type: 'UPDATE_DM_POLICY'; policy: 'mutuals_only' | 'community_members' }
+  | { type: 'UPDATE_DM_POLICY'; policy: 'mutuals_only' | 'community_members' | 'nobody' }
+  | {
+      type: 'HYDRATE_SAFETY_STATE';
+      profileId: string;
+      settings: UserSafetySettings;
+      blockedUserIds?: string[];
+    }
   | { type: 'BLOCK_USER'; targetUserId: string }
   | { type: 'UNBLOCK_USER'; targetUserId: string }
   | {
@@ -149,7 +158,18 @@ export type Action =
     }
   | { type: 'MARK_DM_THREAD_READ'; partnerId: string }
   | { type: 'DELETE_DIRECT_MESSAGE'; messageId: string }
-  | { type: 'TOGGLE_DM_REACTION'; messageId: string; emoji: string };
+  | { type: 'TOGGLE_DM_REACTION'; messageId: string; emoji: string }
+  | {
+      type: 'UPDATE_PROFILE_CUSTOMIZATION';
+      profileId: string;
+      draft: ProfileCustomizationDraft;
+    }
+  | {
+      type: 'HYDRATE_PROGRESSION_STATE';
+      profileId: string;
+      completedQuestIds: string[];
+      totalRecordedXp: number;
+    };
 
 export type VibeAction = Action;
 
@@ -172,7 +192,22 @@ export function vibeReducer(state: VibeDemoState, action: Action): VibeDemoState
       const seedProfiles = DEMO_SEED_STATE.profiles.filter(
         (p) => !snapshot.cloudUserIds.has(p.id)
       );
-      const mergedProfiles = [...snapshot.users, ...seedProfiles];
+      const existingById = new Map(state.profiles.map((p) => [p.id, p]));
+      const mergedProfiles = [...snapshot.users, ...seedProfiles].map((profile) => {
+        const prevProfile = existingById.get(profile.id);
+        if (!prevProfile) return profile;
+        return {
+          ...profile,
+          ...(prevProfile.bannerUrl !== undefined ? { bannerUrl: prevProfile.bannerUrl } : {}),
+          ...(prevProfile.bannerPreset !== undefined ? { bannerPreset: prevProfile.bannerPreset } : {}),
+          ...(prevProfile.locationLabel !== undefined ? { locationLabel: prevProfile.locationLabel } : {}),
+          ...(prevProfile.interestTags !== undefined ? { interestTags: prevProfile.interestTags } : {}),
+          ...(prevProfile.safetySettings !== undefined ? { safetySettings: prevProfile.safetySettings } : {}),
+          ...(prevProfile.avatarUrl && prevProfile.avatarUrl.startsWith('data:image/')
+            ? { avatarUrl: prevProfile.avatarUrl }
+            : {}),
+        };
+      });
       const hasCurrent = mergedProfiles.some((p) => p.id === uid);
       const fallbackSelf = state.profiles.find((p) => p.id === uid);
       const finalProfiles =
@@ -391,12 +426,48 @@ export function vibeReducer(state: VibeDemoState, action: Action): VibeDemoState
         ...state,
         profiles: state.profiles.map((p) => {
           if (p.id !== state.currentUserId) return p;
-          if (getAgeGroup(p.birthDate).ageGroup === '15-17') {
-            return { ...p, dmPolicy: 'restricted_minor' };
-          }
-          return { ...p, dmPolicy: action.policy };
+          const ageGroup = getAgeGroup(p.birthDate).ageGroup;
+          const nextPolicy =
+            ageGroup === '15-17'
+              ? action.policy === 'nobody'
+                ? 'nobody'
+                : 'restricted_minor'
+              : action.policy;
+          return {
+            ...p,
+            dmPolicy: nextPolicy,
+            ...(p.safetySettings
+              ? {
+                  safetySettings: clampSafetySettingsForAge(
+                    { ...p.safetySettings, dmPolicy: nextPolicy },
+                    ageGroup
+                  ),
+                }
+              : {}),
+          };
         }),
       };
+
+    case 'HYDRATE_SAFETY_STATE': {
+      return {
+        ...state,
+        profiles: state.profiles.map((p) => {
+          if (p.id !== action.profileId) return p;
+          const ageGroup = getAgeGroup(p.birthDate).ageGroup;
+          const clamped = clampSafetySettingsForAge(action.settings, ageGroup);
+          const nextBlocked =
+            action.blockedUserIds !== undefined
+              ? Array.from(new Set(action.blockedUserIds.filter((id) => id !== p.id)))
+              : p.blockedUserIds;
+          return {
+            ...p,
+            dmPolicy: clamped.dmPolicy,
+            safetySettings: clamped,
+            blockedUserIds: nextBlocked,
+          };
+        }),
+      };
+    }
 
     case 'BLOCK_USER':
       if (action.targetUserId === state.currentUserId) return state;
@@ -480,5 +551,44 @@ export function vibeReducer(state: VibeDemoState, action: Action): VibeDemoState
 
     case 'TOGGLE_DM_REACTION':
       return toggleDirectMessageReactionState(state, action.messageId, action.emoji);
+
+    case 'UPDATE_PROFILE_CUSTOMIZATION':
+      return updateProfileCustomizationState(state, action.profileId, action.draft);
+
+    case 'HYDRATE_PROGRESSION_STATE': {
+      const { profileId, completedQuestIds, totalRecordedXp } = action;
+      const seedProfile = DEMO_SEED_STATE.profiles.find((p) => p.id === profileId);
+      const nextQuestProgress = { ...(state.questProgress[profileId] ?? {}) };
+      let questChanged = false;
+      for (const qId of completedQuestIds) {
+        if (nextQuestProgress[qId] !== 'completed') {
+          nextQuestProgress[qId] = 'completed';
+          questChanged = true;
+        }
+      }
+
+      const targetXpFloor = seedProfile ? seedProfile.xp + Math.max(0, totalRecordedXp) : null;
+      let xpChanged = false;
+      const nextProfiles =
+        targetXpFloor !== null
+          ? state.profiles.map((p) => {
+              if (p.id !== profileId) return p;
+              if (p.xp >= targetXpFloor) return p;
+              xpChanged = true;
+              return { ...p, xp: targetXpFloor };
+            })
+          : state.profiles;
+
+      if (!questChanged && !xpChanged) return state;
+
+      return {
+        ...state,
+        profiles: nextProfiles,
+        questProgress: {
+          ...state.questProgress,
+          [profileId]: nextQuestProgress,
+        },
+      };
+    }
   }
 }

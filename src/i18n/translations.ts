@@ -232,6 +232,170 @@ export interface TranslationDictionary {
     statsQuests: string;
     statsCommunities: string;
     openAdminPanel: string;
+    editProfileBtn: string;
+    customizeTitle: string;
+    customizeSubtitle: string;
+    tabEdit: string;
+    tabPreview: string;
+    livePreviewTitle: string;
+    previewHint: string;
+    bannerSectionLabel: string;
+    uploadBannerBtn: string;
+    resetBannerBtn: string;
+    avatarSectionLabel: string;
+    uploadAvatarBtn: string;
+    studioAvatarsLabel: string;
+    displayNameLabel: string;
+    usernameLabel: string;
+    bioLabel: string;
+    bioPlaceholder: string;
+    locationLabel: string;
+    locationPlaceholder: string;
+    locationPrivacyHint: string;
+    clearLocationAria: string;
+    tagsSectionLabel: string;
+    tagsPlaceholder: string;
+    addTagBtn: string;
+    tagsSuggestionsLabel: string;
+    tagsLimitHint: string;
+    removeTagAria: string;
+    saveProfileBtn: string;
+    savingProfileBtn: string;
+    savedProfileToast: string;
+    backToEditBtn: string;
+    unsavedChangesBadge: string;
+    errUsernameInvalid: string;
+    errDisplayNameShort: string;
+    errBioUnsafe: string;
+    errPreciseAddress: string;
+    errInvalidImage: string;
+    errSaveFailed: string;
+    progressionTitle: string;
+    progressionSubtitle: string;
+    levelLabel: string;
+    nextLevelLabel: string;
+    xpNeededExact: string;
+    rankTierPrefix: string;
+    nextRankInPrefix: string;
+    badgesEarnedTitle: string;
+    badgesToUnlockTitle: string;
+    rarityFilterLabel: string;
+    rarityAll: string;
+    rarityRare: string;
+    rarityEpic: string;
+    rarityLegendary: string;
+    conditionLabel: string;
+    unlockedLabel: string;
+    noBadgesEarned: string;
+    allBadgesUnlocked: string;
+    historySectionTitle: string;
+    xpHistoryTab: string;
+    questsHistoryTab: string;
+    noXpHistoryTitle: string;
+    noXpHistoryDesc: string;
+    noQuestsHistoryTitle: string;
+    noQuestsHistoryDesc: string;
+    actionQuestCompleted: string;
+    actionPostPublished: string;
+    goToSidequestCta: string;
+    goToVibeCta: string;
+    navAriaLabel: string;
+    navTabs: {
+      publications: string;
+      activities: string;
+      badges: string;
+      communities: string;
+    };
+    publicationsTitle: string;
+    publicationsSubtitle: string;
+    newPublicationBtn: string;
+    emptyPublicationsTitle: string;
+    emptyPublicationsDesc: string;
+    emptyPublicationsCta: string;
+    openCommunityFeedBtn: string;
+    activitiesTitle: string;
+    activitiesSubtitle: string;
+    activityFilters: {
+      all: string;
+      post: string;
+      quest: string;
+      comment: string;
+      discussion: string;
+    };
+    activityBadges: {
+      post: string;
+      quest: string;
+      comment: string;
+      discussion: string;
+    };
+    emptyActivitiesTitle: string;
+    emptyActivitiesDesc: string;
+    emptyFilteredActivities: string;
+    viewInAppBtn: string;
+    communitiesTitle: string;
+    communitiesSubtitle: string;
+    discoverCommunitiesCta: string;
+    leaveCommunityBtn: string;
+    emptyCommunitiesTitle: string;
+    emptyCommunitiesDesc: string;
+    membersCountLabel: string;
+    minorSafeTag: string;
+    safety: {
+      sectionTitle: string;
+      sectionSubtitle: string;
+      minorProtectionBadge: string;
+      adultProtectionBadge: string;
+      minorBannerTitle: string;
+      minorBannerDesc: string;
+      crossAgeRuleNote: string;
+      lockedForMinors: string;
+      savingLabel: string;
+      savedToast: string;
+      minorBlockedToast: string;
+      errorToast: string;
+      privacyGroupTitle: string;
+      profileVisibilityLabel: string;
+      profileVisibilityHint: string;
+      dmPolicyLabel: string;
+      dmPolicyHint: string;
+      commentPolicyLabel: string;
+      commentPolicyHint: string;
+      communitiesVisibilityLabel: string;
+      communitiesVisibilityHint: string;
+      options: {
+        public: string;
+        everyone: string;
+        community_members: string;
+        mutuals_only: string;
+        restricted_minor: string;
+        private: string;
+        nobody: string;
+      };
+      notificationsTitle: string;
+      notificationsSubtitle: string;
+      notifMessagesLabel: string;
+      notifMessagesDesc: string;
+      notifCommentsLabel: string;
+      notifCommentsDesc: string;
+      notifQuestsLabel: string;
+      notifQuestsDesc: string;
+      notifCommunityLabel: string;
+      notifCommunityDesc: string;
+      blockedSectionTitle: string;
+      blockedSectionSubtitle: string;
+      blockPickerLabel: string;
+      blockPickerPlaceholder: string;
+      blockUserBtn: string;
+      blockedToast: string;
+      unblockedToast: string;
+      noMoreMembersToBlock: string;
+      reportSectionTitle: string;
+      reportSectionSubtitle: string;
+      reportTargetLabel: string;
+      reportGeneralOption: string;
+      reportActionBtn: string;
+      reportsSubmittedLabel: string;
+    };
   };
   admin: {
     title: string;
@@ -327,6 +491,7 @@ export interface TranslationDictionary {
     unsafeContactInfo: string;
     rateLimitReached: string;
     dmNotAllowed: string;
+    commentsRestricted: string;
   };
   pwa: {
     title: string;
@@ -724,6 +889,186 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       statsQuests: 'Quêtes réussies',
       statsCommunities: 'Communautés',
       openAdminPanel: 'Ouvrir la console Admin',
+      editProfileBtn: 'Modifier mon profil',
+      customizeTitle: 'Personnaliser mon profil',
+      customizeSubtitle:
+        'Modifie ta bannière, ton identité et tes centres d’intérêt, puis prévisualise avant d’enregistrer.',
+      tabEdit: 'Éditer',
+      tabPreview: 'Prévisualiser',
+      livePreviewTitle: 'Aperçu en direct',
+      previewHint: 'Voici exactement comment ton profil apparaîtra une fois enregistré.',
+      bannerSectionLabel: 'Bannière de profil',
+      uploadBannerBtn: 'Importer une image',
+      resetBannerBtn: 'Utiliser un thème',
+      avatarSectionLabel: 'Photo de profil',
+      uploadAvatarBtn: 'Changer la photo',
+      studioAvatarsLabel: 'Ou choisir un avatar VIBE',
+      displayNameLabel: 'Nom affiché',
+      usernameLabel: 'Nom d’utilisateur',
+      bioLabel: 'Biographie',
+      bioPlaceholder:
+        'Parle de tes projets, ta vibe créative ou ce que tu explores en ce moment...',
+      locationLabel: 'Localisation (facultative)',
+      locationPlaceholder: 'ex. Lyon, France ou Bretagne',
+      locationPrivacyHint:
+        'Ville, région ou pays uniquement — n’indique jamais d’adresse précise ni de code postal.',
+      clearLocationAria: 'Effacer la localisation',
+      tagsSectionLabel: 'Centres d’intérêt (étiquettes)',
+      tagsPlaceholder: 'Ajouter un intérêt (ex. Vinyles)...',
+      addTagBtn: 'Ajouter',
+      tagsSuggestionsLabel: 'Suggestions rapides',
+      tagsLimitHint: 'Jusqu’à 10 étiquettes colorées',
+      removeTagAria: 'Retirer',
+      saveProfileBtn: 'Enregistrer',
+      savingProfileBtn: 'Enregistrement...',
+      savedProfileToast: 'Profil mis à jour et enregistré !',
+      backToEditBtn: 'Retour à l’édition',
+      unsavedChangesBadge: 'Aperçu avant enregistrement',
+      errUsernameInvalid:
+        'Le nom d’utilisateur doit contenir 3 à 32 caractères (lettres, chiffres, . _ -).',
+      errDisplayNameShort: 'Le nom affiché doit contenir au moins 2 caractères.',
+      errBioUnsafe:
+        'Pour protéger la communauté, évite les e-mails, téléphones ou liens dans ta bio.',
+      errPreciseAddress:
+        'Indique uniquement une ville, région ou pays (aucune rue, numéro ni code postal).',
+      errInvalidImage: 'Format d’image invalide ou fichier trop volumineux.',
+      errSaveFailed: 'Impossible d’enregistrer le profil pour le moment. Réessaie.',
+      progressionTitle: 'Progression & Niveaux',
+      progressionSubtitle: 'Chaque point d’XP provient de tes actions réelles sur SIDEQUEST et VIBE.',
+      levelLabel: 'Niveau',
+      nextLevelLabel: 'Niveau suivant',
+      xpNeededExact: 'XP nécessaires pour atteindre le niveau',
+      rankTierPrefix: 'Rang actuel',
+      nextRankInPrefix: 'Prochain rang dans',
+      badgesEarnedTitle: 'Badges obtenus',
+      badgesToUnlockTitle: 'Badges à débloquer',
+      rarityFilterLabel: 'Filtrer par rareté',
+      rarityAll: 'Tous',
+      rarityRare: 'Rare',
+      rarityEpic: 'Épique',
+      rarityLegendary: 'Légendaire',
+      conditionLabel: 'Condition',
+      unlockedLabel: 'Obtenu',
+      noBadgesEarned: 'Aucun badge obtenu dans cette catégorie pour le moment.',
+      allBadgesUnlocked: 'Incroyable ! Tu as débloqué tous les badges de cette catégorie.',
+      historySectionTitle: 'Historique de progression',
+      xpHistoryTab: 'Historique des XP',
+      questsHistoryTab: 'Quêtes réussies',
+      noXpHistoryTitle: 'Aucun gain d’XP enregistré pour l’instant',
+      noXpHistoryDesc: 'Valide une quête SIDEQUEST ou publie sur VIBE pour enregistrer tes premiers XP réels.',
+      noQuestsHistoryTitle: 'Aucune quête réussie enregistrée',
+      noQuestsHistoryDesc: 'Termine une mission dans SIDEQUEST pour la voir apparaître ici.',
+      actionQuestCompleted: 'Quête SIDEQUEST',
+      actionPostPublished: 'Publication VIBE',
+      goToSidequestCta: 'Voir SIDEQUEST',
+      goToVibeCta: 'Publier sur VIBE',
+      navAriaLabel: 'Sections du profil',
+      navTabs: {
+        publications: 'Publications',
+        activities: 'Activités',
+        badges: 'Badges',
+        communities: 'Communautés',
+      },
+      publicationsTitle: 'Mes publications',
+      publicationsSubtitle: 'Toutes tes créations et idées partagées dans tes cercles VIBE.',
+      newPublicationBtn: 'Nouvelle publication',
+      emptyPublicationsTitle: 'Aucune publication pour le moment',
+      emptyPublicationsDesc:
+        'Partage un projet, un son ou une idée dans une communauté pour voir apparaître tes publications ici.',
+      emptyPublicationsCta: 'Créer ma première publication',
+      openCommunityFeedBtn: 'Ouvrir le fil',
+      activitiesTitle: 'Activités récentes sur VIBE',
+      activitiesSubtitle:
+        'Tes publications, quêtes SIDEQUEST, commentaires et discussions réels, par ordre chronologique.',
+      activityFilters: {
+        all: 'Tout',
+        post: 'Publications',
+        quest: 'Quêtes',
+        comment: 'Commentaires',
+        discussion: 'Discussions',
+      },
+      activityBadges: {
+        post: 'Publication',
+        quest: 'Quête',
+        comment: 'Commentaire',
+        discussion: 'Discussion',
+      },
+      emptyActivitiesTitle: 'Aucune activité enregistrée',
+      emptyActivitiesDesc:
+        'Commence par publier sur VIBE, commenter un post ou valider une quête SIDEQUEST pour suivre ton parcours ici.',
+      emptyFilteredActivities: 'Aucune activité dans cette catégorie pour le moment.',
+      viewInAppBtn: 'Voir',
+      communitiesTitle: 'Communautés rejointes',
+      communitiesSubtitle: 'Les cercles créatifs que tu suis actuellement sur VIBE.',
+      discoverCommunitiesCta: 'Découvrir des communautés',
+      leaveCommunityBtn: 'Quitter',
+      emptyCommunitiesTitle: 'Aucune communauté rejointe',
+      emptyCommunitiesDesc:
+        'Explore les cercles créatifs sur VIBE pour rejoindre des communautés qui correspondent à tes centres d’intérêt.',
+      membersCountLabel: 'membres',
+      minorSafeTag: 'Sécurisé 15-30',
+      safety: {
+        sectionTitle: 'Sécurité & Protection',
+        sectionSubtitle:
+          'Contrôle précisément ta confidentialité, tes interactions et tes alertes. Chaque règle est vérifiée et appliquée côté serveur.',
+        minorProtectionBadge: 'Protection 15–17 ans active',
+        adultProtectionBadge: 'Espace 18–30 ans',
+        minorBannerTitle: 'Protection renforcée des mineurs (15–17 ans)',
+        minorBannerDesc:
+          'Les options publiques et les échanges privés avec des adultes (18–30 ans) sont verrouillés côté serveur et ne peuvent pas être contournés.',
+        crossAgeRuleNote:
+          'Règle VIBE intangible : aucun message privé n’est autorisé entre un compte mineur (15–17 ans) et un compte adulte (18–30 ans).',
+        lockedForMinors: 'Verrouillé 15–17',
+        savingLabel: 'Enregistrement…',
+        savedToast: 'Paramètres de sécurité enregistrés.',
+        minorBlockedToast:
+          'Action bloquée : cette option est incompatible avec la protection des mineurs (15–17 ans).',
+        errorToast: 'Impossible d’enregistrer ce paramètre pour le moment.',
+        privacyGroupTitle: 'Confidentialité & interactions',
+        profileVisibilityLabel: 'Qui peut consulter ton profil',
+        profileVisibilityHint: 'Définit qui peut voir ta bio, tes statistiques et ta bannière.',
+        dmPolicyLabel: 'Qui peut t’envoyer des messages privés',
+        dmPolicyHint: 'Toujours filtré selon les règles d’âge entre 15–17 et 18–30 ans.',
+        commentPolicyLabel: 'Qui peut commenter tes publications',
+        commentPolicyHint: 'Appliqué directement à chaque tentative de commentaire.',
+        communitiesVisibilityLabel: 'Visibilité des communautés rejointes',
+        communitiesVisibilityHint: 'Choisis qui peut voir la liste de tes cercles créatifs.',
+        options: {
+          public: 'Public',
+          everyone: 'Tout le monde',
+          community_members: 'Membres communs',
+          mutuals_only: 'Amis uniquement',
+          restricted_minor: 'Amis 15–17 uniquement',
+          private: 'Privé (moi seul)',
+          nobody: 'Personne',
+        },
+        notificationsTitle: 'Contrôle des notifications',
+        notificationsSubtitle: 'Active uniquement les alertes utiles à ton rythme sur VIBE.',
+        notifMessagesLabel: 'Messages privés',
+        notifMessagesDesc: 'Alerte lors d’un nouveau message autorisé.',
+        notifCommentsLabel: 'Commentaires',
+        notifCommentsDesc: 'Alerte quand un membre répond à tes publications.',
+        notifQuestsLabel: 'Quêtes SIDEQUEST',
+        notifQuestsDesc: 'Rappels de progression et validation de quêtes.',
+        notifCommunityLabel: 'Vie des communautés',
+        notifCommunityDesc: 'Nouveautés et discussions dans tes cercles rejoints.',
+        blockedSectionTitle: 'Utilisateurs bloqués',
+        blockedSectionSubtitle:
+          'Un compte bloqué ne peut plus t’envoyer de message, commenter tes publications ni voir ton profil.',
+        blockPickerLabel: 'Bloquer un membre',
+        blockPickerPlaceholder: 'Choisir un membre…',
+        blockUserBtn: 'Bloquer',
+        blockedToast: 'Utilisateur bloqué et synchronisé.',
+        unblockedToast: 'Utilisateur débloqué.',
+        noMoreMembersToBlock: 'Aucun autre membre disponible à bloquer.',
+        reportSectionTitle: 'Signaler un comportement',
+        reportSectionSubtitle:
+          'Tu rencontres un problème ou un comportement suspect ? Envoie un signalement sécurisé à la modération.',
+        reportTargetLabel: 'Membre ou situation à signaler',
+        reportGeneralOption: 'Autre comportement ou sécurité générale',
+        reportActionBtn: 'Signaler',
+        reportsSubmittedLabel: 'signalements transmis',
+      },
     },
     admin: {
       title: 'Espace Administration & Modération',
@@ -820,6 +1165,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
         'Pour protéger la communauté (15-17 ans inclus), les e-mails, numéros de téléphone et liens externes sont bloqués.',
       rateLimitReached: 'Limite atteinte : maximum 5 publications par minute.',
       dmNotAllowed: 'La messagerie directe avec ce membre est restreinte par les règles de sécurité.',
+      commentsRestricted:
+        'Les commentaires sur cette publication sont restreints par les paramètres de sécurité de l’auteur.',
     },
     pwa: {
       title: 'Installer sur mobile (PWA)',
@@ -1223,6 +1570,186 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       statsQuests: 'Quests done',
       statsCommunities: 'Communities',
       openAdminPanel: 'Open Admin Console',
+      editProfileBtn: 'Edit my profile',
+      customizeTitle: 'Customize my profile',
+      customizeSubtitle:
+        'Update your banner, identity, and interest tags, then preview before saving.',
+      tabEdit: 'Edit',
+      tabPreview: 'Preview',
+      livePreviewTitle: 'Live preview',
+      previewHint: 'This is exactly how your profile will look once saved.',
+      bannerSectionLabel: 'Profile banner',
+      uploadBannerBtn: 'Upload image',
+      resetBannerBtn: 'Use pastel theme',
+      avatarSectionLabel: 'Profile photo',
+      uploadAvatarBtn: 'Upload photo',
+      studioAvatarsLabel: 'Or pick a VIBE avatar',
+      displayNameLabel: 'Display name',
+      usernameLabel: 'Username',
+      bioLabel: 'Bio',
+      bioPlaceholder:
+        'Share your creative vibe, current projects, or what you are exploring...',
+      locationLabel: 'Location (optional)',
+      locationPlaceholder: 'e.g. Lyon, France or Quebec',
+      locationPrivacyHint:
+        'City, region, or country only — never enter a street address or postal code.',
+      clearLocationAria: 'Clear location',
+      tagsSectionLabel: 'Interest tags',
+      tagsPlaceholder: 'Add an interest (e.g. Vinyl)...',
+      addTagBtn: 'Add',
+      tagsSuggestionsLabel: 'Quick suggestions',
+      tagsLimitHint: 'Up to 10 colorful tags',
+      removeTagAria: 'Remove',
+      saveProfileBtn: 'Save changes',
+      savingProfileBtn: 'Saving...',
+      savedProfileToast: 'Profile updated and saved!',
+      backToEditBtn: 'Back to edit',
+      unsavedChangesBadge: 'Preview before saving',
+      errUsernameInvalid:
+        'Username must be 3 to 32 characters (letters, numbers, . _ -).',
+      errDisplayNameShort: 'Display name must be at least 2 characters.',
+      errBioUnsafe:
+        'To protect the community, avoid emails, phone numbers, or links in your bio.',
+      errPreciseAddress:
+        'Please enter a city, region, or country only (no street address or postal code).',
+      errInvalidImage: 'Invalid image format or file too large.',
+      errSaveFailed: 'Unable to save your profile right now. Please try again.',
+      progressionTitle: 'Progression & Levels',
+      progressionSubtitle: 'Every XP point comes strictly from real actions completed on SIDEQUEST and VIBE.',
+      levelLabel: 'Level',
+      nextLevelLabel: 'Next level',
+      xpNeededExact: 'XP needed to reach level',
+      rankTierPrefix: 'Current rank',
+      nextRankInPrefix: 'Next rank in',
+      badgesEarnedTitle: 'Earned Badges',
+      badgesToUnlockTitle: 'Badges to Unlock',
+      rarityFilterLabel: 'Filter by rarity',
+      rarityAll: 'All',
+      rarityRare: 'Rare',
+      rarityEpic: 'Epic',
+      rarityLegendary: 'Legendary',
+      conditionLabel: 'Condition',
+      unlockedLabel: 'Unlocked',
+      noBadgesEarned: 'No badges earned in this category yet.',
+      allBadgesUnlocked: 'Amazing! You unlocked every badge in this category.',
+      historySectionTitle: 'Progression History',
+      xpHistoryTab: 'XP History',
+      questsHistoryTab: 'Completed Quests',
+      noXpHistoryTitle: 'No XP gains recorded yet',
+      noXpHistoryDesc: 'Complete a SIDEQUEST or publish a post on VIBE to record your first real XP.',
+      noQuestsHistoryTitle: 'No completed quests recorded yet',
+      noQuestsHistoryDesc: 'Complete a mission in SIDEQUEST to see it logged here.',
+      actionQuestCompleted: 'SIDEQUEST Mission',
+      actionPostPublished: 'VIBE Post',
+      goToSidequestCta: 'Explore SIDEQUEST',
+      goToVibeCta: 'Post on VIBE',
+      navAriaLabel: 'Profile sections',
+      navTabs: {
+        publications: 'Publications',
+        activities: 'Activities',
+        badges: 'Badges',
+        communities: 'Communities',
+      },
+      publicationsTitle: 'My publications',
+      publicationsSubtitle: 'All creations and ideas you have shared across your VIBE circles.',
+      newPublicationBtn: 'New post',
+      emptyPublicationsTitle: 'No publications yet',
+      emptyPublicationsDesc:
+        'Share a project, track, or idea in a community to see your posts appear here.',
+      emptyPublicationsCta: 'Create my first post',
+      openCommunityFeedBtn: 'Open feed',
+      activitiesTitle: 'Recent activity on VIBE',
+      activitiesSubtitle:
+        'Your real posts, SIDEQUEST missions, comments, and discussions in chronological order.',
+      activityFilters: {
+        all: 'All',
+        post: 'Posts',
+        quest: 'Quests',
+        comment: 'Comments',
+        discussion: 'Discussions',
+      },
+      activityBadges: {
+        post: 'Post',
+        quest: 'Quest',
+        comment: 'Comment',
+        discussion: 'Discussion',
+      },
+      emptyActivitiesTitle: 'No activity recorded yet',
+      emptyActivitiesDesc:
+        'Start by posting on VIBE, commenting on a post, or completing a SIDEQUEST to track your journey here.',
+      emptyFilteredActivities: 'No activity in this category yet.',
+      viewInAppBtn: 'View',
+      communitiesTitle: 'Joined communities',
+      communitiesSubtitle: 'The creative circles you are currently part of on VIBE.',
+      discoverCommunitiesCta: 'Discover communities',
+      leaveCommunityBtn: 'Leave',
+      emptyCommunitiesTitle: 'No communities joined yet',
+      emptyCommunitiesDesc:
+        'Explore VIBE creative circles to join communities that match your interests.',
+      membersCountLabel: 'members',
+      minorSafeTag: '15-30 Safe',
+      safety: {
+        sectionTitle: 'Safety & Protection',
+        sectionSubtitle:
+          'Control your privacy, interactions, and alerts. Every setting is verified and enforced server-side.',
+        minorProtectionBadge: '15–17 Protection Active',
+        adultProtectionBadge: '18–30 Space',
+        minorBannerTitle: 'Enhanced Minor Protection (Ages 15–17)',
+        minorBannerDesc:
+          'Public visibility and private messages with adults (18–30) are locked server-side and cannot be bypassed.',
+        crossAgeRuleNote:
+          'Strict VIBE safeguard: direct messages between minor accounts (15–17) and adult accounts (18–30) are always blocked.',
+        lockedForMinors: 'Locked 15–17',
+        savingLabel: 'Saving…',
+        savedToast: 'Safety settings saved.',
+        minorBlockedToast:
+          'Blocked: this option conflicts with minor protection rules (ages 15–17).',
+        errorToast: 'Could not save this safety setting right now.',
+        privacyGroupTitle: 'Privacy & Interactions',
+        profileVisibilityLabel: 'Who can view your profile',
+        profileVisibilityHint: 'Controls who can see your bio, stats, and banner.',
+        dmPolicyLabel: 'Who can send you direct messages',
+        dmPolicyHint: 'Always filtered by strict 15–17 vs. 18–30 age boundaries.',
+        commentPolicyLabel: 'Who can comment on your posts',
+        commentPolicyHint: 'Enforced on every incoming comment attempt.',
+        communitiesVisibilityLabel: 'Joined communities visibility',
+        communitiesVisibilityHint: 'Choose who can view your list of creative circles.',
+        options: {
+          public: 'Public',
+          everyone: 'Everyone',
+          community_members: 'Shared communities',
+          mutuals_only: 'Friends only',
+          restricted_minor: '15–17 friends only',
+          private: 'Private (only me)',
+          nobody: 'Nobody',
+        },
+        notificationsTitle: 'Notification Controls',
+        notificationsSubtitle: 'Keep only the alerts that matter to your VIBE rhythm.',
+        notifMessagesLabel: 'Direct messages',
+        notifMessagesDesc: 'Alert when an authorized direct message arrives.',
+        notifCommentsLabel: 'Comments',
+        notifCommentsDesc: 'Alert when someone replies to your posts.',
+        notifQuestsLabel: 'SIDEQUEST missions',
+        notifQuestsDesc: 'Progress reminders and completed quest alerts.',
+        notifCommunityLabel: 'Community activity',
+        notifCommunityDesc: 'Updates and discussions in your joined circles.',
+        blockedSectionTitle: 'Blocked Users',
+        blockedSectionSubtitle:
+          'Blocked accounts cannot message you, comment on your posts, or view your profile.',
+        blockPickerLabel: 'Block a member',
+        blockPickerPlaceholder: 'Select a member…',
+        blockUserBtn: 'Block',
+        blockedToast: 'User blocked and synced.',
+        unblockedToast: 'User unblocked.',
+        noMoreMembersToBlock: 'No other members available to block.',
+        reportSectionTitle: 'Report a User or Behavior',
+        reportSectionSubtitle:
+          'Facing an issue or unsafe behavior? Send a protected report directly to moderation.',
+        reportTargetLabel: 'Member or issue to report',
+        reportGeneralOption: 'Other behavior or general safety concern',
+        reportActionBtn: 'Report',
+        reportsSubmittedLabel: 'reports submitted',
+      },
     },
     admin: {
       title: 'Admin & Moderation Console',
@@ -1319,6 +1846,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
         'To protect all members (including ages 15-17), emails, phone numbers, and external links are blocked.',
       rateLimitReached: 'Rate limit reached: maximum 5 posts per minute.',
       dmNotAllowed: 'Direct messaging with this member is restricted by safety settings.',
+      commentsRestricted:
+        'Comments on this post are restricted by the author’s safety settings.',
     },
     pwa: {
       title: 'Install on Mobile (PWA)',

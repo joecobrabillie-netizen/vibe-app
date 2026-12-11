@@ -14,6 +14,10 @@ import {
 } from '../types/vibe';
 import { toggleMessageReactionMap } from './chatMedia';
 import {
+  validateProfileCustomizationDraft,
+  type ProfileCustomizationDraft,
+} from './profileCustomization';
+import {
   calculateCappedPostXp,
   canCreatePostWithinRateLimit,
   canModerate,
@@ -950,5 +954,35 @@ export function toggleDirectMessageReactionState(
     ),
   };
 }
+
+export function updateProfileCustomizationState(
+  prev: VibeDemoState,
+  profileId: string,
+  draft: ProfileCustomizationDraft
+): VibeDemoState {
+  const validation = validateProfileCustomizationDraft(draft);
+  if (!validation.ok) return prev;
+  const clean = validation.sanitized;
+
+  return {
+    ...prev,
+    profiles: prev.profiles.map((p) => {
+      if (p.id !== profileId) return p;
+      return {
+        ...p,
+        username: clean.username,
+        displayName: clean.displayName,
+        bio: { fr: clean.bio, en: clean.bio },
+        avatarUrl: clean.avatarUrl || p.avatarUrl,
+        bannerUrl: clean.bannerUrl,
+        bannerPreset: clean.bannerPreset,
+        locationLabel: clean.locationLabel,
+        city: clean.locationLabel,
+        interestTags: clean.interestTags,
+      };
+    }),
+  };
+}
+
 
 

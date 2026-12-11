@@ -964,6 +964,12 @@ export async function cloudVotePoll(
 export async function cloudUpdateUserProfileFields(
   uid: string,
   fields: Partial<{
+    username: string;
+    displayName: string;
+    bioFr: string;
+    bioEn: string;
+    city: string;
+    avatarUrl: string;
     interests: string[];
     joinedCommunityIds: string[];
     blockedUserIds: string[];
@@ -973,6 +979,18 @@ export async function cloudUpdateUserProfileFields(
   const path = `users/${uid}`;
   try {
     const payload: Record<string, unknown> = { updatedAt: serverTimestamp() };
+    if (fields.username && fields.username.length >= 3 && fields.username.length <= 32) {
+      payload.username = fields.username;
+    }
+    if (fields.displayName && fields.displayName.length >= 2 && fields.displayName.length <= 60) {
+      payload.displayName = fields.displayName;
+    }
+    if (typeof fields.bioFr === 'string') payload.bioFr = fields.bioFr.slice(0, 240);
+    if (typeof fields.bioEn === 'string') payload.bioEn = fields.bioEn.slice(0, 240);
+    if (fields.city && fields.city.trim().length >= 1) payload.city = fields.city.trim().slice(0, 60);
+    if (fields.avatarUrl && fields.avatarUrl.length <= 300) {
+      payload.avatarUrl = fields.avatarUrl;
+    }
     if (fields.interests) payload.interests = fields.interests.slice(0, 10);
     if (fields.joinedCommunityIds) {
       payload.joinedCommunityIds = fields.joinedCommunityIds.slice(0, 20);
