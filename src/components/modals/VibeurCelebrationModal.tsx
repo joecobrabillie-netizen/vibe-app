@@ -48,7 +48,7 @@ export function VibeurCelebrationModal() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 16 }}
             transition={SPRING_SHEET}
-            className="relative w-full max-w-md rounded-3xl border-2 border-[#FF4D8D] bg-[#14141F] text-white p-6 text-center shadow-[0_0_45px_rgba(255,62,138,0.45)] overflow-hidden"
+            className="relative w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-3xl border-2 border-[#FF4D8D] bg-[#14141F] text-white p-6 text-center shadow-[0_0_45px_rgba(255,62,138,0.45)]"
           >
             {/* Ambient Gradient Glow */}
             <div
@@ -60,7 +60,7 @@ export function VibeurCelebrationModal() {
               type="button"
               onClick={dismissVibeurCelebration}
               aria-label={t.pwa.close}
-              className="relative z-10 ml-auto w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors cursor-pointer"
+              className="relative z-10 ml-auto min-w-[44px] min-h-[44px] rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -129,7 +129,7 @@ export function VibeurCelebrationModal() {
                 whileTap={{ scale: 0.96 }}
                 transition={SPRING_SNAPPY}
                 onClick={dismissVibeurCelebration}
-                className="w-full min-h-[44px] mt-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FF3E8A] via-[#FF6B5A] to-[#FF962E] text-white font-display text-sm font-extrabold tracking-wide shadow-lg hover:opacity-95 transition-opacity cursor-pointer"
+                className="w-full min-h-[44px] mt-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#FF3E8A] via-[#FF6B5A] to-[#FF962E] text-white font-display text-sm font-extrabold tracking-wide shadow-lg hover:opacity-95 transition-[opacity,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
               >
                 {t.sidequest.celebrationCta}
               </motion.button>

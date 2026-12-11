@@ -69,7 +69,7 @@ export function RanksDrawerModal({ isOpen, onClose }: RanksDrawerModalProps) {
                 transition={SPRING_SNAPPY}
                 onClick={onClose}
                 aria-label={t.pwa.close}
-                className="min-h-[38px] min-w-[38px] rounded-xl border-2 border-[#14141F]/20 dark:border-white/15 inline-flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
+                className="min-h-[44px] min-w-[44px] rounded-xl border-2 border-[#14141F]/20 dark:border-white/15 inline-flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0 touch-manipulation active:scale-95 transition-transform duration-100"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </motion.button>

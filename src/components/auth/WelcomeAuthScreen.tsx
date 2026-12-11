@@ -509,7 +509,7 @@ export function WelcomeAuthScreen() {
                   type="button"
                   onClick={toggleLocale}
                   aria-label={`${t.controls.language}: ${locale.toUpperCase()}`}
-                  className="vibe-btn-brutal min-h-[38px] px-3 py-1.5 rounded-xl bg-[#FFE99E] dark:bg-[#1A1730] text-xs font-extrabold text-[#14141F] dark:text-white inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="vibe-btn-brutal min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-xl bg-[#FFE99E] dark:bg-[#1A1730] text-xs font-extrabold text-[#14141F] dark:text-white inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 touch-manipulation active:scale-95 transition-transform duration-100"
                 >
                   <span className="font-mono uppercase">{locale}</span>
                   <Globe className="w-3.5 h-3.5" aria-hidden="true" />
@@ -670,7 +670,7 @@ export function WelcomeAuthScreen() {
                     <button
                       type="button"
                       onClick={continueAsGuest}
-                      className="min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold text-[#14141F]/80 dark:text-slate-300 hover:text-[#14141F] dark:hover:text-white underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                      className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl text-xs font-bold text-[#14141F]/80 dark:text-slate-300 hover:text-[#14141F] dark:hover:text-white underline underline-offset-4 cursor-pointer whitespace-nowrap touch-manipulation active:scale-95 transition-transform duration-100"
                     >
                       {t.auth.continueGuest}
                     </button>
@@ -685,7 +685,7 @@ export function WelcomeAuthScreen() {
                         setSlideDirection(1);
                         setMode('login');
                       }}
-                      className="vibe-btn-brutal min-h-[46px] px-5 py-2.5 rounded-xl bg-[#FFE69A] hover:bg-white dark:bg-[#FF6B4A] text-sm font-extrabold text-[#14141F] inline-flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+                      className="vibe-btn-brutal min-h-[46px] min-w-[44px] px-5 py-2.5 rounded-xl bg-[#FFE69A] hover:bg-white dark:bg-[#FF6B4A] text-sm font-extrabold text-[#14141F] inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap shrink-0 touch-manipulation active:scale-95 transition-transform duration-100"
                     >
                       <span>{t.auth.signIn}</span>
                       <ArrowRight className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
@@ -711,7 +711,7 @@ export function WelcomeAuthScreen() {
                   type="button"
                   onClick={handleBackNavigation}
                   aria-label={t.auth.backToWelcome}
-                  className="vibe-btn-brutal min-h-[38px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#1E1C35] text-xs font-bold text-[#14141F] dark:text-white inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className="vibe-btn-brutal min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#1E1C35] text-xs font-bold text-[#14141F] dark:text-white inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap touch-manipulation active:scale-95 transition-transform duration-100"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{t.auth.backLabel}</span>
@@ -722,7 +722,7 @@ export function WelcomeAuthScreen() {
                     type="button"
                     onClick={toggleTheme}
                     aria-label={theme === 'dark' ? t.controls.lightMode : t.controls.darkMode}
-                    className="vibe-btn-brutal min-h-[38px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#1E1C35] text-xs font-bold text-[#14141F] dark:text-white inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="vibe-btn-brutal min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#1E1C35] text-xs font-bold text-[#14141F] dark:text-white inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap touch-manipulation active:scale-95 transition-transform duration-100"
                   >
                     <span>{theme === 'dark' ? t.controls.lightMode : t.controls.darkMode}</span>
                     {theme === 'dark' ? (
@@ -736,7 +736,7 @@ export function WelcomeAuthScreen() {
                     type="button"
                     onClick={toggleLocale}
                     aria-label={`${t.controls.language}: ${locale.toUpperCase()}`}
-                    className="vibe-btn-brutal min-h-[38px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#1E1C35] text-xs font-bold text-[#14141F] dark:text-white inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="vibe-btn-brutal min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#1E1C35] text-xs font-bold text-[#14141F] dark:text-white inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap touch-manipulation active:scale-95 transition-transform duration-100"
                   >
                     <span className="font-mono uppercase">{locale}</span>
                     <Globe className="w-3.5 h-3.5" aria-hidden="true" />
@@ -776,7 +776,7 @@ export function WelcomeAuthScreen() {
                   whileTap={{ scale: 0.98 }}
                   transition={SPRING_SNAPPY}
                   onClick={() => void handleSocialChoice('google')}
-                  className="vibe-btn-brutal w-full min-h-[48px] px-5 py-2.5 rounded-xl bg-white dark:bg-[#1E1C35] disabled:opacity-70 text-[#14141F] dark:text-white text-sm font-bold inline-flex items-center justify-center gap-2.5 cursor-pointer"
+                  className="vibe-btn-brutal w-full min-h-[48px] px-5 py-2.5 rounded-xl bg-white dark:bg-[#1E1C35] disabled:opacity-70 text-[#14141F] dark:text-white text-sm font-bold inline-flex items-center justify-center gap-2.5 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                 >
                   <GoogleGlyph />
                   <span>{isGoogleLoading ? t.auth.signingInGoogle : t.auth.continueGoogle}</span>
@@ -810,7 +810,7 @@ export function WelcomeAuthScreen() {
                         if (loginError) setLoginError(null);
                       }}
                       placeholder={t.auth.emailAddressPlaceholder}
-                      className="w-full min-h-[46px] px-3.5 rounded-xl border-2 border-[#14141F] dark:border-white/25 bg-white dark:bg-[#1E1C35] text-sm text-[#14141F] dark:text-white placeholder:text-slate-400 focus:outline-2 focus:outline-[#FF6B4A]"
+                      className="w-full min-h-[46px] px-3.5 rounded-xl border-2 border-[#14141F] dark:border-white/25 bg-white dark:bg-[#1E1C35] text-base sm:text-sm text-[#14141F] dark:text-white placeholder:text-slate-400 focus:outline-2 focus:outline-[#FF6B4A]"
                     />
                   </div>
 
@@ -828,13 +828,13 @@ export function WelcomeAuthScreen() {
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
                         placeholder={t.auth.passwordPlaceholder}
-                        className="w-full min-h-[46px] bg-transparent pl-3.5 pr-12 text-sm text-[#14141F] dark:text-white placeholder:text-slate-400 focus:outline-none"
+                        className="w-full min-h-[46px] bg-transparent pl-3.5 pr-14 text-base sm:text-sm text-[#14141F] dark:text-white placeholder:text-slate-400 focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => setShowLoginPassword((prev) => !prev)}
                         aria-label={showLoginPassword ? t.auth.hidePassword : t.auth.showPassword}
-                        className="absolute right-1.5 min-w-[38px] min-h-[38px] rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#14141F] dark:hover:text-white cursor-pointer"
+                        className="absolute right-0.5 min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#14141F] dark:hover:text-white cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                       >
                         {showLoginPassword ? (
                           <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -848,7 +848,7 @@ export function WelcomeAuthScreen() {
                       <button
                         type="button"
                         onClick={() => setForgotHintOpen((prev) => !prev)}
-                        className="text-xs font-semibold text-[#14141F] dark:text-slate-300 underline underline-offset-2 hover:text-[#D92662] cursor-pointer"
+                        className="min-h-[44px] px-2 inline-flex items-center text-xs font-semibold text-[#14141F] dark:text-slate-300 underline underline-offset-2 hover:text-[#D92662] cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                       >
                         {t.auth.forgotPassword}
                       </button>
@@ -871,7 +871,7 @@ export function WelcomeAuthScreen() {
                     type="submit"
                     whileTap={{ scale: 0.98 }}
                     transition={SPRING_SNAPPY}
-                    className="vibe-btn-brutal w-full min-h-[48px] px-5 py-2.5 rounded-xl bg-[#FF6B4A] hover:bg-[#FF5733] text-[#14141F] text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer"
+                    className="vibe-btn-brutal w-full min-h-[48px] px-5 py-2.5 rounded-xl bg-[#FF6B4A] hover:bg-[#FF5733] text-[#14141F] text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                   >
                     <span>{t.auth.continueCta}</span>
                     <ArrowRight className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
@@ -887,7 +887,7 @@ export function WelcomeAuthScreen() {
                       setRegError(null);
                       setMode('register');
                     }}
-                    className="font-bold text-[#14141F] dark:text-white underline underline-offset-2 hover:text-[#D92662] cursor-pointer"
+                    className="min-h-[44px] px-2 inline-flex items-center font-bold text-[#14141F] dark:text-white underline underline-offset-2 hover:text-[#D92662] cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                   >
                     {t.auth.submitSignUp}
                   </button>
@@ -911,7 +911,7 @@ export function WelcomeAuthScreen() {
                           key={profile.id}
                           type="button"
                           onClick={() => signInWithProfile(profile.id)}
-                          className="min-h-[44px] px-2 py-1.5 rounded-xl border-2 border-[#14141F]/25 dark:border-white/20 bg-white dark:bg-[#1E1C35] hover:border-[#14141F] dark:hover:border-white/40 text-left flex items-center gap-2 transition-colors cursor-pointer"
+                          className="min-h-[44px] min-w-[44px] px-2 py-1.5 rounded-xl border-2 border-[#14141F]/25 dark:border-white/20 bg-white dark:bg-[#1E1C35] hover:border-[#14141F] dark:hover:border-white/40 text-left flex items-center gap-2 transition-transform duration-100 cursor-pointer touch-manipulation active:scale-95"
                         >
                           <SafeImage
                             src={profile.avatarUrl}
@@ -942,7 +942,7 @@ export function WelcomeAuthScreen() {
                   <button
                     type="button"
                     onClick={() => setLegalOpen((prev) => !prev)}
-                    className="underline underline-offset-2 hover:text-[#14141F] dark:hover:text-white cursor-pointer"
+                    className="min-h-[44px] px-2 inline-flex items-center underline underline-offset-2 hover:text-[#14141F] dark:hover:text-white cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                   >
                     {t.auth.termsLink}
                   </button>
@@ -950,7 +950,7 @@ export function WelcomeAuthScreen() {
                   <button
                     type="button"
                     onClick={() => setLegalOpen((prev) => !prev)}
-                    className="underline underline-offset-2 hover:text-[#14141F] dark:hover:text-white cursor-pointer"
+                    className="min-h-[44px] px-2 inline-flex items-center underline underline-offset-2 hover:text-[#14141F] dark:hover:text-white cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                   >
                     {t.auth.privacyLink}
                   </button>
@@ -986,7 +986,7 @@ export function WelcomeAuthScreen() {
           transition={SPRING_SNAPPY}
           onClick={handleBackNavigation}
           aria-label={t.auth.backToWelcome}
-          className="min-h-[44px] min-w-[44px] -ml-2 rounded-full flex items-center justify-center text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="min-h-[44px] min-w-[44px] -ml-2 rounded-full flex items-center justify-center text-white hover:bg-white/10 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <ArrowLeft className="w-6 h-6" aria-hidden="true" />
         </motion.button>
@@ -997,7 +997,7 @@ export function WelcomeAuthScreen() {
           transition={SPRING_SNAPPY}
           onClick={toggleLocale}
           aria-label={`${t.controls.language}: ${locale.toUpperCase()}`}
-          className="min-h-[40px] px-3.5 py-2 rounded-full border border-white/15 bg-white/[0.06] backdrop-blur-md text-xs font-medium text-white hover:bg-white/10 inline-flex items-center gap-1.5 cursor-pointer"
+          className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-full border border-white/15 bg-white/[0.06] backdrop-blur-md text-xs font-medium text-white hover:bg-white/10 inline-flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
         >
           <Globe className="w-4 h-4 text-[#5CF5DE]" aria-hidden="true" />
           <span className="font-mono uppercase">{locale}</span>
@@ -1030,7 +1030,7 @@ export function WelcomeAuthScreen() {
                 whileTap={{ scale: 0.98 }}
                 transition={SPRING_SNAPPY}
                 onClick={() => handleSocialChoice('apple')}
-                className="w-full min-h-[54px] px-6 rounded-full bg-white hover:bg-white/95 text-[#111111] text-base font-semibold inline-flex items-center justify-center gap-3 shadow-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
+                className="w-full min-h-[54px] px-6 rounded-full bg-white hover:bg-white/95 text-[#111111] text-base font-semibold inline-flex items-center justify-center gap-3 shadow-lg cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
               >
                 <AppleGlyph />
                 <span>{t.auth.continueApple}</span>
@@ -1043,7 +1043,7 @@ export function WelcomeAuthScreen() {
                 whileTap={{ scale: 0.98 }}
                 transition={SPRING_SNAPPY}
                 onClick={() => void handleSocialChoice('google')}
-                className="w-full min-h-[54px] px-6 rounded-full bg-white hover:bg-white/95 disabled:opacity-70 text-[#111111] text-base font-semibold inline-flex items-center justify-center gap-3 shadow-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
+                className="w-full min-h-[54px] px-6 rounded-full bg-white hover:bg-white/95 disabled:opacity-70 text-[#111111] text-base font-semibold inline-flex items-center justify-center gap-3 shadow-lg cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
               >
                 <GoogleGlyph />
                 <span>{isGoogleLoading ? t.auth.signingInGoogle : t.auth.continueGoogle}</span>
@@ -1075,7 +1075,7 @@ export function WelcomeAuthScreen() {
                       if (regError) setRegError(null);
                     }}
                     placeholder={t.auth.emailOrPhonePlaceholder}
-                    className="w-full min-h-[54px] bg-transparent pl-3.5 pr-5 text-sm sm:text-base text-white placeholder:text-white/50 focus:outline-none"
+                    className="w-full min-h-[54px] bg-transparent pl-3.5 pr-5 text-base text-white placeholder:text-white/50 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1098,13 +1098,13 @@ export function WelcomeAuthScreen() {
                       if (regError) setRegError(null);
                     }}
                     placeholder={t.auth.passwordPlaceholder}
-                    className="w-full min-h-[54px] bg-transparent pl-3.5 pr-14 text-sm sm:text-base text-white placeholder:text-white/50 focus:outline-none"
+                    className="w-full min-h-[54px] bg-transparent pl-3.5 pr-14 text-base text-white placeholder:text-white/50 focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowRegPassword((prev) => !prev)}
                     aria-label={showRegPassword ? t.auth.hidePassword : t.auth.showPassword}
-                    className="absolute right-2 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-white/60 hover:text-white cursor-pointer"
+                    className="absolute right-2 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-white/60 hover:text-white cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                   >
                     {showRegPassword ? (
                       <EyeOff className="w-5 h-5" aria-hidden="true" />
@@ -1127,7 +1127,7 @@ export function WelcomeAuthScreen() {
                   whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.98 }}
                   transition={SPRING_SNAPPY}
-                  className="w-full min-h-[54px] px-6 rounded-full text-white text-base font-semibold shadow-[0_14px_34px_-8px_rgba(255,62,138,0.6)] hover:brightness-105 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="w-full min-h-[54px] px-6 rounded-full text-white text-base font-semibold shadow-[0_14px_34px_-8px_rgba(255,62,138,0.6)] hover:brightness-105 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   style={{
                     background: 'linear-gradient(90deg, #FF3E8A 0%, #FF8C42 100%)',
                   }}
@@ -1145,7 +1145,7 @@ export function WelcomeAuthScreen() {
                   setLoginError(null);
                   setMode('login');
                 }}
-                className="min-h-[40px] px-1 font-semibold text-white hover:underline cursor-pointer"
+                className="min-h-[44px] px-2 inline-flex items-center font-semibold text-white hover:underline cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
               >
                 {t.auth.signIn}
               </button>
@@ -1188,7 +1188,7 @@ export function WelcomeAuthScreen() {
                       value={firstName}
                       onChange={(e) => handleFirstNameChange(e.target.value)}
                       placeholder={t.auth.firstNamePlaceholder}
-                      className="w-full min-h-[44px] bg-transparent pl-2.5 pr-3 text-sm text-white placeholder:text-white/45 focus:outline-none"
+                      className="w-full min-h-[44px] bg-transparent pl-2.5 pr-3 text-base sm:text-sm text-white placeholder:text-white/45 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1203,7 +1203,7 @@ export function WelcomeAuthScreen() {
                     value={lastName}
                     onChange={(e) => handleLastNameChange(e.target.value)}
                     placeholder={t.auth.lastNamePlaceholder}
-                    className="w-full min-h-[44px] rounded-2xl bg-white/[0.08] border border-white/[0.08] px-3.5 text-sm text-white placeholder:text-white/45 focus:outline-2 focus:outline-[#FF3E8A]"
+                    className="w-full min-h-[44px] rounded-2xl bg-white/[0.08] border border-white/[0.08] px-3.5 text-base sm:text-sm text-white placeholder:text-white/45 focus:outline-2 focus:outline-[#FF3E8A]"
                   />
                 </div>
               </div>
@@ -1224,7 +1224,7 @@ export function WelcomeAuthScreen() {
                       if (profileError) setProfileError(null);
                     }}
                     placeholder={t.auth.usernamePlaceholder}
-                    className="w-full min-h-[44px] rounded-2xl bg-white/[0.08] border border-white/[0.08] px-3.5 text-sm text-white placeholder:text-white/45 focus:outline-2 focus:outline-[#FF3E8A]"
+                    className="w-full min-h-[44px] rounded-2xl bg-white/[0.08] border border-white/[0.08] px-3.5 text-base sm:text-sm text-white placeholder:text-white/45 focus:outline-2 focus:outline-[#FF3E8A]"
                   />
                 </div>
 
@@ -1240,7 +1240,7 @@ export function WelcomeAuthScreen() {
                       setBirthDate(e.target.value);
                       if (profileError) setProfileError(null);
                     }}
-                    className="w-full min-h-[44px] rounded-2xl bg-white/[0.08] border border-white/[0.08] px-3 text-sm text-white focus:outline-2 focus:outline-[#FF3E8A]"
+                    className="w-full min-h-[44px] rounded-2xl bg-white/[0.08] border border-white/[0.08] px-3 text-base sm:text-sm text-white focus:outline-2 focus:outline-[#FF3E8A]"
                   />
                 </div>
               </div>
@@ -1269,7 +1269,7 @@ export function WelcomeAuthScreen() {
                         if (profileError) setProfileError(null);
                       }}
                       placeholder={t.auth.phonePlaceholder}
-                      className="w-full min-h-[44px] bg-transparent pl-2.5 pr-3 text-sm text-white placeholder:text-white/45 focus:outline-none"
+                      className="w-full min-h-[44px] bg-transparent pl-2.5 pr-3 text-base sm:text-sm text-white placeholder:text-white/45 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1289,7 +1289,7 @@ export function WelcomeAuthScreen() {
                         if (profileError) setProfileError(null);
                       }}
                       placeholder={t.auth.cityPlaceholder}
-                      className="w-full min-h-[44px] bg-transparent pl-2.5 pr-3 text-sm text-white placeholder:text-white/45 focus:outline-none"
+                      className="w-full min-h-[44px] bg-transparent pl-2.5 pr-3 text-base sm:text-sm text-white placeholder:text-white/45 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1309,7 +1309,7 @@ export function WelcomeAuthScreen() {
                         type="button"
                         aria-pressed={selected}
                         onClick={() => toggleProfileInterest(interest.id)}
-                        className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                        className={`min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-xl text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 ${
                           selected
                             ? 'bg-[#7657F6] text-white'
                             : 'bg-white/[0.07] text-white/75 border border-white/10 hover:text-white'
@@ -1336,7 +1336,7 @@ export function WelcomeAuthScreen() {
                   whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.98 }}
                   transition={SPRING_SNAPPY}
-                  className="w-full min-h-[52px] px-6 rounded-full text-white text-base font-semibold shadow-[0_14px_34px_-8px_rgba(255,62,138,0.6)] hover:brightness-105 disabled:opacity-70 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="w-full min-h-[52px] px-6 rounded-full text-white text-base font-semibold shadow-[0_14px_34px_-8px_rgba(255,62,138,0.6)] hover:brightness-105 disabled:opacity-70 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   style={{
                     background: 'linear-gradient(90deg, #FF3E8A 0%, #FF8C42 100%)',
                   }}

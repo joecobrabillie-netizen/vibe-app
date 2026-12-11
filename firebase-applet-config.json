@@ -1,10 +1,12 @@
 {
-  "apiKey": "AIzaSyCBIYvFHC4bZhuhNVgAiMjId4Arm-CHhss",
-  "authDomain": "vibe-5de6e.firebaseapp.com",
-  "projectId": "vibe-5de6e",
-  "storageBucket": "vibe-5de6e.firebasestorage.app",
-  "messagingSenderId": "793037465718",
-  "appId": "1:793037465718:web:0fc8daa33a46a914085757",
-  "measurementId": "G-K6LY79F4RH",
-  "firestoreDatabaseId": "(default)"
+  "projectId": "esoteric-reactor-vv85f",
+  "appId": "1:332228407808:web:3901dd5dd8234d31df9ee5",
+  "apiKey": "AIzaSyD4LaP25BqDvkvHPyepoTFxUNbxdlyUyWo",
+  "authDomain": "esoteric-reactor-vv85f.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-vibe-0baea942-a991-42d3-aff2-afd8bfe1eac5",
+  "storageBucket": "esoteric-reactor-vv85f.firebasestorage.app",
+  "messagingSenderId": "332228407808",
+  "measurementId": "",
+  "oAuthClientId": "332228407808-9o66dmk3d0j3bedct7mhuqrmtkrfioa9.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
 }

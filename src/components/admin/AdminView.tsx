@@ -74,7 +74,7 @@ export function AdminView() {
           whileTap={{ scale: 0.96 }}
           transition={SPRING_SNAPPY}
           onClick={() => switchDemoProfile('user_sora')}
-          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#7657F6] hover:bg-[#6545EB] text-white text-sm font-semibold cursor-pointer transition-colors"
+          className="min-h-[44px] min-w-[44px] px-5 py-2.5 rounded-xl bg-[#7657F6] hover:bg-[#6545EB] text-white text-sm font-semibold cursor-pointer transition-[color,background-color,border-color,transform] duration-100 touch-manipulation active:scale-95"
         >
           {t.admin.switchToAdmin}
         </motion.button>
@@ -106,7 +106,7 @@ export function AdminView() {
       <div
         role="tablist"
         aria-label={t.admin.sectionsAriaLabel}
-        className="vibe-card flex flex-wrap items-center gap-1.5 p-1 rounded-xl"
+        className="vibe-card flex items-center gap-1.5 p-1 rounded-xl overflow-x-auto flex-nowrap scrollbar-none"
       >
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
@@ -117,7 +117,7 @@ export function AdminView() {
               aria-selected={active}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`relative min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
+              className={`relative min-h-[44px] min-w-[44px] shrink-0 px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition-[color,background-color,border-color,transform] duration-100 touch-manipulation active:scale-95 ${
                 active
                   ? 'text-white'
                   : 'text-slate-600 dark:text-slate-300 hover:text-[#17152B] dark:hover:text-white'
@@ -146,7 +146,7 @@ export function AdminView() {
             transition={SPRING_ORGANIC}
             className="space-y-6"
           >
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 sm:gap-4">
               <motion.div
                 whileHover={{ y: -2 }}
                 transition={SPRING_SNAPPY}
@@ -251,7 +251,7 @@ export function AdminView() {
                         whileTap={{ scale: 0.96 }}
                         transition={SPRING_SNAPPY}
                         onClick={() => resolveReportHide(rep.id)}
-                        className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#C9214D] hover:bg-[#B01B42] text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                        className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl bg-[#C9214D] hover:bg-[#B01B42] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-[color,background-color,border-color,transform] duration-100 touch-manipulation active:scale-95"
                       >
                         <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{t.admin.hideContent}</span>
@@ -261,7 +261,7 @@ export function AdminView() {
                         whileTap={{ scale: 0.96 }}
                         transition={SPRING_SNAPPY}
                         onClick={() => dismissReport(rep.id)}
-                        className="min-h-[38px] px-3.5 py-1.5 rounded-xl border border-black/10 dark:border-white/15 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl border border-black/10 dark:border-white/15 text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{t.admin.dismissReport}</span>
@@ -310,7 +310,7 @@ export function AdminView() {
                         whileTap={{ scale: 0.95 }}
                         transition={SPRING_SNAPPY}
                         onClick={() => toggleUserSuspension(user.id)}
-                        className={`min-h-[36px] px-3 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer ${
+                        className={`min-h-[44px] min-w-[44px] px-3.5 rounded-xl text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 ${
                           user.isSuspended
                             ? 'bg-[#20C9B5]/15 text-[#0D7366] dark:text-[#20C9B5]'
                             : 'bg-[#FF6688]/15 text-[#C81E4B] dark:text-[#FF7A96]'
@@ -362,7 +362,7 @@ export function AdminView() {
                       whileTap={{ scale: 0.95 }}
                       transition={SPRING_SNAPPY}
                       onClick={() => toggleArchiveQuest(q.id)}
-                      className="min-h-[36px] px-3 rounded-xl border border-black/10 dark:border-white/15 text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                      className="min-h-[44px] min-w-[44px] px-3.5 rounded-xl border border-black/10 dark:border-white/15 text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 touch-manipulation active:scale-95 transition-transform duration-100"
                     >
                       <Archive className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{q.isArchived ? t.admin.restoreContent : t.admin.archiveQuest}</span>
@@ -392,7 +392,7 @@ export function AdminView() {
                       <button
                         type="button"
                         onClick={() => restoreContent('post', p.id)}
-                        className="min-h-[34px] px-3 rounded-lg bg-[#20C9B5]/15 text-[#0D7366] dark:text-[#20C9B5] text-xs font-medium inline-flex items-center gap-1 cursor-pointer shrink-0"
+                        className="min-h-[44px] min-w-[44px] px-3.5 rounded-lg bg-[#20C9B5]/15 text-[#0D7366] dark:text-[#20C9B5] text-xs font-medium inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 touch-manipulation active:scale-95 transition-transform duration-100"
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{t.admin.restoreContent}</span>
@@ -408,7 +408,7 @@ export function AdminView() {
                       <button
                         type="button"
                         onClick={() => restoreContent('discussion', d.id)}
-                        className="min-h-[34px] px-3 rounded-lg bg-[#20C9B5]/15 text-[#0D7366] dark:text-[#20C9B5] text-xs font-medium inline-flex items-center gap-1 cursor-pointer shrink-0"
+                        className="min-h-[44px] min-w-[44px] px-3.5 rounded-lg bg-[#20C9B5]/15 text-[#0D7366] dark:text-[#20C9B5] text-xs font-medium inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 touch-manipulation active:scale-95 transition-transform duration-100"
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{t.admin.restoreContent}</span>
@@ -424,7 +424,7 @@ export function AdminView() {
                       <button
                         type="button"
                         onClick={() => restoreContent('poll', poll.id)}
-                        className="min-h-[34px] px-3 rounded-lg bg-[#20C9B5]/15 text-[#0D7366] dark:text-[#20C9B5] text-xs font-medium inline-flex items-center gap-1 cursor-pointer shrink-0"
+                        className="min-h-[44px] min-w-[44px] px-3.5 rounded-lg bg-[#20C9B5]/15 text-[#0D7366] dark:text-[#20C9B5] text-xs font-medium inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 touch-manipulation active:scale-95 transition-transform duration-100"
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{t.admin.restoreContent}</span>
@@ -440,7 +440,7 @@ export function AdminView() {
                       <button
                         type="button"
                         onClick={() => restoreContent('comment', comment.id)}
-                        className="min-h-[34px] px-3 rounded-lg bg-[#20C9B5]/15 text-[#0D7366] dark:text-[#20C9B5] text-xs font-medium inline-flex items-center gap-1 cursor-pointer shrink-0"
+                        className="min-h-[44px] min-w-[44px] px-3.5 rounded-lg bg-[#20C9B5]/15 text-[#0D7366] dark:text-[#20C9B5] text-xs font-medium inline-flex items-center justify-center gap-1 cursor-pointer shrink-0 touch-manipulation active:scale-95 transition-transform duration-100"
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{t.admin.restoreContent}</span>

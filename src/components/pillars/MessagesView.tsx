@@ -269,7 +269,7 @@ export function MessagesView() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t.messages.searchPlaceholder}
-                className="w-full min-h-[42px] pl-10 pr-3.5 rounded-xl border-2 border-[#14141F] dark:border-white/20 bg-[#FAF6F0] dark:bg-[#141326] text-sm font-medium text-[#14141F] dark:text-white placeholder:text-slate-500 shadow-[2px_2px_0_#14141F] dark:shadow-[2px_2px_0_rgba(0,0,0,0.5)] focus:outline-2 focus:outline-[#FF3E8A]"
+                className="w-full min-h-[44px] pl-10 pr-3.5 rounded-xl border-2 border-[#14141F] dark:border-white/20 bg-[#FAF6F0] dark:bg-[#141326] text-base sm:text-sm font-medium text-[#14141F] dark:text-white placeholder:text-slate-500 shadow-[2px_2px_0_#14141F] dark:shadow-[2px_2px_0_rgba(0,0,0,0.5)] focus:outline-2 focus:outline-[#FF3E8A]"
               />
             </div>
           </div>
@@ -295,7 +295,7 @@ export function MessagesView() {
                       type="button"
                       onClick={() => handleSelectPartner(partner.id)}
                       aria-current={isSelected ? 'true' : undefined}
-                      className={`w-full px-4 py-3.5 text-left flex items-start gap-3 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#FF3E8A] ${
+                      className={`w-full min-h-[44px] px-4 py-3.5 text-left flex items-start gap-3 transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#FF3E8A] ${
                         isSelected
                           ? 'bg-gradient-to-r from-[#F4EAFF] via-[#FCE8F2] to-[#FFF2EB] dark:from-[#2B244F] dark:via-[#362241] dark:to-[#2D2036]'
                           : 'bg-white/75 dark:bg-transparent hover:bg-[#F5EFFF]/60 dark:hover:bg-white/5'
@@ -374,7 +374,7 @@ export function MessagesView() {
                     type="button"
                     onClick={() => setMobileThreadOpen(false)}
                     aria-label={t.messages.backToList}
-                    className="md:hidden min-h-[42px] min-w-[42px] -ml-1 rounded-xl border-2 border-[#14141F] dark:border-white/20 bg-white dark:bg-[#23203E] inline-flex items-center justify-center text-[#14141F] dark:text-slate-200 cursor-pointer shrink-0"
+                    className="md:hidden min-h-[44px] min-w-[44px] -ml-1 rounded-xl border-2 border-[#14141F] dark:border-white/20 bg-white dark:bg-[#23203E] inline-flex items-center justify-center text-[#14141F] dark:text-slate-200 cursor-pointer shrink-0 touch-manipulation active:scale-95 transition-transform duration-100"
                   >
                     <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -431,7 +431,7 @@ export function MessagesView() {
                     })
                   }
                   aria-label={`${t.messages.reportUser} ${activePartner.displayName}`}
-                  className="vibe-btn-brutal min-h-[38px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#23203E] text-xs font-bold text-[#14141F] dark:text-slate-100 hover:text-[#C81E4B] dark:hover:text-[#FF7A96] inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer"
+                  className="vibe-btn-brutal min-h-[44px] min-w-[44px] md:min-h-[38px] px-3 py-1.5 rounded-xl bg-white dark:bg-[#23203E] text-xs font-bold text-[#14141F] dark:text-slate-100 hover:text-[#C81E4B] dark:hover:text-[#FF7A96] inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                 >
                   <Flag className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{t.vibe.report}</span>
@@ -495,7 +495,7 @@ export function MessagesView() {
                                 type="button"
                                 onClick={() => deleteDirectMessage(msg.id)}
                                 aria-label={`${t.messages.deleteMessage}: ${msg.body.slice(0, 24)}`}
-                                className="inline-flex items-center justify-center p-1 -my-1 rounded-lg opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 hover:text-[#C81E4B] dark:hover:text-[#FF7A96] transition-opacity cursor-pointer"
+                                className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 inline-flex items-center justify-center p-1 -my-2 md:-my-1 rounded-lg opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 hover:text-[#C81E4B] dark:hover:text-[#FF7A96] transition-[opacity,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
                               >
                                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                               </button>
@@ -540,7 +540,7 @@ export function MessagesView() {
                             key={emoji}
                             type="button"
                             onClick={() => appendToDraft(emoji)}
-                            className="w-8 h-8 rounded-lg hover:bg-white dark:hover:bg-white/10 text-base inline-flex items-center justify-center cursor-pointer transition-colors"
+                            className="min-w-[44px] min-h-[44px] rounded-lg hover:bg-white dark:hover:bg-white/10 text-base inline-flex items-center justify-center cursor-pointer transition-[color,background-color,border-color,transform] duration-100 touch-manipulation active:scale-95"
                           >
                             {emoji}
                           </button>
@@ -563,7 +563,7 @@ export function MessagesView() {
                           if (errorMsg) setErrorMsg(null);
                         }}
                         placeholder={t.messages.inputPlaceholder}
-                        className="w-full min-h-[38px] px-2 bg-transparent text-sm text-[#14141F] dark:text-white placeholder:text-slate-500 focus:outline-none"
+                        className="w-full min-h-[44px] px-2 bg-transparent text-base sm:text-sm text-[#14141F] dark:text-white placeholder:text-slate-500 focus:outline-none"
                       />
 
                       <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-[#14141F]/12 dark:border-white/10">
@@ -573,7 +573,7 @@ export function MessagesView() {
                             onClick={() => appendToDraft(t.messages.snippetStudio)}
                             aria-label={t.messages.attachMedia}
                             title={t.messages.attachMedia}
-                            className="w-9 h-9 rounded-xl border border-transparent hover:border-[#14141F] dark:hover:border-white/20 hover:bg-white dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 inline-flex items-center justify-center transition-colors cursor-pointer"
+                            className="min-w-[44px] min-h-[44px] rounded-xl border border-transparent hover:border-[#14141F] dark:hover:border-white/20 hover:bg-white dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 inline-flex items-center justify-center transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
                           >
                             <Paperclip className="w-4 h-4" aria-hidden="true" />
                           </button>
@@ -582,7 +582,7 @@ export function MessagesView() {
                             onClick={() => appendToDraft(t.messages.snippetVoice)}
                             aria-label={t.messages.recordVoice}
                             title={t.messages.recordVoice}
-                            className="w-9 h-9 rounded-xl border border-transparent hover:border-[#14141F] dark:hover:border-white/20 hover:bg-white dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 inline-flex items-center justify-center transition-colors cursor-pointer"
+                            className="min-w-[44px] min-h-[44px] rounded-xl border border-transparent hover:border-[#14141F] dark:hover:border-white/20 hover:bg-white dark:hover:bg-white/10 text-slate-600 dark:text-slate-300 inline-flex items-center justify-center transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
                           >
                             <Mic className="w-4 h-4" aria-hidden="true" />
                           </button>
@@ -592,7 +592,7 @@ export function MessagesView() {
                             aria-expanded={emojiMenuOpen}
                             aria-label={t.messages.pickEmoji}
                             title={t.messages.pickEmoji}
-                            className={`w-9 h-9 rounded-xl border inline-flex items-center justify-center transition-colors cursor-pointer ${
+                            className={`min-w-[44px] min-h-[44px] rounded-xl border inline-flex items-center justify-center transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95 ${
                               emojiMenuOpen
                                 ? 'border-[#14141F] bg-[#FCE8F2] text-[#14141F]'
                                 : 'border-transparent hover:border-[#14141F] dark:hover:border-white/20 hover:bg-white dark:hover:bg-white/10 text-slate-600 dark:text-slate-300'
@@ -610,7 +610,7 @@ export function MessagesView() {
                             type="submit"
                             whileTap={{ scale: 0.96 }}
                             transition={SPRING_SNAPPY}
-                            className="vibe-btn-brutal min-h-[40px] px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer"
+                            className="vibe-btn-brutal min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
                             style={{
                               background: 'linear-gradient(135deg, #D92662 0%, #E8553E 100%)',
                             }}
