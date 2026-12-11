@@ -10,7 +10,7 @@ const isoHoursAgo = (hours: number): string =>
   new Date(SEED_LOAD_MS - hours * 3_600_000).toISOString();
 
 export const DEMO_SEED_STATE: VibeDemoState = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   currentUserId: 'user_maya',
   profiles: [
     {
@@ -409,6 +409,48 @@ export const DEMO_SEED_STATE: VibeDemoState = {
       },
       createdAt: isoHoursAgo(3),
       read: false,
+    },
+  ],
+  directMessages: [
+    {
+      id: 'dm_1',
+      threadId: 'user_maya__user_sora',
+      senderId: 'user_sora',
+      recipientId: 'user_maya',
+      body: 'Salut Maya ! Ta session synthé à 92 BPM est super propre, tu veux qu’on cale une piste guitare ce soir ?',
+      createdAt: isoMinutesAgo(48),
+      read: true,
+      status: 'active',
+    },
+    {
+      id: 'dm_2',
+      threadId: 'user_maya__user_sora',
+      senderId: 'user_maya',
+      recipientId: 'user_sora',
+      body: 'Grave partante ! Envoie-moi ta prise quand tu es prête et je l’intègre au mix.',
+      createdAt: isoMinutesAgo(32),
+      read: true,
+      status: 'active',
+    },
+    {
+      id: 'dm_3',
+      threadId: 'user_maya__user_sora',
+      senderId: 'user_sora',
+      recipientId: 'user_maya',
+      body: 'Top, je termine l’export de la piste et je te fais signe tout à l’heure.',
+      createdAt: isoMinutesAgo(12),
+      read: false,
+      status: 'active',
+    },
+    {
+      id: 'dm_4',
+      threadId: 'user_leo__user_maya',
+      senderId: 'user_leo',
+      recipientId: 'user_maya',
+      body: 'Merci pour les retours sur mon lecteur audio ! Tu préfères quel thème de couleur ?',
+      createdAt: isoHoursAgo(2),
+      read: false,
+      status: 'active',
     },
   ],
   questProgress: {

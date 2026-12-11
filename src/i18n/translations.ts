@@ -17,10 +17,14 @@ export interface TranslationDictionary {
     sidequest: string;
     vibe: string;
     discover: string;
+    messages: string;
     unfiltered: string;
     profile: string;
     admin: string;
     create: string;
+    searchPlaceholder: string;
+    sidebarLabel: string;
+    communityDockLabel: string;
   };
   controls: {
     darkMode: string;
@@ -36,6 +40,10 @@ export interface TranslationDictionary {
     minorProtectedTag: string;
     adultTag: string;
     adminTag: string;
+    activeSidequestTitle: string;
+    activeMembersTitle: string;
+    messageMember: string;
+    streakLabel: string;
     roles: {
       member: string;
       moderator: string;
@@ -99,6 +107,16 @@ export interface TranslationDictionary {
     composerPlaceholder: string;
     selectCommunity: string;
     publish: string;
+    trendingCommunities: string;
+    featuredSessionLabel: string;
+    liveChatTitle: string;
+    chatPlaceholder: string;
+    chatEmpty: string;
+    playPreview: string;
+    pausePreview: string;
+    muteAudio: string;
+    unmuteAudio: string;
+    feedSectionTitle: string;
     reactions: {
       spark: string;
       clap: string;
@@ -257,6 +275,7 @@ export interface TranslationDictionary {
     reportSuccess: string;
     unsafeContactInfo: string;
     rateLimitReached: string;
+    dmNotAllowed: string;
   };
   pwa: {
     title: string;
@@ -344,11 +363,31 @@ export interface TranslationDictionary {
     signingInGoogle: string;
     errGoogleAuth: string;
     errGooglePopupClosed: string;
-    signingInApple: string;
-    errAppleAuth: string;
-    errApplePopupClosed: string;
-    errAppleNotEnabled: string;
     cloudSyncedTag: string;
+  };
+  messages: {
+    title: string;
+    subtitle: string;
+    conversationsList: string;
+    selectConversation: string;
+    backToList: string;
+    searchPlaceholder: string;
+    emptyConversations: string;
+    emptyThread: string;
+    inputPlaceholder: string;
+    send: string;
+    deleteMessage: string;
+    deletedPlaceholder: string;
+    unreadLabel: string;
+    readLabel: string;
+    sentLabel: string;
+    canMessageLabel: string;
+    restrictedLabel: string;
+    minorShieldNotice: string;
+    mutualsOnlyNotice: string;
+    blockedNotice: string;
+    suspendedNotice: string;
+    reportUser: string;
   };
 }
 
@@ -370,10 +409,14 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       sidequest: 'SIDEQUEST',
       vibe: 'VIBE',
       discover: 'Découvrir',
+      messages: 'Messages',
       unfiltered: 'UNFILTERED',
       profile: 'Profil',
       admin: 'Admin',
       create: 'Créer',
+      searchPlaceholder: 'Rechercher sur VIBE...',
+      sidebarLabel: 'Navigation studio',
+      communityDockLabel: 'Accès rapide aux communautés',
     },
     controls: {
       darkMode: 'Mode sombre',
@@ -389,6 +432,10 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       minorProtectedTag: '15-17 ans · Protection mineur',
       adultTag: '18-30 ans · Standard',
       adminTag: 'Modération & Admin',
+      activeSidequestTitle: 'SIDEQUEST ACTIVE',
+      activeMembersTitle: 'Membres actifs',
+      messageMember: 'Écrire à',
+      streakLabel: 'jours de suite',
       roles: {
         member: 'Membre',
         moderator: 'Modérateur',
@@ -449,9 +496,19 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       emptyFeedTitle: 'Aucune publication affichée',
       emptyFeedDesc: 'Change de filtre ou publie le premier post dans cette communauté.',
       resetFilters: 'Réinitialiser les filtres',
-      composerPlaceholder: 'Partage une idée, un projet ou un moment avec ta communauté...',
+      composerPlaceholder: 'Partage ce que tu crées...',
       selectCommunity: 'Choisir une communauté',
-      publish: 'Publier maintenant',
+      publish: 'Publier',
+      trendingCommunities: 'Communautés tendance',
+      featuredSessionLabel: 'Session studio en vedette',
+      liveChatTitle: 'LIVE CHAT',
+      chatPlaceholder: 'Envoyer un message...',
+      chatEmpty: 'Sois la première personne à réagir à cette session.',
+      playPreview: 'Écouter l’extrait audio',
+      pausePreview: 'Mettre en pause l’extrait',
+      muteAudio: 'Couper le son',
+      unmuteAudio: 'Activer le son',
+      feedSectionTitle: 'Fil de la communauté',
       reactions: {
         spark: 'Étincelle',
         clap: 'Soutien',
@@ -611,6 +668,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       unsafeContactInfo:
         'Pour protéger la communauté (15-17 ans inclus), les e-mails, numéros de téléphone et liens externes sont bloqués.',
       rateLimitReached: 'Limite atteinte : maximum 5 publications par minute.',
+      dmNotAllowed: 'La messagerie directe avec ce membre est restreinte par les règles de sécurité.',
     },
     pwa: {
       title: 'Installer sur mobile (PWA)',
@@ -698,11 +756,35 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       signingInGoogle: 'Connexion Google...',
       errGoogleAuth: 'La connexion avec Google a échoué. Réessaie.',
       errGooglePopupClosed: 'Fenêtre de connexion Google fermée.',
-      signingInApple: 'Connexion Apple...',
-      errAppleAuth: 'La connexion avec Apple a échoué. Réessaie.',
-      errApplePopupClosed: 'Fenêtre de connexion Apple fermée.',
-      errAppleNotEnabled: 'La connexion Apple n’est pas encore activée dans la console Firebase.',
       cloudSyncedTag: 'Synchronisé dans le cloud',
+    },
+    messages: {
+      title: 'Messages privés',
+      subtitle: 'Échanges directs protégés par le Bouclier Mineur et tes préférences de confidentialité.',
+      conversationsList: 'Conversations',
+      selectConversation: 'Sélectionne une conversation pour commencer à écrire.',
+      backToList: 'Retour aux conversations',
+      searchPlaceholder: 'Rechercher un membre...',
+      emptyConversations: 'Aucun membre disponible pour cette recherche.',
+      emptyThread: 'Aucun message pour l’instant. Dis bonjour pour lancer la conversation.',
+      inputPlaceholder: 'Écrire un message bienveillant...',
+      send: 'Envoyer',
+      deleteMessage: 'Supprimer ce message',
+      deletedPlaceholder: 'Message supprimé',
+      unreadLabel: 'non lu',
+      readLabel: 'Lu',
+      sentLabel: 'Envoyé',
+      canMessageLabel: 'Messagerie autorisée',
+      restrictedLabel: 'Accès restreint',
+      minorShieldNotice:
+        'Bouclier Mineur (15-17 ans) : seuls les amis mutuels approuvés peuvent envoyer des messages privés à ce compte.',
+      mutualsOnlyNotice:
+        'Ce membre accepte uniquement les messages privés de ses amis mutuels ou membres autorisés.',
+      blockedNotice:
+        'La messagerie est désactivée car un blocage existe entre vos deux comptes.',
+      suspendedNotice:
+        'La messagerie est indisponible car ce compte est actuellement suspendu.',
+      reportUser: 'Signaler ce profil',
     },
   },
   en: {
@@ -722,10 +804,14 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       sidequest: 'SIDEQUEST',
       vibe: 'VIBE',
       discover: 'Discover',
+      messages: 'Messages',
       unfiltered: 'UNFILTERED',
       profile: 'Profile',
       admin: 'Admin',
       create: 'Create',
+      searchPlaceholder: 'Search VIBE...',
+      sidebarLabel: 'Studio navigation',
+      communityDockLabel: 'Quick community switcher',
     },
     controls: {
       darkMode: 'Dark mode',
@@ -741,6 +827,10 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       minorProtectedTag: 'Ages 15-17 · Minor Shield',
       adultTag: 'Ages 18-30 · Standard',
       adminTag: 'Moderation & Admin',
+      activeSidequestTitle: 'ACTIVE SIDEQUEST',
+      activeMembersTitle: 'Active Members',
+      messageMember: 'Message',
+      streakLabel: 'day streak',
       roles: {
         member: 'Member',
         moderator: 'Moderator',
@@ -801,9 +891,19 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       emptyFeedTitle: 'No posts match your view',
       emptyFeedDesc: 'Reset filters or share the first post in this community.',
       resetFilters: 'Reset filters',
-      composerPlaceholder: 'Share an idea, a project, or a moment with your community...',
+      composerPlaceholder: 'Share what you’re making...',
       selectCommunity: 'Choose a community',
-      publish: 'Publish post',
+      publish: 'Post to feed',
+      trendingCommunities: 'Trending Communities',
+      featuredSessionLabel: 'Featured Studio Session',
+      liveChatTitle: 'LIVE CHAT',
+      chatPlaceholder: 'Send a message...',
+      chatEmpty: 'Be the first to drop a note on this session.',
+      playPreview: 'Play audio preview',
+      pausePreview: 'Pause audio preview',
+      muteAudio: 'Mute audio',
+      unmuteAudio: 'Unmute audio',
+      feedSectionTitle: 'Community Feed',
       reactions: {
         spark: 'Spark',
         clap: 'Support',
@@ -963,6 +1063,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       unsafeContactInfo:
         'To protect all members (including ages 15-17), emails, phone numbers, and external links are blocked.',
       rateLimitReached: 'Rate limit reached: maximum 5 posts per minute.',
+      dmNotAllowed: 'Direct messaging with this member is restricted by safety settings.',
     },
     pwa: {
       title: 'Install on Mobile (PWA)',
@@ -1050,11 +1151,35 @@ export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {
       signingInGoogle: 'Signing in with Google...',
       errGoogleAuth: 'Google sign-in failed. Please try again.',
       errGooglePopupClosed: 'Google sign-in popup was closed.',
-      signingInApple: 'Signing in with Apple...',
-      errAppleAuth: 'Apple sign-in failed. Please try again.',
-      errApplePopupClosed: 'Apple sign-in popup was closed.',
-      errAppleNotEnabled: 'Apple sign-in is not yet enabled in the Firebase console.',
       cloudSyncedTag: 'Cloud synced',
+    },
+    messages: {
+      title: 'Private Messages',
+      subtitle: 'Direct chats protected by the 15-17 Minor Shield and your privacy settings.',
+      conversationsList: 'Conversations',
+      selectConversation: 'Select a conversation to start chatting.',
+      backToList: 'Back to conversations',
+      searchPlaceholder: 'Search members...',
+      emptyConversations: 'No members match your search.',
+      emptyThread: 'No messages yet. Say hello to start the conversation.',
+      inputPlaceholder: 'Write a thoughtful message...',
+      send: 'Send',
+      deleteMessage: 'Delete this message',
+      deletedPlaceholder: 'Message deleted',
+      unreadLabel: 'unread',
+      readLabel: 'Read',
+      sentLabel: 'Sent',
+      canMessageLabel: 'Messaging enabled',
+      restrictedLabel: 'Restricted',
+      minorShieldNotice:
+        'Minor Shield (15-17): only approved mutual friends can send private messages to this account.',
+      mutualsOnlyNotice:
+        'This member only accepts private messages from mutual friends or approved community members.',
+      blockedNotice:
+        'Messaging is disabled because one of your accounts has blocked the other.',
+      suspendedNotice:
+        'Messaging is unavailable because this account is currently suspended.',
+      reportUser: 'Report user',
     },
   },
 };

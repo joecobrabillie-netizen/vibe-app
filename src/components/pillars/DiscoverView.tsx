@@ -11,13 +11,14 @@ export function DiscoverView() {
   const {
     currentUser,
     state: { communities, interests, quests, profiles },
+    searchQuery: query,
+    setSearchQuery: setQuery,
     t,
     localize,
     toggleCommunityMembership,
     setActivePillar,
   } = useVibe();
 
-  const [query, setQuery] = useState('');
   const [category, setCategory] = useState<InterestCategoryFilter>('all');
 
   const filteredInterests = useMemo(() => {

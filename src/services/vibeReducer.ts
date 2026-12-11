@@ -5,12 +5,15 @@ import {
   createDiscussionState,
   createPostState,
   createQuestState,
+  deleteDirectMessageState,
   dismissReportState,
   joinQuestState,
+  markThreadReadState,
   reactToDiscussionState,
   reactToPostState,
   resolveReportHideState,
   restoreContentState,
+  sendDirectMessageState,
   switchDemoProfileState,
   toggleArchiveQuestState,
   toggleUserSuspensionState,
@@ -127,7 +130,16 @@ export type Action =
       timestamp?: number;
     }
   | { type: 'TOGGLE_ARCHIVE_QUEST'; questId: string; timestamp?: number }
-  | { type: 'MARK_NOTIFICATIONS_READ' };
+  | { type: 'MARK_NOTIFICATIONS_READ' }
+  | {
+      type: 'SEND_DIRECT_MESSAGE';
+      id?: string;
+      recipientId: string;
+      body: string;
+      timestamp?: number;
+    }
+  | { type: 'MARK_DM_THREAD_READ'; partnerId: string }
+  | { type: 'DELETE_DIRECT_MESSAGE'; messageId: string };
 
 export type VibeAction = Action;
 
@@ -167,6 +179,9 @@ export function vibeReducer(state: VibeDemoState, action: Action): VibeDemoState
       const seedReports = DEMO_SEED_STATE.reports.filter(
         (r) => !snapshot.cloudReportIds.has(r.id)
       );
+      const seedDirectMessages = DEMO_SEED_STATE.directMessages.filter(
+        (m) => !snapshot.cloudDirectMessageIds.has(m.id)
+      );
 
       return {
         ...state,
@@ -183,6 +198,9 @@ export function vibeReducer(state: VibeDemoState, action: Action): VibeDemoState
           (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)
         ),
         reports: [...snapshot.reports, ...seedReports],
+        directMessages: [...snapshot.directMessages, ...seedDirectMessages].sort(
+          (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)
+        ),
         moderationLogs:
           snapshot.moderationLogs.length > 0
             ? [...snapshot.moderationLogs, ...DEMO_SEED_STATE.moderationLogs]
@@ -426,5 +444,20 @@ export function vibeReducer(state: VibeDemoState, action: Action): VibeDemoState
         ...state,
         notifications: state.notifications.map((n) => ({ ...n, read: true })),
       };
+
+    case 'SEND_DIRECT_MESSAGE':
+      return sendDirectMessageState(
+        state,
+        action.recipientId,
+        action.body,
+        action.timestamp,
+        action.id
+      );
+
+    case 'MARK_DM_THREAD_READ':
+      return markThreadReadState(state, action.partnerId);
+
+    case 'DELETE_DIRECT_MESSAGE':
+      return deleteDirectMessageState(state, action.messageId);
   }
 }

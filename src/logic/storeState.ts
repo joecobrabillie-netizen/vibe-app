@@ -14,21 +14,26 @@ import {
   calculateCappedPostXp,
   canCreatePostWithinRateLimit,
   canModerate,
+  canReceiveDirectMessage,
   getAgeGroup,
   getDayKey,
   getQuestXpByDifficulty,
+  hasSharedCommunity,
+  makeDmThreadId,
   makeId,
+  MAX_DM_BODY_LENGTH,
   POST_RATE_LIMIT_WINDOW_MS,
   sanitizeUserText,
 } from './vibeRules';
 
-export const VIBE_STORAGE_KEY = 'vibe_demo_state_v4';
+export const VIBE_STORAGE_KEY = 'vibe_demo_state_v5';
 export const VIBE_LEGACY_STORAGE_KEYS = [
   'vibe_demo_state_v1',
   'vibe_demo_state_v2',
   'vibe_demo_state_v3',
+  'vibe_demo_state_v4',
 ];
-export const VIBE_SCHEMA_VERSION = 4;
+export const VIBE_SCHEMA_VERSION = 5;
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -67,6 +72,7 @@ export function migrateOrValidateDemoState(
       Array.isArray(parsed.quests) &&
       Array.isArray(parsed.polls) &&
       Array.isArray(parsed.discussions) &&
+      Array.isArray(parsed.directMessages) &&
       isPlainRecord(parsed.questProgress) &&
       isPlainRecord(parsed.reactions) &&
       isPlainRecord(parsed.pollVotes) &&
@@ -730,4 +736,90 @@ export function toggleArchiveQuestState(
     ],
   };
 }
+
+// --- DIRECT MESSAGES STATE TRANSITIONS ---
+
+export function sendDirectMessageState(
+  prev: VibeDemoState,
+  recipientId: string,
+  body: string,
+  timestamp: number = Date.now(),
+  id?: string
+): VibeDemoState {
+  const trimmed = body.trim().slice(0, MAX_DM_BODY_LENGTH);
+  if (!trimmed || !sanitizeUserText(trimmed).safe) return prev;
+
+  const sender = prev.profiles.find((p) => p.id === prev.currentUserId);
+  const recipient = prev.profiles.find((p) => p.id === recipientId);
+  if (!sender || !recipient || sender.id === recipient.id) return prev;
+
+  const allowed = canReceiveDirectMessage(
+    sender,
+    recipient,
+    hasSharedCommunity(sender, recipient),
+    new Date(timestamp)
+  );
+  if (!allowed) return prev;
+
+  const threadId = makeDmThreadId(sender.id, recipient.id);
+  const newMessage = {
+    id: id || makeId('dm'),
+    threadId,
+    senderId: sender.id,
+    recipientId: recipient.id,
+    body: trimmed,
+    createdAt: new Date(timestamp).toISOString(),
+    read: false,
+    status: 'active' as const,
+  };
+
+  return {
+    ...prev,
+    directMessages: [...prev.directMessages, newMessage],
+  };
+}
+
+export function markThreadReadState(
+  prev: VibeDemoState,
+  partnerId: string
+): VibeDemoState {
+  const hasUnread = prev.directMessages.some(
+    (m) =>
+      m.status === 'active' &&
+      m.senderId === partnerId &&
+      m.recipientId === prev.currentUserId &&
+      !m.read
+  );
+  if (!hasUnread) return prev;
+
+  return {
+    ...prev,
+    directMessages: prev.directMessages.map((m) =>
+      m.status === 'active' &&
+      m.senderId === partnerId &&
+      m.recipientId === prev.currentUserId &&
+      !m.read
+        ? { ...m, read: true }
+        : m
+    ),
+  };
+}
+
+export function deleteDirectMessageState(
+  prev: VibeDemoState,
+  messageId: string
+): VibeDemoState {
+  const target = prev.directMessages.find((m) => m.id === messageId);
+  if (!target || target.senderId !== prev.currentUserId || target.status === 'deleted') {
+    return prev;
+  }
+
+  return {
+    ...prev,
+    directMessages: prev.directMessages.map((m) =>
+      m.id === messageId ? { ...m, status: 'deleted' } : m
+    ),
+  };
+}
+
 

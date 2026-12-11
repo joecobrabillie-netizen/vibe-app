@@ -1,6 +1,6 @@
 export type Locale = 'fr' | 'en';
 export type ThemeMode = 'dark' | 'light';
-export type PillarId = 'sidequest' | 'vibe' | 'discover' | 'unfiltered' | 'profile' | 'admin';
+export type PillarId = 'sidequest' | 'vibe' | 'discover' | 'messages' | 'unfiltered' | 'profile' | 'admin';
 
 export type AgeGroup = '15-17' | '18-30';
 export type UserRole = 'member' | 'moderator' | 'admin';
@@ -163,6 +163,17 @@ export interface AppNotification {
   read: boolean;
 }
 
+export interface DirectMessage {
+  id: string;
+  threadId: string;
+  senderId: string;
+  recipientId: string;
+  body: string;
+  createdAt: string;
+  read: boolean;
+  status: 'active' | 'deleted';
+}
+
 export interface DailyXpCounter {
   date: string;
   xp: number;
@@ -183,6 +194,7 @@ export interface VibeDemoState {
   reports: Report[];
   moderationLogs: ModerationLog[];
   notifications: AppNotification[];
+  directMessages: DirectMessage[];
   questProgress: Record<string, Record<string, QuestStatus>>;
   reactions: Record<string, Record<string, ReactionKind>>;
   pollVotes: Record<string, Record<string, string>>;

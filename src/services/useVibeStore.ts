@@ -5,7 +5,13 @@ import {
   VIBE_LEGACY_STORAGE_KEYS,
   VIBE_STORAGE_KEY,
 } from '../logic/storeState';
-import { canCreatePostWithinRateLimit, sanitizeUserText } from '../logic/vibeRules';
+import {
+  canCreatePostWithinRateLimit,
+  canReceiveDirectMessage,
+  hasSharedCommunity,
+  MAX_DM_BODY_LENGTH,
+  sanitizeUserText,
+} from '../logic/vibeRules';
 import {
   Profile,
   QuestDifficulty,
@@ -270,6 +276,46 @@ export function useVibeStore() {
     dispatch({ type: 'MARK_NOTIFICATIONS_READ' });
   }, []);
 
+  // --- DIRECT MESSAGES ---
+  const sendDirectMessage = useCallback(
+    (
+      recipientId: string,
+      body: string,
+      id?: string
+    ): { ok: boolean; errorKey?: 'unsafeContactInfo' | 'dmNotAllowed' | 'requiredText' } => {
+      const trimmed = body.trim().slice(0, MAX_DM_BODY_LENGTH);
+      if (!trimmed) {
+        return { ok: false, errorKey: 'requiredText' };
+      }
+      if (!sanitizeUserText(trimmed).safe) {
+        return { ok: false, errorKey: 'unsafeContactInfo' };
+      }
+      const recipient = state.profiles.find((p) => p.id === recipientId);
+      if (
+        !recipient ||
+        recipient.id === currentUser.id ||
+        !canReceiveDirectMessage(
+          currentUser,
+          recipient,
+          hasSharedCommunity(currentUser, recipient)
+        )
+      ) {
+        return { ok: false, errorKey: 'dmNotAllowed' };
+      }
+      dispatch({ type: 'SEND_DIRECT_MESSAGE', id, recipientId, body: trimmed });
+      return { ok: true };
+    },
+    [state.profiles, currentUser]
+  );
+
+  const markDmThreadRead = useCallback((partnerId: string) => {
+    dispatch({ type: 'MARK_DM_THREAD_READ', partnerId });
+  }, []);
+
+  const deleteDirectMessage = useCallback((messageId: string) => {
+    dispatch({ type: 'DELETE_DIRECT_MESSAGE', messageId });
+  }, []);
+
   return {
     state,
     currentUser,
@@ -300,5 +346,8 @@ export function useVibeStore() {
     restoreContent,
     toggleArchiveQuest,
     markNotificationsRead,
+    sendDirectMessage,
+    markDmThreadRead,
+    deleteDirectMessage,
   };
 }

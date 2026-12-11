@@ -13,7 +13,9 @@ import {
   getDayKey,
   getLevelProgress,
   getQuestXpByDifficulty,
+  hasSharedCommunity,
   isContentVisibleToUser,
+  makeDmThreadId,
   makeId,
   sanitizeUserText,
   shouldShowInstallPrompt,
@@ -341,6 +343,17 @@ test('formatRelativeTime formats ISO timestamps using Intl.RelativeTimeFormat in
     expected(-1, 'day', 'fr')
   );
   expect(formatRelativeTime('not-a-date', 'fr', now)).toBe('not-a-date');
+});
+
+test('makeDmThreadId produces deterministic sorted thread IDs and hasSharedCommunity checks overlap', () => {
+  expect(makeDmThreadId('user_sora', 'user_maya')).toBe('user_maya__user_sora');
+  expect(makeDmThreadId('user_maya', 'user_sora')).toBe('user_maya__user_sora');
+  expect(makeDmThreadId('user_a@bad', 'user_b!')).toBe('user_abad__user_b');
+
+  expect(hasSharedCommunity(adultUser, minorUser)).toBe(true);
+  expect(
+    hasSharedCommunity(adultUser, { joinedCommunityIds: ['comm_other'] })
+  ).toBe(false);
 });
 
 

@@ -8,6 +8,7 @@
 5. **Temporal Integrity & Immutability:** `createdAt == request.time` and `updatedAt == request.time` on `create`; `updatedAt == request.time` and immutable `createdAt` + owner UID on `update`.
 6. **Zero Blanket List Reads (Pillar 8):** Every `allow list` rule evaluates `resource.data` (e.g. active status, non-suspended, or `reporterId == request.auth.uid`), never bare `allow list: if isSignedIn();`.
 7. **Report Confidentiality:** Safety reports (`/reports/{reportId}`) are readable/listable ONLY by the submitting reporter or an admin, and once resolved (`status != 'pending'`), non-admin updates are denied.
+8. **Direct Message Privacy:** Private messages (`/directMessages/{messageId}`) are readable/listable ONLY by participants (`request.auth.uid in existing().participants`) or an admin, require `senderId == request.auth.uid` and `senderId != recipientId` on creation, and restrict updates to recipient read-receipts (`read: true`) or sender soft-delete (`status: 'deleted'`).
 
 ## 2. The "Dirty Dozen" Adversarial Payloads (Must All Yield `PERMISSION_DENIED`)
 1. **Self-Promotion to Admin:** `CREATE /users/{uid}` with `role: 'admin'` -> DENIED (`data.role == 'member'`).
@@ -22,3 +23,4 @@
 10. **Non-Admin Moderation Tampering:** `UPDATE /reports/{reportId}` setting `status: 'dismissed'` by regular member -> DENIED (`isAdmin()`).
 11. **Terminal Report Re-Opening:** `UPDATE /reports/{reportId}` after status is `'resolved_hidden'` by non-admin -> DENIED (`existing().status == 'pending'`).
 12. **Audit Log Erasure / Forgery:** `CREATE` or `DELETE /moderationLogs/{logId}` by non-admin -> DENIED (`isAdmin()` create only; `update, delete: if false`).
+13. **Eavesdropping / Spoofing Private Messages:** `GET`/`LIST /directMessages` by non-participant or `CREATE` with `senderId != request.auth.uid` or `senderId == recipientId` -> DENIED.

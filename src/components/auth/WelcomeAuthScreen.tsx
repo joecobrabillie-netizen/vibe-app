@@ -116,7 +116,6 @@ export function WelcomeAuthScreen() {
     firebaseUser,
     needsCloudOnboarding,
     signInWithGoogle,
-    signInWithApple,
     signInWithProfile,
     registerAccount,
     continueAsGuest,
@@ -125,11 +124,10 @@ export function WelcomeAuthScreen() {
   const [mode, setMode] = useState<AuthPanelMode>(() =>
     needsCloudOnboarding ? 'complete-profile' : 'welcome'
   );
-  const [signupMethod, setSignupMethod] = useState<SignupMethod>(() => {
-    if (!needsCloudOnboarding) return 'email';
-    return firebaseUser?.providerData[0]?.providerId === 'apple.com' ? 'apple' : 'google';
-  });
-  const [socialLoading, setSocialLoading] = useState<'apple' | 'google' | null>(null);
+  const [signupMethod, setSignupMethod] = useState<SignupMethod>(() =>
+    needsCloudOnboarding ? 'google' : 'email'
+  );
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isSubmittingProfile, setIsSubmittingProfile] = useState(false);
 
   // Step 2: Sign-up method screen state
@@ -185,9 +183,7 @@ export function WelcomeAuthScreen() {
       const suggested = suggestUsername(derivedFirst, derivedLast) || emailHint.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 18);
       if (suggested) setProfileUsername(suggested);
     }
-    const detectedMethod: SignupMethod =
-      firebaseUser.providerData[0]?.providerId === 'apple.com' ? 'apple' : 'google';
-    setSignupMethod(detectedMethod);
+    setSignupMethod('google');
     setMode('complete-profile');
   }, [needsCloudOnboarding, firebaseUser, firstName, lastName, usernameEditedManually, profileUsername]);
 
@@ -204,13 +200,16 @@ export function WelcomeAuthScreen() {
   };
 
   const handleSocialChoice = async (provider: 'apple' | 'google') => {
-    if (socialLoading !== null) return;
+    if (provider === 'apple') {
+      enterCompleteProfile('apple');
+      return;
+    }
+
     setRegError(null);
     setLoginError(null);
-    setSocialLoading(provider);
+    setIsGoogleLoading(true);
     try {
-      const res =
-        provider === 'apple' ? await signInWithApple() : await signInWithGoogle();
+      const res = await signInWithGoogle();
       if (res.status === 'needs_profile') {
         const rawName = (res.user?.displayName || '').trim();
         const parts = rawName.split(/\s+/).filter(Boolean);
@@ -222,21 +221,12 @@ export function WelcomeAuthScreen() {
         const suggested =
           suggestUsername(derivedFirst, derivedLast) ||
           emailHint.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 18);
-        enterCompleteProfile(provider, '', suggested);
+        enterCompleteProfile('google', '', suggested);
       } else if (res.status === 'error') {
         const isClosed =
           res.errorCode === 'auth/popup-closed-by-user' ||
           res.errorCode === 'auth/cancelled-popup-request';
-        const isNotEnabled = res.errorCode === 'auth/operation-not-allowed';
-        const msg = isClosed
-          ? provider === 'apple'
-            ? t.auth.errApplePopupClosed
-            : t.auth.errGooglePopupClosed
-          : isNotEnabled && provider === 'apple'
-          ? t.auth.errAppleNotEnabled
-          : provider === 'apple'
-          ? t.auth.errAppleAuth
-          : t.auth.errGoogleAuth;
+        const msg = isClosed ? t.auth.errGooglePopupClosed : t.auth.errGoogleAuth;
         if (mode === 'login') {
           setLoginError(msg);
         } else {
@@ -244,7 +234,7 @@ export function WelcomeAuthScreen() {
         }
       }
     } finally {
-      setSocialLoading(null);
+      setIsGoogleLoading(false);
     }
   };
 
@@ -564,22 +554,19 @@ export function WelcomeAuthScreen() {
             <div className="space-y-3 pt-1">
               <motion.button
                 type="button"
-                disabled={socialLoading !== null}
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.98 }}
                 transition={SPRING_SNAPPY}
-                onClick={() => void handleSocialChoice('apple')}
-                className="w-full min-h-[54px] px-6 rounded-full bg-white hover:bg-white/95 disabled:opacity-70 text-[#111111] text-base font-semibold inline-flex items-center justify-center gap-3 shadow-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
+                onClick={() => handleSocialChoice('apple')}
+                className="w-full min-h-[54px] px-6 rounded-full bg-white hover:bg-white/95 text-[#111111] text-base font-semibold inline-flex items-center justify-center gap-3 shadow-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
               >
                 <AppleGlyph />
-                <span>
-                  {socialLoading === 'apple' ? t.auth.signingInApple : t.auth.continueApple}
-                </span>
+                <span>{t.auth.continueApple}</span>
               </motion.button>
 
               <motion.button
                 type="button"
-                disabled={socialLoading !== null}
+                disabled={isGoogleLoading}
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.98 }}
                 transition={SPRING_SNAPPY}
@@ -587,9 +574,7 @@ export function WelcomeAuthScreen() {
                 className="w-full min-h-[54px] px-6 rounded-full bg-white hover:bg-white/95 disabled:opacity-70 text-[#111111] text-base font-semibold inline-flex items-center justify-center gap-3 shadow-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
               >
                 <GoogleGlyph />
-                <span>
-                  {socialLoading === 'google' ? t.auth.signingInGoogle : t.auth.continueGoogle}
-                </span>
+                <span>{isGoogleLoading ? t.auth.signingInGoogle : t.auth.continueGoogle}</span>
               </motion.button>
             </div>
 
@@ -897,7 +882,7 @@ export function WelcomeAuthScreen() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={SPRING_ORGANIC}
-            className="w-full space-y-5"
+            className="w-full space-y-6"
           >
             <div className="space-y-1.5">
               <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
@@ -908,37 +893,18 @@ export function WelcomeAuthScreen() {
               </p>
             </div>
 
-            <div className="space-y-3">
-              <motion.button
-                type="button"
-                disabled={socialLoading !== null}
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.98 }}
-                transition={SPRING_SNAPPY}
-                onClick={() => void handleSocialChoice('apple')}
-                className="w-full min-h-[52px] px-6 rounded-full bg-white hover:bg-white/95 disabled:opacity-70 text-[#111111] text-base font-semibold inline-flex items-center justify-center gap-3 shadow-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
-              >
-                <AppleGlyph />
-                <span>
-                  {socialLoading === 'apple' ? t.auth.signingInApple : t.auth.continueApple}
-                </span>
-              </motion.button>
-
-              <motion.button
-                type="button"
-                disabled={socialLoading !== null}
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.98 }}
-                transition={SPRING_SNAPPY}
-                onClick={() => void handleSocialChoice('google')}
-                className="w-full min-h-[52px] px-6 rounded-full bg-white hover:bg-white/95 disabled:opacity-70 text-[#111111] text-base font-semibold inline-flex items-center justify-center gap-3 shadow-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
-              >
-                <GoogleGlyph />
-                <span>
-                  {socialLoading === 'google' ? t.auth.signingInGoogle : t.auth.continueGoogle}
-                </span>
-              </motion.button>
-            </div>
+            <motion.button
+              type="button"
+              disabled={isGoogleLoading}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.98 }}
+              transition={SPRING_SNAPPY}
+              onClick={() => void handleSocialChoice('google')}
+              className="w-full min-h-[52px] px-6 rounded-full bg-white hover:bg-white/95 disabled:opacity-70 text-[#111111] text-base font-semibold inline-flex items-center justify-center gap-3 shadow-lg cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
+            >
+              <GoogleGlyph />
+              <span>{isGoogleLoading ? t.auth.signingInGoogle : t.auth.continueGoogle}</span>
+            </motion.button>
 
             <div className="flex items-center gap-4">
               <div className="h-px flex-1 bg-white/12" />

@@ -150,6 +150,21 @@ export function canReceiveDirectMessage(
   return false;
 }
 
+export const MAX_DM_BODY_LENGTH = 500;
+
+export function hasSharedCommunity(
+  userA: Pick<Profile, 'joinedCommunityIds'>,
+  userB: Pick<Profile, 'joinedCommunityIds'>
+): boolean {
+  return userA.joinedCommunityIds.some((id) => userB.joinedCommunityIds.includes(id));
+}
+
+export function makeDmThreadId(userA: string, userB: string): string {
+  const safeA = userA.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60);
+  const safeB = userB.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60);
+  return [safeA, safeB].sort().join('__').slice(0, 128);
+}
+
 export function isContentVisibleToUser<
   T extends { authorId?: string; status: string; sensitivity?: SensitivityLevel }
 >(item: T, user: Profile, now: Date = new Date()): boolean {

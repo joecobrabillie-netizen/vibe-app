@@ -29,8 +29,9 @@ describe('Firestore Security Rules & Blueprint Invariants', () => {
     expect(rulesText).toContain('match /polls/{pollId}/votes/{userId}');
     expect(rulesText).toContain('match /reports/{reportId}');
     expect(rulesText).toContain('match /moderationLogs/{logId}');
+    expect(rulesText).toContain('match /directMessages/{messageId}');
 
-    expect(Object.keys(blueprint.firestore).length).toBeGreaterThanOrEqual(13);
+    expect(Object.keys(blueprint.firestore).length).toBeGreaterThanOrEqual(14);
   });
 
   it('enforces PII isolation, non-blanket list queries, and static validation helpers', () => {
@@ -65,5 +66,8 @@ describe('Firestore Security Rules & Blueprint Invariants', () => {
 
     expect(blueprint.entities.UserPrivateInfo.properties.phoneNumber.maxLength).toBe(32);
     expect(rulesText).toContain('data.phoneNumber.size() <= 32');
+
+    expect(blueprint.entities.DirectMessage.properties.body.maxLength).toBe(500);
+    expect(rulesText).toContain('data.body.size() <= 500');
   });
 });

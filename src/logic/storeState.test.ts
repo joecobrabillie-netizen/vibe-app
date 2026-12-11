@@ -7,13 +7,16 @@ import {
   createDiscussionState,
   createPostState,
   createQuestState,
+  deleteDirectMessageState,
   dismissReportState,
   joinQuestState,
+  markThreadReadState,
   migrateOrValidateDemoState,
   reactToDiscussionState,
   reactToPostState,
   resolveReportHideState,
   restoreContentState,
+  sendDirectMessageState,
   switchDemoProfileState,
   toggleArchiveQuestState,
   toggleUserSuspensionState,
@@ -136,13 +139,20 @@ test('localStorage migration resets legacy v1/v2/v3 or malformed data back to cl
     schemaVersion: 3,
   });
 
+  // Legacy v4 format missing directMessages / schemaVersion 4
+  const legacyV4Payload = JSON.stringify({
+    ...DEMO_SEED_STATE,
+    schemaVersion: 4,
+  });
+
   expect(migrateOrValidateDemoState(legacyPayload)).toEqual(DEMO_SEED_STATE);
   expect(migrateOrValidateDemoState(legacyV2Payload)).toEqual(DEMO_SEED_STATE);
   expect(migrateOrValidateDemoState(legacyV3Payload)).toEqual(DEMO_SEED_STATE);
+  expect(migrateOrValidateDemoState(legacyV4Payload)).toEqual(DEMO_SEED_STATE);
   expect(migrateOrValidateDemoState('{not-valid-json')).toEqual(DEMO_SEED_STATE);
   expect(migrateOrValidateDemoState(null)).toEqual(DEMO_SEED_STATE);
 
-  // Valid v4 state is preserved
+  // Valid v5 state is preserved
   const validUpdated = reactToPostState(DEMO_SEED_STATE, 'post_1', 'clap');
   const restored = migrateOrValidateDemoState(JSON.stringify(validUpdated));
   expect(restored.reactions.user_maya?.post_1).toBe('clap');
@@ -512,6 +522,66 @@ test('user-created posts, comments, quests, and discussions store plain strings,
   expect(createdDisc.title).toBe('Meilleurs spots calme en ville');
   expect(createdDisc.prompt).toBe('Où aimez-vous lire ou coder sans bruit ?');
   expect(createdDisc.createdAt).toBe(new Date(TEST_NOW + 15_000).toISOString());
+});
+
+test('direct messages enforce PII filtering, minor shield, read marking, and sender soft-delete', () => {
+  // Maya sends valid DM to Sora
+  const afterSend = sendDirectMessageState(
+    DEMO_SEED_STATE,
+    'user_sora',
+    'Rendez-vous au studio à 18h !',
+    TEST_NOW,
+    'dm_custom_1'
+  );
+  expect(afterSend.directMessages.length).toBe(DEMO_SEED_STATE.directMessages.length + 1);
+  const created = afterSend.directMessages[afterSend.directMessages.length - 1];
+  expect(created.id).toBe('dm_custom_1');
+  expect(created.threadId).toBe('user_maya__user_sora');
+  expect(created.read).toBe(false);
+  expect(created.status).toBe('active');
+
+  // PII (email / link) is rejected
+  const blockedPii = sendDirectMessageState(
+    afterSend,
+    'user_sora',
+    'Écris-moi à maya@example.com',
+    TEST_NOW + 100
+  );
+  expect(blockedPii).toBe(afterSend);
+
+  // Marking Sora's thread read marks dm_3 (from Sora -> Maya) as read, leaving Léo's unread
+  const afterRead = markThreadReadState(afterSend, 'user_sora');
+  expect(afterRead.directMessages.find((m) => m.id === 'dm_3')?.read).toBe(true);
+  expect(afterRead.directMessages.find((m) => m.id === 'dm_4')?.read).toBe(false);
+
+  // Sender can soft-delete own message, but cannot delete another user's message
+  const afterSelfDelete = deleteDirectMessageState(afterRead, 'dm_custom_1');
+  expect(afterSelfDelete.directMessages.find((m) => m.id === 'dm_custom_1')?.status).toBe(
+    'deleted'
+  );
+  const afterForeignDeleteAttempt = deleteDirectMessageState(afterSelfDelete, 'dm_3');
+  expect(afterForeignDeleteAttempt).toBe(afterSelfDelete);
+
+  // Minor shield: Sora (not in Léo's friendIds) cannot DM minor Léo
+  const asSora = switchDemoProfileState(afterSelfDelete, 'user_sora');
+  const minorDmBlocked = sendDirectMessageState(
+    asSora,
+    'user_leo',
+    'Salut Léo, ça va ?',
+    TEST_NOW + 200
+  );
+  expect(minorDmBlocked).toBe(asSora);
+
+  // Blocked user cannot send DM
+  const withBlock = {
+    ...DEMO_SEED_STATE,
+    profiles: DEMO_SEED_STATE.profiles.map((p) =>
+      p.id === 'user_sora' ? { ...p, blockedUserIds: ['user_maya'] } : p
+    ),
+  };
+  expect(
+    sendDirectMessageState(withBlock, 'user_sora', 'Hello', TEST_NOW + 300)
+  ).toBe(withBlock);
 });
 
 

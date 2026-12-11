@@ -243,6 +243,31 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidDirectMessage(data) {
+      return data.keys().hasAll([
+          'threadId', 'senderId', 'recipientId', 'participants',
+          'body', 'read', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'threadId', 'senderId', 'recipientId', 'participants',
+          'body', 'read', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.threadId)
+        && isValidId(data.senderId)
+        && isValidId(data.recipientId)
+        && data.senderId != data.recipientId
+        && data.participants is list
+        && data.participants.size() == 2
+        && data.participants[0] is string && isValidId(data.participants[0])
+        && data.participants[1] is string && isValidId(data.participants[1])
+        && data.participants.hasAll([data.senderId, data.recipientId])
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 500
+        && data.read is bool
+        && data.status in ['active', 'deleted']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     function isBoundedReactionStep(nextVal, prevVal) {
       return nextVal >= prevVal - 1 && nextVal <= prevVal + 1;
     }
@@ -570,6 +595,50 @@ service cloud.firestore {
         && incoming().createdAt == request.time
         && isAdmin();
       allow update, delete: if false;
+    }
+
+    // Private direct messages (strictly participant-scoped)
+    match /directMessages/{messageId} {
+      allow get: if isValidId(messageId)
+        && isSignedIn()
+        && (existing().senderId == request.auth.uid
+          || existing().recipientId == request.auth.uid
+          || isAdmin());
+
+      allow list: if isSignedIn()
+        && (request.auth.uid in existing().participants || isAdmin());
+
+      allow create: if isValidId(messageId)
+        && isVerifiedUser()
+        && isValidDirectMessage(incoming())
+        && incoming().senderId == request.auth.uid
+        && incoming().read == false
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(messageId)
+        && isVerifiedUser()
+        && isValidDirectMessage(incoming())
+        && incoming().threadId == existing().threadId
+        && incoming().senderId == existing().senderId
+        && incoming().recipientId == existing().recipientId
+        && incoming().participants == existing().participants
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner(existing().recipientId)
+            && existing().status == 'active'
+            && incoming().read == true
+            && incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt']))
+          || (isOwner(existing().senderId)
+            && incoming().status == 'deleted'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          || (isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+
+      allow delete: if false;
     }
   }
 }

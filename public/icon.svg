@@ -1,19 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="vibeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#7657F6" />
-      <stop offset="60%" stop-color="#20C9B5" />
-      <stop offset="100%" stop-color="#FF6688" />
-    </linearGradient>
+    <clipPath id="vibe-icon-c1">
+      <circle cx="192" cy="186" r="118" />
+    </clipPath>
+    <clipPath id="vibe-icon-c2">
+      <circle cx="320" cy="186" r="118" />
+    </clipPath>
   </defs>
-  <rect width="512" height="512" rx="112" fill="#17152B" />
-  <path
-    d="M138 154 L256 368 L374 154"
-    fill="none"
-    stroke="url(#vibeGrad)"
-    stroke-width="48"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-  <circle cx="256" cy="144" r="22" fill="#20C9B5" />
+  <rect width="512" height="512" rx="112" fill="#141428" />
+  <circle cx="192" cy="186" r="118" fill="#8B6BFF" />
+  <circle cx="320" cy="186" r="118" fill="#4CF5DC" />
+  <circle cx="256" cy="302" r="118" fill="#FF6B8B" />
+  <circle cx="320" cy="186" r="118" fill="#BFFCF6" clip-path="url(#vibe-icon-c1)" />
+  <circle cx="256" cy="302" r="118" fill="#F8B6EC" clip-path="url(#vibe-icon-c1)" />
+  <circle cx="256" cy="302" r="118" fill="#FFE0D6" clip-path="url(#vibe-icon-c2)" />
+  <g clip-path="url(#vibe-icon-c1)">
+    <circle cx="256" cy="302" r="118" fill="#FFFFFF" clip-path="url(#vibe-icon-c2)" />
+  </g>
 </svg>

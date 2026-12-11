@@ -15,11 +15,12 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { signInWithPopup, signOut, User as FirebaseUser } from 'firebase/auth';
-import { auth, appleProvider, db, googleProvider, handleFirestoreError, OperationType } from '../firebase';
-import { getAgeGroup, makeId } from '../logic/vibeRules';
+import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../firebase';
+import { getAgeGroup, makeDmThreadId, makeId, MAX_DM_BODY_LENGTH } from '../logic/vibeRules';
 import {
   AppNotification,
   Comment,
+  DirectMessage,
   DiscussionTopic,
   ModerationLog,
   Post,
@@ -49,12 +50,14 @@ export interface CloudSyncSnapshot {
   notifications: AppNotification[];
   pollVotes: Record<string, string>;
   postReactions: Record<string, ReactionKind>;
+  directMessages: DirectMessage[];
   cloudUserIds: Set<string>;
   cloudPostIds: Set<string>;
   cloudCommentIds: Set<string>;
   cloudQuestIds: Set<string>;
   cloudDiscussionIds: Set<string>;
   cloudReportIds: Set<string>;
+  cloudDirectMessageIds: Set<string>;
 }
 
 function toIsoString(value: unknown): string {
@@ -100,11 +103,6 @@ export function isFirebaseBootstrappedAdmin(user: FirebaseUser | null): boolean 
 
 export async function signInWithGooglePopup(): Promise<FirebaseUser> {
   const result = await signInWithPopup(auth, googleProvider);
-  return result.user;
-}
-
-export async function signInWithApplePopup(): Promise<FirebaseUser> {
-  const result = await signInWithPopup(auth, appleProvider);
   return result.user;
 }
 
@@ -302,12 +300,14 @@ export function subscribeCloudVibeData(
     notifications: [],
     pollVotes: {},
     postReactions: {},
+    directMessages: [],
     cloudUserIds: new Set(),
     cloudPostIds: new Set(),
     cloudCommentIds: new Set(),
     cloudQuestIds: new Set(),
     cloudDiscussionIds: new Set(),
     cloudReportIds: new Set(),
+    cloudDirectMessageIds: new Set(),
   };
 
   const emit = () => {
@@ -319,6 +319,7 @@ export function subscribeCloudVibeData(
       cloudQuestIds: new Set(latest.cloudQuestIds),
       cloudDiscussionIds: new Set(latest.cloudDiscussionIds),
       cloudReportIds: new Set(latest.cloudReportIds),
+      cloudDirectMessageIds: new Set(latest.cloudDirectMessageIds),
     });
   };
 
@@ -632,6 +633,40 @@ export function subscribeCloudVibeData(
       )
     );
   }
+
+  // 10. Private Direct Messages (strictly participant-scoped)
+  const dmQuery = query(
+    collection(db, 'directMessages'),
+    where('participants', 'array-contains', uid),
+    limit(100)
+  );
+  unsubscribers.push(
+    onSnapshot(
+      dmQuery,
+      (snap) => {
+        const ids = new Set<string>();
+        latest.directMessages = snap.docs
+          .map((d) => {
+            const data = d.data();
+            ids.add(d.id);
+            return {
+              id: d.id,
+              threadId: String(data.threadId || ''),
+              senderId: String(data.senderId || ''),
+              recipientId: String(data.recipientId || ''),
+              body: String(data.body || ''),
+              createdAt: toIsoString(data.createdAt),
+              read: Boolean(data.read),
+              status: (data.status as DirectMessage['status']) || 'active',
+            };
+          })
+          .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+        latest.cloudDirectMessageIds = ids;
+        emit();
+      },
+      (error) => handleFirestoreError(error, OperationType.LIST, 'directMessages')
+    )
+  );
 
   return () => {
     for (const unsub of unsubscribers) {
@@ -1033,5 +1068,59 @@ export async function cloudAdminSetQuestArchived(
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, `quests/${questId}`);
+  }
+}
+
+// --- Direct Messages Cloud Operations ---
+
+export async function cloudSendDirectMessage(
+  senderId: string,
+  messageId: string,
+  recipientId: string,
+  body: string
+): Promise<void> {
+  const path = `directMessages/${messageId}`;
+  try {
+    await setDoc(doc(db, 'directMessages', messageId), {
+      threadId: makeDmThreadId(senderId, recipientId),
+      senderId,
+      recipientId: recipientId.slice(0, 128),
+      participants: [senderId, recipientId.slice(0, 128)],
+      body: body.trim().slice(0, MAX_DM_BODY_LENGTH),
+      read: false,
+      status: 'active',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function cloudMarkDirectMessagesRead(messageIds: string[]): Promise<void> {
+  if (messageIds.length === 0) return;
+  try {
+    const batch = writeBatch(db);
+    for (const id of messageIds.slice(0, 50)) {
+      batch.update(doc(db, 'directMessages', id), {
+        read: true,
+        updatedAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, 'directMessages');
+  }
+}
+
+export async function cloudDeleteDirectMessage(messageId: string): Promise<void> {
+  const path = `directMessages/${messageId}`;
+  try {
+    await updateDoc(doc(db, 'directMessages', messageId), {
+      status: 'deleted',
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }

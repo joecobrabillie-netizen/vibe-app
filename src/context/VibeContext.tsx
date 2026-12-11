@@ -31,7 +31,10 @@ import {
   cloudCreatePost,
   cloudCreateQuest,
   cloudCreateReport,
+  cloudDeleteDirectMessage,
+  cloudMarkDirectMessagesRead,
   cloudMarkNotificationsRead,
+  cloudSendDirectMessage,
   CloudSyncSnapshot,
   cloudUpdateDiscussionReaction,
   cloudUpdatePostReaction,
@@ -41,7 +44,6 @@ import {
   createCloudUserAccount,
   fetchUserProfileIfExists,
   isFirebaseBootstrappedAdmin,
-  signInWithApplePopup,
   signInWithGooglePopup,
   signOutFirebase,
   subscribeCloudVibeData,
@@ -103,11 +105,16 @@ export interface VibeContextValue {
   userReactions: Record<string, ReactionKind>;
   userPollVotes: Record<string, string>;
   pendingReportsCount: number;
+  unreadDmCount: number;
   completedQuestsCount: number;
   userPostsCount: number;
 
   activePillar: PillarId;
   setActivePillar: (pillar: PillarId) => void;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
+  selectedCommunityId: string;
+  setSelectedCommunityId: (communityId: string) => void;
   theme: ThemeMode;
   toggleTheme: () => void;
   locale: Locale;
@@ -131,7 +138,6 @@ export interface VibeContextValue {
   needsCloudOnboarding: boolean;
   isCloudConnected: boolean;
   signInWithGoogle: () => Promise<{ status: 'signed_in' | 'needs_profile' | 'error'; user?: FirebaseUser; errorCode?: string }>;
-  signInWithApple: () => Promise<{ status: 'signed_in' | 'needs_profile' | 'error'; user?: FirebaseUser; errorCode?: string }>;
   signInWithProfile: (profileId: string) => void;
   registerAccount: (input: {
     displayName: string;
@@ -200,12 +206,20 @@ export interface VibeContextValue {
   ) => void;
   toggleArchiveQuest: (questId: string) => void;
   markNotificationsRead: () => void;
+  sendDirectMessage: (
+    recipientId: string,
+    body: string
+  ) => { ok: boolean; errorKey?: 'unsafeContactInfo' | 'dmNotAllowed' | 'requiredText' };
+  markDmThreadRead: (partnerId: string) => void;
+  deleteDirectMessage: (messageId: string) => void;
 }
 
 const VibeContext = createContext<VibeContextValue | null>(null);
 
 export function VibeProvider({ children }: { children: ReactNode }) {
   const [activePillar, setActivePillar] = useState<PillarId>('vibe');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCommunityId, setSelectedCommunityId] = useState<string>('all');
   const [authStatus, setAuthStatus] = useState<AuthStatus>(getInitialAuthStatus);
   const [authReady, setAuthReady] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
@@ -320,43 +334,30 @@ export function VibeProvider({ children }: { children: ReactNode }) {
     setToastMessage(message);
   }, []);
 
-  const handleSocialPopupSignIn = useCallback(
-    async (signInFn: () => Promise<FirebaseUser>) => {
-      try {
-        const user = await signInFn();
-        setFirebaseUser(user);
-        const lookup = await fetchUserProfileIfExists(user.uid);
-        if (lookup.exists && lookup.profile) {
-          setOwnCloudBirthDate(lookup.profile.birthDate);
-          store.upsertCloudProfile(lookup.profile);
-          setNeedsCloudOnboarding(false);
-          setAuthStatus('authenticated');
-          setActivePillar('vibe');
-          setToastMessage(t.auth.welcomeToast);
-          return { status: 'signed_in' as const, user };
-        }
-        setNeedsCloudOnboarding(true);
-        return { status: 'needs_profile' as const, user };
-      } catch (error) {
-        const code =
-          error && typeof error === 'object' && 'code' in error
-            ? String((error as { code: unknown }).code)
-            : undefined;
-        return { status: 'error' as const, errorCode: code };
+  const signInWithGoogle = useCallback(async () => {
+    try {
+      const user = await signInWithGooglePopup();
+      setFirebaseUser(user);
+      const lookup = await fetchUserProfileIfExists(user.uid);
+      if (lookup.exists && lookup.profile) {
+        setOwnCloudBirthDate(lookup.profile.birthDate);
+        store.upsertCloudProfile(lookup.profile);
+        setNeedsCloudOnboarding(false);
+        setAuthStatus('authenticated');
+        setActivePillar('vibe');
+        setToastMessage(t.auth.welcomeToast);
+        return { status: 'signed_in' as const, user };
       }
-    },
-    [store, t.auth.welcomeToast]
-  );
-
-  const signInWithGoogle = useCallback(
-    () => handleSocialPopupSignIn(signInWithGooglePopup),
-    [handleSocialPopupSignIn]
-  );
-
-  const signInWithApple = useCallback(
-    () => handleSocialPopupSignIn(signInWithApplePopup),
-    [handleSocialPopupSignIn]
-  );
+      setNeedsCloudOnboarding(true);
+      return { status: 'needs_profile' as const, user };
+    } catch (error) {
+      const code =
+        error && typeof error === 'object' && 'code' in error
+          ? String((error as { code: unknown }).code)
+          : undefined;
+      return { status: 'error' as const, errorCode: code };
+    }
+  }, [store, t.auth.welcomeToast]);
 
   const signInWithProfile = useCallback(
     (profileId: string) => {
@@ -828,6 +829,55 @@ export function VibeProvider({ children }: { children: ReactNode }) {
     [store, firebaseUser, needsCloudOnboarding]
   );
 
+  const sendDirectMessage = useCallback(
+    (
+      recipientId: string,
+      body: string
+    ): { ok: boolean; errorKey?: 'unsafeContactInfo' | 'dmNotAllowed' | 'requiredText' } => {
+      const msgId = makeId('dm');
+      const res = store.sendDirectMessage(recipientId, body, msgId);
+      if (res.ok && firebaseUser && !needsCloudOnboarding) {
+        void cloudSendDirectMessage(firebaseUser.uid, msgId, recipientId, body);
+      }
+      return res;
+    },
+    [store, firebaseUser, needsCloudOnboarding]
+  );
+
+  const markDmThreadRead = useCallback(
+    (partnerId: string) => {
+      const cloudUnreadIds = store.state.directMessages
+        .filter(
+          (m) =>
+            m.status === 'active' &&
+            m.senderId === partnerId &&
+            m.recipientId === store.currentUser.id &&
+            !m.read &&
+            cloudSnapshotRef.current?.cloudDirectMessageIds.has(m.id)
+        )
+        .map((m) => m.id);
+      store.markDmThreadRead(partnerId);
+      if (firebaseUser && !needsCloudOnboarding && cloudUnreadIds.length > 0) {
+        void cloudMarkDirectMessagesRead(cloudUnreadIds);
+      }
+    },
+    [store, firebaseUser, needsCloudOnboarding]
+  );
+
+  const deleteDirectMessage = useCallback(
+    (messageId: string) => {
+      store.deleteDirectMessage(messageId);
+      if (
+        firebaseUser &&
+        !needsCloudOnboarding &&
+        cloudSnapshotRef.current?.cloudDirectMessageIds.has(messageId)
+      ) {
+        void cloudDeleteDirectMessage(messageId);
+      }
+    },
+    [store, firebaseUser, needsCloudOnboarding]
+  );
+
   const userQuestProgress = useMemo(
     () => store.state.questProgress[store.currentUser.id] ?? {},
     [store.state.questProgress, store.currentUser.id]
@@ -844,6 +894,16 @@ export function VibeProvider({ children }: { children: ReactNode }) {
   const pendingReportsCount = useMemo(
     () => store.state.reports.filter((r) => r.status === 'pending').length,
     [store.state.reports]
+  );
+  const unreadDmCount = useMemo(
+    () =>
+      store.state.directMessages.filter(
+        (m) =>
+          m.status === 'active' &&
+          m.recipientId === store.currentUser.id &&
+          !m.read
+      ).length,
+    [store.state.directMessages, store.currentUser.id]
   );
   const completedQuestsCount = useMemo(
     () => store.state.quests.filter((q) => userQuestProgress[q.id] === 'completed').length,
@@ -865,10 +925,15 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       userReactions,
       userPollVotes,
       pendingReportsCount,
+      unreadDmCount,
       completedQuestsCount,
       userPostsCount,
       activePillar,
       setActivePillar,
+      searchQuery,
+      setSearchQuery,
+      selectedCommunityId,
+      setSelectedCommunityId,
       theme,
       toggleTheme,
       locale,
@@ -889,7 +954,6 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       needsCloudOnboarding,
       isCloudConnected,
       signInWithGoogle,
-      signInWithApple,
       signInWithProfile,
       registerAccount,
       continueAsGuest,
@@ -918,6 +982,9 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       restoreContent,
       toggleArchiveQuest,
       markNotificationsRead,
+      sendDirectMessage,
+      markDmThreadRead,
+      deleteDirectMessage,
     }),
     [
       store,
@@ -925,9 +992,12 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       userReactions,
       userPollVotes,
       pendingReportsCount,
+      unreadDmCount,
       completedQuestsCount,
       userPostsCount,
       activePillar,
+      searchQuery,
+      selectedCommunityId,
       theme,
       toggleTheme,
       locale,
@@ -947,7 +1017,6 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       needsCloudOnboarding,
       isCloudConnected,
       signInWithGoogle,
-      signInWithApple,
       signInWithProfile,
       registerAccount,
       continueAsGuest,
@@ -974,6 +1043,9 @@ export function VibeProvider({ children }: { children: ReactNode }) {
       restoreContent,
       toggleArchiveQuest,
       markNotificationsRead,
+      sendDirectMessage,
+      markDmThreadRead,
+      deleteDirectMessage,
     ]
   );
 
