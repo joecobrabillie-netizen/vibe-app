@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { Check, Flag, MessageSquare, Plus, Send, ShieldCheck, Sparkles } from 'lucide-react';
 import { useVibe } from '../../context/VibeContext';
+import { useCanHover } from '../../hooks/useCanHover';
 import {
   calculatePollPercentages,
   formatRelativeTime,
@@ -33,6 +34,7 @@ export function UnfilteredView() {
     setReportTarget,
   } = useVibe();
 
+  const canHover = useCanHover();
   const [opinionDrafts, setOpinionDrafts] = useState<Record<string, string>>({});
   const [opinionErrors, setOpinionErrors] = useState<Record<string, string | null>>({});
 
@@ -88,11 +90,11 @@ export function UnfilteredView() {
 
         <motion.button
           type="button"
-          whileHover={{ y: -1 }}
+          whileHover={canHover ? { y: -1 } : undefined}
           whileTap={{ scale: 0.96 }}
           transition={SPRING_SNAPPY}
           onClick={() => openCreateFor('discussion')}
-          className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-[#C9214D] hover:bg-[#B01B42] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 shadow-[0_6px_18px_-6px_rgba(201,33,77,0.45)] transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
+          className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-[#C9214D] hover:bg-[#B01B42] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 shadow-sm md:shadow-[0_6px_18px_-6px_rgba(201,33,77,0.45)] transition-[color,background-color,border-color,transform] duration-100 cursor-pointer touch-manipulation active:scale-95"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>{t.unfiltered.newDiscussion}</span>

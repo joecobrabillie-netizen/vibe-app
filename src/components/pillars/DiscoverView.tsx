@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, Compass, Flame, Search, Sparkles, Users } from 'lucide-react';
 import { useVibe } from '../../context/VibeContext';
+import { useCanHover } from '../../hooks/useCanHover';
 import { SPRING_SNAPPY, STAGGER_CONTAINER, STAGGER_ITEM } from '../ui/MotionPrimitives';
 import { SafeImage } from '../ui/SafeImage';
 import { VibeurBadge } from '../ui/VibeurBadge';
@@ -20,6 +21,7 @@ export function DiscoverView() {
     setActivePillar,
   } = useVibe();
 
+  const canHover = useCanHover();
   const [category, setCategory] = useState<InterestCategoryFilter>('all');
 
   const filteredInterests = useMemo(() => {
@@ -83,11 +85,11 @@ export function DiscoverView() {
 
         <motion.button
           type="button"
-          whileHover={{ y: -1 }}
+          whileHover={canHover ? { y: -1 } : undefined}
           whileTap={{ scale: 0.96 }}
           transition={SPRING_SNAPPY}
           onClick={() => setActivePillar('vibe')}
-          className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 shadow-[0_6px_18px_-6px_rgba(217,30,107,0.5)]"
+          className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 shadow-sm md:shadow-[0_6px_18px_-6px_rgba(217,30,107,0.5)]"
           style={{ background: 'linear-gradient(135deg, #D91E6B 0%, #D94826 100%)' }}
         >
           <span>{t.discover.openFeed}</span>
@@ -168,7 +170,7 @@ export function DiscoverView() {
                 <motion.article
                   key={community.id}
                   variants={STAGGER_ITEM}
-                  whileHover={{ y: -2 }}
+                  whileHover={canHover ? { y: -2 } : undefined}
                   transition={SPRING_SNAPPY}
                   className="vibe-card vibe-card-interactive rounded-2xl p-5 flex flex-col justify-between gap-4"
                 >

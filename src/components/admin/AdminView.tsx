@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { Archive, CheckCircle2, EyeOff, RotateCcw, ShieldAlert, UserCheck, UserX } from 'lucide-react';
 import { useVibe } from '../../context/VibeContext';
+import { useCanHover } from '../../hooks/useCanHover';
 import { canModerate, formatRelativeTime, getAgeGroup } from '../../logic/vibeRules';
 import { SPRING_ORGANIC, SPRING_SNAPPY } from '../ui/MotionPrimitives';
 
@@ -32,6 +33,7 @@ export function AdminView() {
     toggleArchiveQuest,
   } = useVibe();
 
+  const canHover = useCanHover();
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
 
   const pendingReports = useMemo(
@@ -148,7 +150,7 @@ export function AdminView() {
           >
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 sm:gap-4">
               <motion.div
-                whileHover={{ y: -2 }}
+                whileHover={canHover ? { y: -2 } : undefined}
                 transition={SPRING_SNAPPY}
                 className="vibe-card rounded-2xl p-4 space-y-1"
               >
@@ -156,7 +158,7 @@ export function AdminView() {
                 <p className="font-display text-2xl font-bold tabular-nums">{profiles.length}</p>
               </motion.div>
               <motion.div
-                whileHover={{ y: -2 }}
+                whileHover={canHover ? { y: -2 } : undefined}
                 transition={SPRING_SNAPPY}
                 className="vibe-card rounded-2xl p-4 space-y-1"
               >
@@ -168,7 +170,7 @@ export function AdminView() {
                 </p>
               </motion.div>
               <motion.div
-                whileHover={{ y: -2 }}
+                whileHover={canHover ? { y: -2 } : undefined}
                 transition={SPRING_SNAPPY}
                 className="vibe-card rounded-2xl p-4 space-y-1"
               >
@@ -180,7 +182,7 @@ export function AdminView() {
                 </p>
               </motion.div>
               <motion.div
-                whileHover={{ y: -2 }}
+                whileHover={canHover ? { y: -2 } : undefined}
                 transition={SPRING_SNAPPY}
                 className="vibe-card rounded-2xl p-4 space-y-1"
               >

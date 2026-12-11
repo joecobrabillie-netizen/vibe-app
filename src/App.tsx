@@ -33,7 +33,7 @@ function AppShell() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative isolate min-h-screen bg-[#FAF6F0] text-[#14141F] dark:bg-[#131222] dark:text-[#F4F4FA] pb-24 md:pb-12 transition-colors duration-200 overflow-x-clip">
+      <div className="relative isolate min-h-[100dvh] bg-[#FAF6F0] text-[#14141F] dark:bg-[#131222] dark:text-[#F4F4FA] pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-12 transition-colors duration-200 overflow-x-clip">
         <TopNav />
         <LeftLiquidDock />
 
@@ -97,7 +97,7 @@ function AppShell() {
           aria-atomic="true"
           className={
             toastMessage
-              ? 'fixed bottom-24 md:bottom-6 right-4 md:right-6 z-50 pointer-events-none'
+              ? 'fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] md:bottom-6 right-4 md:right-6 z-50 pointer-events-none'
               : 'sr-only'
           }
         >

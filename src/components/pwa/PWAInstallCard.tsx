@@ -115,7 +115,7 @@ export function PWAInstallCard() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.97 }}
               transition={SPRING_SHEET}
-              className="w-full md:max-w-md max-h-[85dvh] overflow-y-auto rounded-t-3xl md:rounded-2xl bg-white dark:bg-[#201D3A] border border-black/10 dark:border-white/10 p-6 space-y-4 shadow-2xl"
+              className="w-full md:max-w-md max-h-[85dvh] overflow-y-auto rounded-t-3xl md:rounded-2xl bg-white dark:bg-[#201D3A] border border-black/10 dark:border-white/10 p-6 space-y-4 shadow-lg md:shadow-2xl"
             >
               <div className="flex items-center justify-between gap-4">
                 <h3 id="pwa-phone-modal-title" className="font-display text-lg font-bold">

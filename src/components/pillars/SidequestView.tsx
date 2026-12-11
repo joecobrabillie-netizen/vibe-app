@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useVibe } from '../../context/VibeContext';
+import { useCanHover } from '../../hooks/useCanHover';
 import {
   evaluateUnlockedAchievements,
   getRankFromXP,
@@ -56,6 +57,7 @@ export function SidequestView() {
     openCreateFor,
   } = useVibe();
 
+  const canHover = useCanHover();
   const [scopeFilter, setScopeFilter] = useState<'all' | QuestScope>('all');
   const [featuredOffset, setFeaturedOffset] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(522); // 08:42 live quest countdown
@@ -175,7 +177,7 @@ export function SidequestView() {
 
         <motion.button
           type="button"
-          whileHover={{ y: -1 }}
+          whileHover={canHover ? { y: -1 } : undefined}
           whileTap={{ scale: 0.96 }}
           transition={SPRING_SNAPPY}
           onClick={() => openCreateFor('quest')}
@@ -219,7 +221,7 @@ export function SidequestView() {
               aria-hidden="true"
               className="pointer-events-none absolute top-11 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#6E44FF]/55 to-transparent"
             />
-            <div className="relative z-10 p-1 rounded-full bg-gradient-to-tr from-[#38BDF8] via-[#6E44FF] to-[#EC4899] shadow-md">
+            <div className="relative z-10 p-1 rounded-full bg-gradient-to-tr from-[#38BDF8] via-[#6E44FF] to-[#EC4899] shadow-sm md:shadow-md">
               <SafeImage
                 src={currentUser.avatarUrl}
                 alt={currentUser.displayName}
@@ -473,7 +475,7 @@ export function SidequestView() {
                     whileTap={{ scale: 0.96 }}
                     transition={SPRING_SNAPPY}
                     onClick={handleClaimFeatured}
-                    className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-gradient-to-r from-[#38BDF8] via-[#6E44FF] to-[#D946EF] text-white text-xs font-extrabold tracking-wide shadow-md hover:opacity-95 transition-[opacity,transform] duration-100 cursor-pointer whitespace-nowrap touch-manipulation active:scale-95"
+                    className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-gradient-to-r from-[#38BDF8] via-[#6E44FF] to-[#D946EF] text-white text-xs font-extrabold tracking-wide shadow-sm md:shadow-md hover:opacity-95 transition-[opacity,transform] duration-100 cursor-pointer whitespace-nowrap touch-manipulation active:scale-95"
                   >
                     {t.sidequest.claim}
                   </motion.button>
@@ -554,7 +556,7 @@ export function SidequestView() {
               <motion.article
                 key={quest.id}
                 variants={STAGGER_ITEM}
-                whileHover={{ y: -2 }}
+                whileHover={canHover ? { y: -2 } : undefined}
                 transition={SPRING_SNAPPY}
                 className="vibe-card vibe-card-interactive relative rounded-2xl p-5 flex flex-col justify-between gap-4 max-h-[85dvh] overflow-y-auto"
               >
@@ -668,7 +670,7 @@ export function SidequestView() {
               <motion.div
                 key={badge.id}
                 variants={STAGGER_ITEM}
-                whileHover={{ y: -2 }}
+                whileHover={canHover ? { y: -2 } : undefined}
                 transition={SPRING_SNAPPY}
                 className={`vibe-card rounded-2xl p-4 space-y-1.5 ${
                   isUnlocked

@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { Award, Check, Globe, LogOut, Moon, Shield, ShieldCheck, Sun, UserX, Zap } from 'lucide-react';
 import { useVibe } from '../../context/VibeContext';
+import { useCanHover } from '../../hooks/useCanHover';
 import { evaluateUnlockedAchievements, getAgeGroup, getRankFromXP } from '../../logic/vibeRules';
 import { SafeImage } from '../ui/SafeImage';
 import { PWAInstallCard } from '../pwa/PWAInstallCard';
@@ -37,6 +38,7 @@ export function ProfileView() {
     completedQuestsCount,
     userPostsCount
   );
+  const canHover = useCanHover();
   const blockedProfiles = allProfiles.filter((p) => currentUser.blockedUserIds.includes(p.id));
   const { age: currentAge, ageGroup: currentAgeGroup } = getAgeGroup(currentUser.birthDate);
   const isMinor = currentAgeGroup === '15-17';
@@ -53,7 +55,7 @@ export function ProfileView() {
 
         <motion.button
           type="button"
-          whileHover={{ y: -1 }}
+          whileHover={canHover ? { y: -1 } : undefined}
           whileTap={{ scale: 0.96 }}
           transition={SPRING_SNAPPY}
           onClick={signOutToWelcome}

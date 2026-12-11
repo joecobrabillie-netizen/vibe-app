@@ -1,6 +1,7 @@
 import { motion } from 'motion/react';
 import { MessageSquare, Plus } from 'lucide-react';
 import { useVibe } from '../../context/VibeContext';
+import { useCanHover } from '../../hooks/useCanHover';
 import { getRankFromXP } from '../../logic/vibeRules';
 import { SPRING_ORGANIC } from '../ui/MotionPrimitives';
 import { SafeImage } from '../ui/SafeImage';
@@ -22,6 +23,7 @@ export function TopNav() {
     unreadDmCount,
   } = useVibe();
 
+  const canHover = useCanHover();
   const rankStatus = getRankFromXP(currentUser.xp);
   const unreadNotificationsCount = notifications.filter((n) => !n.read).length;
 
@@ -36,12 +38,12 @@ export function TopNav() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-[#14141F] dark:border-white/15 bg-[#FAF6F0]/95 dark:bg-[#131222]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 pt-[env(safe-area-inset-top)] border-b-2 border-[#14141F] dark:border-white/15 bg-[#FAF6F0]/95 dark:bg-[#131222]/95 backdrop-blur-sm md:backdrop-blur-md">
       <div className="w-full h-14 px-3 sm:px-5 flex items-center justify-between gap-2">
         {/* Left: VIBE. Brand Mark */}
         <motion.button
           type="button"
-          whileHover={{ scale: 1.02 }}
+          whileHover={canHover ? { scale: 1.02 } : undefined}
           whileTap={{ scale: 0.97 }}
           transition={SPRING_ORGANIC}
           onClick={() => {

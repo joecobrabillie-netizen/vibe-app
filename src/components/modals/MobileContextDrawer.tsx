@@ -52,7 +52,7 @@ export function MobileContextDrawer() {
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={SPRING_SHEET}
-            className="w-full max-w-lg max-h-[85dvh] rounded-t-3xl bg-[#FAF7F2] dark:bg-[#16142A] border-t-2 border-x-2 border-[#14141F] dark:border-white/15 shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-lg max-h-[85dvh] rounded-t-3xl bg-[#FAF7F2] dark:bg-[#16142A] border-t-2 border-x-2 border-[#14141F] dark:border-white/15 shadow-lg flex flex-col overflow-hidden"
           >
             {/* Bottom Sheet Drag Handle + Header */}
             <div className="pt-2.5 pb-3 px-4 border-b-2 border-[#14141F] dark:border-white/15 bg-white dark:bg-[#1C1A32] space-y-2.5 shrink-0">
@@ -96,7 +96,7 @@ export function MobileContextDrawer() {
             </div>
 
             {/* Scrollable Account, Demo Switcher, Notifications & PWA Content */}
-            <div className="flex-1 overflow-y-auto px-4 pt-4 pb-6">
+            <div className="flex-1 overflow-y-auto px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
               <RightContextRail onNavigate={closeContextDrawer} />
             </div>
           </motion.div>

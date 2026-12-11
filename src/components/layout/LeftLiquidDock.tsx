@@ -136,7 +136,7 @@ export function LeftLiquidDock() {
       {/* Desktop (>= 768px): Original Vertical Liquid Dock */}
       <nav
         aria-label={t.nav.primaryNavLabel}
-        className="hidden md:block vertical-liquid-dock fixed left-0 top-14 bottom-0 z-30 w-[88px] bg-white dark:bg-[#18162A] select-none transition-colors duration-200"
+        className="hidden md:block vertical-liquid-dock fixed left-0 top-[calc(3.5rem+env(safe-area-inset-top))] bottom-0 z-30 w-[88px] bg-white dark:bg-[#18162A] select-none transition-colors duration-200"
       >
         {/* Seamless top & bottom right-edge border lines connecting with TopNav's 2px border */}
         <div
@@ -276,9 +276,10 @@ export function LeftLiquidDock() {
       {/* Mobile (< 768px): Compact Floating Bottom Horizontal Liquid Dock */}
       <nav
         aria-label={t.nav.mobileNavLabel}
-        className="md:hidden fixed bottom-3 inset-x-3 z-50 rounded-2xl border-2 border-[#14141F] dark:border-white/20 bg-white/95 dark:bg-[#18162A]/95 backdrop-blur-md shadow-[4px_4px_0_#14141F] dark:shadow-[4px_4px_0_rgba(0,0,0,0.65)] p-1 select-none transition-colors duration-200"
+        className="md:hidden fixed bottom-3 inset-x-3 z-50 rounded-2xl border-2 border-[#14141F] dark:border-white/20 bg-white/95 dark:bg-[#18162A]/95 backdrop-blur-sm shadow-[2px_2px_0_#14141F] dark:shadow-[2px_2px_0_rgba(0,0,0,0.5)] pb-[env(safe-area-inset-bottom)] select-none transition-colors duration-200"
       >
-        <div ref={mobileTrackRef} className="relative">
+        <div className="p-1">
+          <div ref={mobileTrackRef} className="relative">
           {/* Horizontal Elastic Liquid Coral Droplet Indicator */}
           <div
             aria-hidden="true"
@@ -359,6 +360,7 @@ export function LeftLiquidDock() {
               );
             })}
           </div>
+        </div>
         </div>
       </nav>
     </>

@@ -246,7 +246,7 @@ export function MessagesView() {
       <motion.section
         variants={STAGGER_ITEM}
         aria-label={t.messages.conversationsList}
-        className="rounded-3xl border-2 border-[#14141F] dark:border-white/20 bg-white dark:bg-[#191730] shadow-[5px_5px_0_#14141F] dark:shadow-[5px_5px_0_rgba(0,0,0,0.65)] overflow-hidden grid grid-cols-1 md:grid-cols-[310px_minmax(0,1fr)] md:h-[600px]"
+        className="rounded-3xl border-2 border-[#14141F] dark:border-white/20 bg-white dark:bg-[#191730] shadow-[2px_2px_0_#14141F] md:shadow-[5px_5px_0_#14141F] dark:shadow-[2px_2px_0_rgba(0,0,0,0.5)] md:dark:shadow-[5px_5px_0_rgba(0,0,0,0.65)] overflow-hidden grid grid-cols-1 md:grid-cols-[310px_minmax(0,1fr)] md:h-[600px]"
       >
         {/* Left Sidebar: Search & Member List */}
         <div

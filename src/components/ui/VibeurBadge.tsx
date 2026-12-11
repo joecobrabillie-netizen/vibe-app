@@ -37,7 +37,7 @@ export function VibeurBadge({
       aria-label={ariaLabel}
     >
       <span
-        className={`relative inline-flex items-center justify-center ${iconSize} rounded-full shadow-[0_0_12px_rgba(255,77,141,0.75),0_0_20px_rgba(255,138,43,0.45)]`}
+        className={`relative inline-flex items-center justify-center ${iconSize} rounded-full shadow-none md:shadow-[0_0_12px_rgba(255,77,141,0.75),0_0_20px_rgba(255,138,43,0.45)]`}
       >
         <svg
           viewBox="0 0 24 24"
@@ -146,11 +146,13 @@ export function RankTierInsignia({
   if (tier === 'vibeur') {
     return (
       <span
-        className={`relative inline-flex items-center justify-center ${dim} rounded-2xl overflow-hidden border-2 border-[#FF4D8D] bg-[#14141F] shadow-[0_0_16px_rgba(255,77,141,0.45)] shrink-0`}
+        className={`relative inline-flex items-center justify-center ${dim} rounded-2xl overflow-hidden border-2 border-[#FF4D8D] bg-[#14141F] shadow-none md:shadow-[0_0_16px_rgba(255,77,141,0.45)] shrink-0`}
       >
         <img
           src={VIB_CREST_IMAGE}
           alt="VIBEUR"
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover scale-110"
         />
       </span>

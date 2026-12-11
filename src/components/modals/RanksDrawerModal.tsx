@@ -48,7 +48,7 @@ export function RanksDrawerModal({ isOpen, onClose }: RanksDrawerModalProps) {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={SPRING_SHEET}
-            className="w-full max-w-md h-full bg-[#FAF7F2] dark:bg-[#16142A] border-l-2 border-[#14141F] dark:border-white/15 shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-md h-full bg-[#FAF7F2] dark:bg-[#16142A] border-l-2 border-[#14141F] dark:border-white/15 shadow-lg md:shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="p-5 border-b-2 border-[#14141F] dark:border-white/15 bg-white dark:bg-[#1C1A32] flex items-start justify-between gap-3">
@@ -174,6 +174,8 @@ export function RanksDrawerModal({ isOpen, onClose }: RanksDrawerModalProps) {
                 <img
                   src={VIB_CREST_IMAGE}
                   alt="VIBEUR 10 000 XP Certifié"
+                  loading="lazy"
+                  decoding="async"
                   className="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#FF962E]/60"
                 />
                 <div className="space-y-1 min-w-0">

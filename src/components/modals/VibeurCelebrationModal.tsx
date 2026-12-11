@@ -41,19 +41,19 @@ export function VibeurCelebrationModal() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22, ease: EASE_SMOOTH }}
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 backdrop-blur-md p-4"
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 backdrop-blur-sm md:backdrop-blur-md p-4"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.86, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 16 }}
             transition={SPRING_SHEET}
-            className="relative w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-3xl border-2 border-[#FF4D8D] bg-[#14141F] text-white p-6 text-center shadow-[0_0_45px_rgba(255,62,138,0.45)]"
+            className="relative w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-3xl border-2 border-[#FF4D8D] bg-[#14141F] text-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] md:pb-6 text-center shadow-lg md:shadow-[0_0_45px_rgba(255,62,138,0.45)]"
           >
             {/* Ambient Gradient Glow */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-gradient-to-tr from-[#FF3E8A]/35 via-[#FF6B5A]/25 to-[#FF962E]/30 blur-3xl"
+              className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-gradient-to-tr from-[#FF3E8A]/35 via-[#FF6B5A]/25 to-[#FF962E]/30 blur-md md:blur-3xl opacity-60 md:opacity-100"
             />
 
             <button
@@ -92,10 +92,12 @@ export function VibeurCelebrationModal() {
                 <motion.img
                   src={VIB_CREST_IMAGE}
                   alt="VIBEUR 10 000 XP Certifié"
+                  loading="lazy"
+                  decoding="async"
                   initial={{ scale: 0.72, rotate: -6 }}
                   animate={{ scale: 1, rotate: 0 }}
                   transition={SPRING_SNAPPY}
-                  className="w-36 h-36 rounded-2xl object-cover border-2 border-[#FF962E] shadow-[0_0_30px_rgba(255,150,46,0.5)]"
+                  className="w-36 h-36 rounded-2xl object-cover border-2 border-[#FF962E] shadow-md md:shadow-[0_0_30px_rgba(255,150,46,0.5)]"
                 />
               </div>
 

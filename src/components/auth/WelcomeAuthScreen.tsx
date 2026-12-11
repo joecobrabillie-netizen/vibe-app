@@ -18,6 +18,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useVibe } from '../../context/VibeContext';
+import { useCanHover } from '../../hooks/useCanHover';
 import { getAgeGroup, sanitizeUserText } from '../../logic/vibeRules';
 import { SafeImage } from '../ui/SafeImage';
 import { VibeLogoMark } from '../ui/VibeLogoMark';
@@ -185,6 +186,7 @@ export function WelcomeAuthScreen() {
     continueAsGuest,
   } = useVibe();
 
+  const canHover = useCanHover();
   const [mode, setMode] = useState<AuthPanelMode>(() =>
     needsCloudOnboarding ? 'complete-profile' : 'welcome'
   );
@@ -479,7 +481,7 @@ export function WelcomeAuthScreen() {
               animate="center"
               exit="exit"
               transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-              className="min-h-[100dvh] w-full flex flex-col justify-between bg-[#FFD86B] dark:bg-[#221D3A] text-[#14141F] dark:text-[#F4F4FA] px-5 sm:px-10 lg:px-14 py-6 sm:py-8"
+              className="min-h-[100dvh] w-full flex flex-col justify-between bg-[#FFD86B] dark:bg-[#221D3A] text-[#14141F] dark:text-[#F4F4FA] px-5 sm:px-10 lg:px-14 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:py-8"
             >
               {/* Top-left: VIBE + star/flower + subtitle (+ discreet FR switcher top-right) */}
               <header className="w-full max-w-6xl mx-auto flex items-start justify-between gap-4">
@@ -553,9 +555,9 @@ export function WelcomeAuthScreen() {
                   <motion.div
                     initial={{ opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
-                    whileHover={{ y: -6, scale: 1.015 }}
+                    whileHover={canHover ? { y: -6, scale: 1.015 } : undefined}
                     transition={SPRING_SNAPPY}
-                    className="md:col-span-7 rounded-2xl border-2 border-[#14141F] bg-[#FFF099] dark:bg-[#352F1E] p-4 sm:p-5 shadow-[5px_5px_0_#14141F] text-[#14141F] dark:text-white flex items-center justify-between gap-4"
+                    className="md:col-span-7 rounded-2xl border-2 border-[#14141F] bg-[#FFF099] dark:bg-[#352F1E] p-4 sm:p-5 shadow-[3px_3px_0_#14141F] md:shadow-[5px_5px_0_#14141F] text-[#14141F] dark:text-white flex items-center justify-between gap-4"
                   >
                     <div className="space-y-2.5 min-w-0">
                       <h1 className="font-display text-lg sm:text-xl font-extrabold leading-tight">
@@ -580,9 +582,9 @@ export function WelcomeAuthScreen() {
                   <motion.div
                     initial={{ opacity: 0, y: 22 }}
                     animate={{ opacity: 1, y: 0 }}
-                    whileHover={{ y: -6, scale: 1.015 }}
+                    whileHover={canHover ? { y: -6, scale: 1.015 } : undefined}
                     transition={SPRING_SNAPPY}
-                    className="md:col-span-7 md:col-start-6 md:-mt-6 rounded-2xl border-2 border-[#14141F] bg-[#D8C2FF] dark:bg-[#2F244D] p-4 sm:p-5 shadow-[5px_5px_0_#14141F] text-[#14141F] dark:text-white flex items-center justify-between gap-4"
+                    className="md:col-span-7 md:col-start-6 md:-mt-6 rounded-2xl border-2 border-[#14141F] bg-[#D8C2FF] dark:bg-[#2F244D] p-4 sm:p-5 shadow-[3px_3px_0_#14141F] md:shadow-[5px_5px_0_#14141F] text-[#14141F] dark:text-white flex items-center justify-between gap-4"
                   >
                     <div className="space-y-2.5 min-w-0">
                       <h2 className="font-display text-lg sm:text-xl font-extrabold leading-tight">
@@ -608,9 +610,9 @@ export function WelcomeAuthScreen() {
                     <motion.div
                       initial={{ opacity: 0, y: 24 }}
                       animate={{ opacity: 1, y: 0 }}
-                      whileHover={{ y: -6, scale: 1.015 }}
+                      whileHover={canHover ? { y: -6, scale: 1.015 } : undefined}
                       transition={SPRING_SNAPPY}
-                      className="rounded-2xl border-2 border-[#14141F] bg-[#D8F3EF] dark:bg-[#1C3A38] p-4 sm:p-5 shadow-[5px_5px_0_#14141F] text-[#14141F] dark:text-white space-y-2.5"
+                      className="rounded-2xl border-2 border-[#14141F] bg-[#D8F3EF] dark:bg-[#1C3A38] p-4 sm:p-5 shadow-[3px_3px_0_#14141F] md:shadow-[5px_5px_0_#14141F] text-[#14141F] dark:text-white space-y-2.5"
                     >
                       <h2 className="font-display text-lg sm:text-xl font-extrabold leading-tight">
                         Open Builders 15–30
@@ -628,7 +630,7 @@ export function WelcomeAuthScreen() {
                     <motion.div
                       initial={{ opacity: 0, rotate: -10, scale: 0.85 }}
                       animate={{ opacity: 1, rotate: -6, scale: 1 }}
-                      whileHover={{ rotate: 0, scale: 1.04 }}
+                      whileHover={canHover ? { rotate: 0, scale: 1.04 } : undefined}
                       transition={SPRING_SNAPPY}
                       className="hidden sm:flex items-center gap-2.5 rounded-2xl border-2 border-[#14141F] bg-white px-3 py-2 shadow-[3px_3px_0_#14141F] text-[#14141F] absolute -right-14 -bottom-5 z-20"
                     >
@@ -677,7 +679,7 @@ export function WelcomeAuthScreen() {
 
                     <motion.button
                       type="button"
-                      whileHover={{ x: 2 }}
+                      whileHover={canHover ? { x: 2 } : undefined}
                       whileTap={{ scale: 0.97 }}
                       transition={SPRING_SNAPPY}
                       onClick={() => {
@@ -703,7 +705,7 @@ export function WelcomeAuthScreen() {
               animate="center"
               exit="exit"
               transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-              className="min-h-[100dvh] w-full flex flex-col justify-between bg-[#FAF6F0] dark:bg-[#141326] text-[#14141F] dark:text-[#F4F4FA] px-5 sm:px-10 py-6 sm:py-8"
+              className="min-h-[100dvh] w-full flex flex-col justify-between bg-[#FAF6F0] dark:bg-[#141326] text-[#14141F] dark:text-[#F4F4FA] px-5 sm:px-10 pt-[calc(1.5rem+env(safe-area-inset-top))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:py-8"
             >
               {/* Top Bar: Discreet Back button (top-left) + Mode clair & FR (top-right) */}
               <header className="w-full max-w-6xl mx-auto flex items-center justify-between gap-3">
@@ -973,13 +975,13 @@ export function WelcomeAuthScreen() {
       }}
     >
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute -top-28 -right-24 w-80 h-80 rounded-full bg-[#7657F6] blur-[100px] opacity-15" />
-        <div className="absolute -bottom-24 left-[15%] w-96 h-96 rounded-full bg-[#FF3E8A] blur-[110px] opacity-18" />
-        <div className="absolute bottom-10 right-[10%] w-72 h-72 rounded-full bg-[#FF8C42] blur-[100px] opacity-12" />
+        <div className="absolute -top-28 -right-24 w-80 h-80 rounded-full bg-[#7657F6] blur-md md:blur-[100px] opacity-15" />
+        <div className="absolute -bottom-24 left-[15%] w-96 h-96 rounded-full bg-[#FF3E8A] blur-md md:blur-[110px] opacity-18" />
+        <div className="hidden md:block absolute bottom-10 right-[10%] w-72 h-72 rounded-full bg-[#FF8C42] blur-[100px] opacity-12" />
       </div>
 
       {/* Top Back Arrow & Language Switch */}
-      <header className="relative z-10 w-full max-w-md mx-auto px-5 pt-4 flex items-center justify-between">
+      <header className="relative z-10 w-full max-w-md mx-auto px-5 pt-[calc(1rem+env(safe-area-inset-top))] flex items-center justify-between">
         <motion.button
           type="button"
           whileTap={{ scale: 0.92 }}
@@ -997,14 +999,14 @@ export function WelcomeAuthScreen() {
           transition={SPRING_SNAPPY}
           onClick={toggleLocale}
           aria-label={`${t.controls.language}: ${locale.toUpperCase()}`}
-          className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-full border border-white/15 bg-white/[0.06] backdrop-blur-md text-xs font-medium text-white hover:bg-white/10 inline-flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
+          className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-full border border-white/15 bg-white/[0.06] backdrop-blur-sm md:backdrop-blur-md text-xs font-medium text-white hover:bg-white/10 inline-flex items-center justify-center gap-1.5 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100"
         >
           <Globe className="w-4 h-4 text-[#5CF5DE]" aria-hidden="true" />
           <span className="font-mono uppercase">{locale}</span>
         </motion.button>
       </header>
 
-      <main className="relative z-10 flex-1 w-full max-w-md mx-auto px-6 pt-3 pb-8 flex flex-col justify-center">
+      <main className="relative z-10 flex-1 w-full max-w-md mx-auto px-6 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))] flex flex-col justify-center">
         {mode === 'register' && (
           <motion.section
             key="register-screen"
@@ -1026,11 +1028,11 @@ export function WelcomeAuthScreen() {
             <div className="space-y-3 pt-1">
               <motion.button
                 type="button"
-                whileHover={{ y: -1 }}
+                whileHover={canHover ? { y: -1 } : undefined}
                 whileTap={{ scale: 0.98 }}
                 transition={SPRING_SNAPPY}
                 onClick={() => handleSocialChoice('apple')}
-                className="w-full min-h-[54px] px-6 rounded-full bg-white hover:bg-white/95 text-[#111111] text-base font-semibold inline-flex items-center justify-center gap-3 shadow-lg cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
+                className="w-full min-h-[54px] px-6 rounded-full bg-white hover:bg-white/95 text-[#111111] text-base font-semibold inline-flex items-center justify-center gap-3 shadow-md md:shadow-lg cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
               >
                 <AppleGlyph />
                 <span>{t.auth.continueApple}</span>
@@ -1039,11 +1041,11 @@ export function WelcomeAuthScreen() {
               <motion.button
                 type="button"
                 disabled={isGoogleLoading}
-                whileHover={{ y: -1 }}
+                whileHover={canHover ? { y: -1 } : undefined}
                 whileTap={{ scale: 0.98 }}
                 transition={SPRING_SNAPPY}
                 onClick={() => void handleSocialChoice('google')}
-                className="w-full min-h-[54px] px-6 rounded-full bg-white hover:bg-white/95 disabled:opacity-70 text-[#111111] text-base font-semibold inline-flex items-center justify-center gap-3 shadow-lg cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
+                className="w-full min-h-[54px] px-6 rounded-full bg-white hover:bg-white/95 disabled:opacity-70 text-[#111111] text-base font-semibold inline-flex items-center justify-center gap-3 shadow-md md:shadow-lg cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF8C42]"
               >
                 <GoogleGlyph />
                 <span>{isGoogleLoading ? t.auth.signingInGoogle : t.auth.continueGoogle}</span>
@@ -1124,10 +1126,10 @@ export function WelcomeAuthScreen() {
               <div className="pt-1.5">
                 <motion.button
                   type="submit"
-                  whileHover={{ y: -1 }}
+                  whileHover={canHover ? { y: -1 } : undefined}
                   whileTap={{ scale: 0.98 }}
                   transition={SPRING_SNAPPY}
-                  className="w-full min-h-[54px] px-6 rounded-full text-white text-base font-semibold shadow-[0_14px_34px_-8px_rgba(255,62,138,0.6)] hover:brightness-105 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="w-full min-h-[54px] px-6 rounded-full text-white text-base font-semibold shadow-md md:shadow-[0_14px_34px_-8px_rgba(255,62,138,0.6)] hover:brightness-105 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   style={{
                     background: 'linear-gradient(90deg, #FF3E8A 0%, #FF8C42 100%)',
                   }}
@@ -1333,10 +1335,10 @@ export function WelcomeAuthScreen() {
                 <motion.button
                   type="submit"
                   disabled={isSubmittingProfile}
-                  whileHover={{ y: -1 }}
+                  whileHover={canHover ? { y: -1 } : undefined}
                   whileTap={{ scale: 0.98 }}
                   transition={SPRING_SNAPPY}
-                  className="w-full min-h-[52px] px-6 rounded-full text-white text-base font-semibold shadow-[0_14px_34px_-8px_rgba(255,62,138,0.6)] hover:brightness-105 disabled:opacity-70 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  className="w-full min-h-[52px] px-6 rounded-full text-white text-base font-semibold shadow-md md:shadow-[0_14px_34px_-8px_rgba(255,62,138,0.6)] hover:brightness-105 disabled:opacity-70 cursor-pointer touch-manipulation active:scale-95 transition-transform duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   style={{
                     background: 'linear-gradient(90deg, #FF3E8A 0%, #FF8C42 100%)',
                   }}

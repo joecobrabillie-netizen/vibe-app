@@ -184,7 +184,7 @@ export function VibeFeedView() {
       <motion.form
         variants={STAGGER_ITEM}
         onSubmit={handlePublish}
-        className="rounded-2xl border-2 border-[#14141F] dark:border-white/20 bg-[#DCD0FF] dark:bg-[#221E42] shadow-[4px_4px_0_#14141F] dark:shadow-[4px_4px_0_rgba(0,0,0,0.6)] p-4 space-y-3"
+        className="rounded-2xl border-2 border-[#14141F] dark:border-white/20 bg-[#DCD0FF] dark:bg-[#221E42] shadow-[2px_2px_0_#14141F] md:shadow-[4px_4px_0_#14141F] dark:shadow-[2px_2px_0_rgba(0,0,0,0.5)] md:dark:shadow-[4px_4px_0_rgba(0,0,0,0.6)] p-4 space-y-3"
       >
         <div className="flex items-center gap-3">
           <SafeImage
@@ -264,7 +264,7 @@ export function VibeFeedView() {
               <motion.div
                 key={community.id}
                 variants={STAGGER_ITEM}
-                className={`${cardStyle.bg} rounded-2xl border-2 border-[#14141F] dark:border-white/20 shadow-[4px_4px_0_#14141F] dark:shadow-[4px_4px_0_rgba(0,0,0,0.6)] p-4 flex flex-col justify-between gap-3 transition-transform hover:-translate-y-0.5 ${
+                className={`${cardStyle.bg} rounded-2xl border-2 border-[#14141F] dark:border-white/20 shadow-[2px_2px_0_#14141F] md:shadow-[4px_4px_0_#14141F] dark:shadow-[2px_2px_0_rgba(0,0,0,0.5)] md:dark:shadow-[4px_4px_0_rgba(0,0,0,0.6)] p-4 flex flex-col justify-between gap-3 transition-transform hover:-translate-y-0.5 ${
                   isSelected ? 'ring-2 ring-[#6E44FF] ring-offset-2 ring-offset-[#FAF7F2] dark:ring-offset-[#131222]' : ''
                 }`}
               >
